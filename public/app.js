@@ -1883,11 +1883,10 @@ function render() {
 
   if (state.view==='grid') {
     exitGravityMode();
-    if (state.inventoryMode === 'constellation') {
-      renderInventoryConstellation(filtered);
-    } else {
-      renderGrid(filtered);
-    }
+    // Phase 2 : Inventaire-pluie (collage flottant de PNG détourés).
+    // L'alternance grid/constellation est retirée ; l'ancien code reste pour
+    // backward-compat tant que la refonte n'est pas stabilisée.
+    renderInventoryRain(filtered);
   } else if (state.view==='derive') {
     // Journal : masonry statique de photos + notes (plus de Nuée/Constellation)
     renderJournal(filtered);
