@@ -9294,6 +9294,7 @@ function isTriosTabHidden(idx) {
 // dans settings.triosTabLabels n'écrasent les nouveaux noms d'onglets).
 const TRIOS_TAB_LABELS_BY_KEY = {
   hasard: 'Collisions',
+  manuel: 'Assemblage',
   oracle: 'Oracle'
 };
 function _syncTriosTabLabels() {
