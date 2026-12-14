@@ -14090,3 +14090,80 @@ body.dark .rain-item-active {
 /* Les éléments d'ancienne grille/constellation sont masqués en mode pluie */
 #gridView.inv-rain-mode .inv-con-toolbar,
 #gridView.inv-rain-mode .con-aff-bar { display: none !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * MENU ÉVENTAIL (haut-gauche) — Phase 2 refonte DA
+ * 3 étiquettes papier empilées avec rotation légère, inspiration Studio Dogu.
+ * Remplace .header-ligne-2 (nav-principale + nav-experimentale).
+ * ═════════════════════════════════════════════════════════════════════════════ */
+.fan-menu {
+  position: fixed;
+  top: 60px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  z-index: 100;
+  pointer-events: none; /* les enfants reçoivent, le conteneur laisse passer */
+}
+.fan-tag {
+  pointer-events: auto;
+  display: inline-block;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--text, #1A1A1A);
+  padding: 4px 14px 5px;
+  font-family: 'Compagnon', monospace;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--text, #1A1A1A);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transform-origin: left center;
+  transition: transform .18s ease, background .15s, color .15s;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.fan-tag-1 { transform: rotate(-4deg) translateX(0px);   margin-bottom: -4px; z-index: 3; }
+.fan-tag-2 { transform: rotate(-1deg) translateX(10px);  margin-bottom: -4px; z-index: 2; }
+.fan-tag-3 { transform: rotate( 2deg) translateX(4px);   z-index: 1; }
+
+.fan-tag:hover {
+  background: var(--text, #1A1A1A);
+  color: var(--surface, #ffffff);
+  z-index: 10;
+}
+.fan-tag-1:hover { transform: rotate(-4deg) translateX(0px) scale(1.03); }
+.fan-tag-2:hover { transform: rotate(-1deg) translateX(10px) scale(1.03); }
+.fan-tag-3:hover { transform: rotate( 2deg) translateX(4px) scale(1.03); }
+
+.fan-tag.active {
+  background: var(--text, #1A1A1A);
+  color: var(--surface, #ffffff);
+  z-index: 11;
+}
+
+/* Dark mode : inverser les couleurs des étiquettes */
+body.dark .fan-tag {
+  background: var(--surface, #18181B);
+  border-color: var(--text, #F4F4F5);
+  color: var(--text, #F4F4F5);
+}
+body.dark .fan-tag:hover,
+body.dark .fan-tag.active {
+  background: var(--text, #F4F4F5);
+  color: var(--surface, #18181B);
+}
+
+/* Mobile : éventail plus compact */
+@media (max-width: 720px) {
+  .fan-menu { top: 56px; left: 12px; }
+  .fan-tag { font-size: 12px; padding: 3px 10px 4px; }
+  .fan-tag-2 { transform: rotate(-1deg) translateX(6px); }
+  .fan-tag-3 { transform: rotate( 2deg) translateX(2px); }
+}
+
+/* Puisque .header-ligne-2 n'existe plus (remplacée par .fan-menu),
+ * on peut aussi retirer le padding-top du body qui réservait sa hauteur.
+ * On garde une marge minimale en haut pour la ligne 1 (logo + recherche). */
