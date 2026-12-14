@@ -7478,6 +7478,7 @@ async function saveCollection(asDraft = false) {
       keywords:    [...state.editKeywords],
       description: document.getElementById('fDesc').value.trim(),
       photos:      [...state.editPhotos],
+      cutout:      state.editCutout || null,
       private: {
         photos:     [...state.editPrivatePhotos],
         prixAchat:  document.getElementById('fPrixAchat').value!=='' ? parseFloat(document.getElementById('fPrixAchat').value) : null,
