@@ -5954,8 +5954,8 @@ function openDetail(id) {
   renderBreadcrumbBar();
 
   document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(id); };
-  // Classe mode silhouette sur le modal lui-même pour cibler sans :has()
-  document.getElementById('detailModal').classList.toggle('silhouette-mode', hasCutout);
+  // V4 : on retire le mode silhouette (plus d'aplat géant), le halo original fait le job
+  document.getElementById('detailModal').classList.remove('silhouette-mode');
   document.getElementById('detailModal').style.display = 'flex';
 }
 
