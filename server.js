@@ -471,7 +471,13 @@ async function resolveCloudinaryPublicId(filename) {
   throw new Error('URL non Cloudinary non supportée');
 }
 
-// ── Détourage auto — fond transparent PNG ─────────────────────────────────────
+// ── Détourage IA — fond transparent PNG (Cloudinary background_removal) ──────
+// Renvoie un PNG transparent ré-uploadé comme ASSET PROPRE (URL sans
+// transformation dans le chemin) : il survit à la suppression de l'originale
+// et peut être retouché / supprimé comme n'importe quelle photo.
+// Pas de fallback « trim » : il rendait une image NON détourée (fond intact)
+// et donnait l'impression que le détourage marchait. En cas d'échec on renvoie
+// l'erreur Cloudinary → le client bascule sur le détourage navigateur.
 app.post('/api/enhance-photo', async (req, res) => {
   try {
     const { filename } = req.body;
@@ -480,39 +486,40 @@ app.post('/api/enhance-photo', async (req, res) => {
 
     const publicId = await resolveCloudinaryPublicId(filename);
 
-    let enhancedFilename;
-    try {
-      // Suppression du fond → PNG transparent
-      const result = await new Promise((resolve, reject) => {
-        cloudinary.uploader.explicit(publicId, {
-          type: 'upload',
-          eager: [[
-            { effect: 'background_removal' },
-            { fetch_format: 'png', quality: 'auto' }
-          ]],
-          eager_async: false
-        }, (err, r) => err ? reject(err) : resolve(r));
-      });
-      enhancedFilename = result.eager?.[0]?.secure_url;
-      if (!enhancedFilename) throw new Error('no eager url');
-    } catch (bgErr) {
-      console.warn('background_removal échoué, fallback trim transparent:', bgErr.message);
-      const result = await new Promise((resolve, reject) => {
-        cloudinary.uploader.explicit(publicId, {
-          type: 'upload',
-          eager: [[
-            { effect: 'trim:10' },
-            { fetch_format: 'png', quality: 'auto' }
-          ]],
-          eager_async: false
-        }, (err, r) => err ? reject(err) : resolve(r));
-      });
-      enhancedFilename = result.eager?.[0]?.secure_url;
-      if (!enhancedFilename) throw new Error('Cloudinary n\'a pas retourné d\'URL transformée');
-    }
+    const result = await new Promise((resolve, reject) => {
+      cloudinary.uploader.explicit(publicId, {
+        type: 'upload',
+        eager: [[
+          { effect: 'background_removal' },
+          { fetch_format: 'png' }
+        ]],
+        eager_async: false
+      }, (err, r) => err ? reject(err) : resolve(r));
+    });
+    const eagerUrl = result.eager?.[0]?.secure_url;
+    if (!eagerUrl) throw new Error('Cloudinary n\'a pas renvoyé de PNG détouré');
 
-    res.json({ enhancedFilename });
-  } catch (err) { console.error('Enhance error:', err.message); res.status(500).json({ error: err.message }); }
+    // Le détourage Cloudinary peut être encore en cours (HTTP 423) : on attend.
+    let ready = false;
+    for (let i = 0; i < 20 && !ready; i++) {
+      const head = await fetch(eagerUrl, { method: 'HEAD' }).catch(() => null);
+      if (head && head.ok) ready = true;
+      else if (head && head.status !== 423) throw new Error(`PNG détouré indisponible (HTTP ${head.status})`);
+      else await new Promise(r => setTimeout(r, 1500));
+    }
+    if (!ready) throw new Error('Détourage Cloudinary trop long (timeout)');
+
+    const uploaded = await cloudinary.uploader.upload(eagerUrl, {
+      public_id: `brocante-archive/cutout-${uuidv4()}`,
+      resource_type: 'image',
+      format: 'png'
+    });
+    res.json({ enhancedFilename: uploaded.secure_url, engine: 'cloudinary' });
+  } catch (err) {
+    const msg = err?.message || err?.error?.message || String(err);
+    console.error('Enhance error:', msg);
+    res.status(502).json({ error: msg });
+  }
 });
 
 // ── Photo stylization — filtre analogique vintage ─────────────────────────────
