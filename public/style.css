@@ -14047,7 +14047,8 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 .rain-label-dots {
   display: flex;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  justify-content: center;
 }
 .rain-dot {
   display: inline-block;
