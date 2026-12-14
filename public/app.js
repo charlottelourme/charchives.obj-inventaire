@@ -8433,9 +8433,69 @@ function renderPhotos() {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Détourage automatique à l'upload (@imgly/background-removal, côté client)
+// Charge la lib à la demande via esm.sh (modèle ONNX ~40Mo, caché après 1er usage).
+// Résultat : un Blob PNG transparent. Backward-safe : null si échec.
+// ─────────────────────────────────────────────────────────────────────────────
+let _imglyRemovePromise = null;
+function _loadImgly() {
+  if (!_imglyRemovePromise) {
+    _imglyRemovePromise = import('https://esm.sh/@imgly/background-removal@1.5.5')
+      .then(mod => mod.removeBackground || mod.default?.removeBackground || null)
+      .catch(err => {
+        console.warn('[cutout] @imgly load failed:', err);
+        return null;
+      });
+  }
+  return _imglyRemovePromise;
+}
+
+async function _autoDetour(fileOrUrl) {
+  const removeBackground = await _loadImgly();
+  if (!removeBackground) return null;
+  try {
+    const blob = await removeBackground(fileOrUrl, {
+      output: { format: 'image/png' },
+      model: 'isnet'
+    });
+    return blob;
+  } catch (e) {
+    console.warn('[cutout] detour failed:', e);
+    return null;
+  }
+}
+
+async function _autoDetourAndUpload(fileOrUrl, baseName = 'cutout') {
+  const blob = await _autoDetour(fileOrUrl);
+  if (!blob) return null;
+  const file = new File([blob], `${baseName}_${Date.now()}.png`, { type: 'image/png' });
+  try {
+    const { filenames } = await api.uploadPhotos([file]);
+    return filenames?.[0] || null;
+  } catch (e) {
+    console.warn('[cutout] upload failed:', e);
+    return null;
+  }
+}
+
+async function _runAutoDetourInBackground(sourceBlob) {
+  if (state._detouringCutout) return; // déjà en cours
+  state._detouringCutout = true;
+  renderPhotos();
+  try {
+    const cutoutUrl = await _autoDetourAndUpload(sourceBlob, 'cutout');
+    if (cutoutUrl) state.editCutout = cutoutUrl;
+  } finally {
+    state._detouringCutout = false;
+    renderPhotos();
+  }
+}
+
 async function handlePhotoFiles(files) {
   if (!files.length) return;
   // Recadrage séquentiel : une image à la fois
+  let firstCroppedBlob = null;
   for (const file of files) {
     await new Promise(resolve => {
       openCropper(file, async (croppedBlob) => {
@@ -8446,9 +8506,16 @@ async function handlePhotoFiles(files) {
         const { filenames } = await api.uploadPhotos([croppedFile]);
         state.editPhotos.push(...filenames);
         renderPhotos();
+        // Mémorise le 1er cropped pour auto-détourage (en background après la boucle)
+        if (!firstCroppedBlob) firstCroppedBlob = croppedBlob;
         resolve();
       });
     });
+  }
+
+  // Lance le détourage auto en background sur la 1re photo croppée (si pas encore de cutout)
+  if (firstCroppedBlob && !state.editCutout) {
+    _runAutoDetourInBackground(firstCroppedBlob);
   }
 
   // Auto-analyse IA si c'est la première photo et que le nom est vide
