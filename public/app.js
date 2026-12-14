@@ -3430,13 +3430,15 @@ function renderJournal(filtered) {
   _galleryItems = [];
   if (_galleryRafId) { cancelAnimationFrame(_galleryRafId); _galleryRafId = null; }
 
-  // Source du Journal — limitée aux contenus créés DEPUIS le Journal :
+  // Source du Journal (Phase 4 — sous-Diorama dépouillé) :
   //  - TOUTES les notes (type 'note')
   //  - TOUTES les photos de contexte (type 'journal-photo')
-  //  Les objets d'inventaire (`inJournal === true`) ne sont PLUS affichés
-  //  (toggle Journal supprimé des cartes Inventaire).
+  //  - Objets d'inventaire QUI ONT été posés sur le canvas (c.journalCanvas défini)
+  //    → admin les dépose via drag-and-drop, public les voit figés
   const items = state.collections.filter(c =>
-    c.type === 'note' || c.type === 'journal-photo'
+    c.type === 'note' ||
+    c.type === 'journal-photo' ||
+    (c.type !== 'note' && c.type !== 'journal-photo' && c.journalCanvas && typeof c.journalCanvas.x === 'number')
   );
 
   // Tri : items déjà placés sur le canvas viennent d'abord (plus stables),
