@@ -5956,6 +5956,21 @@ function openDetail(id) {
   document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(id); };
   // V4 : on retire le mode silhouette (plus d'aplat géant), le halo original fait le job
   document.getElementById('detailModal').classList.remove('silhouette-mode');
+  // Injecte (une seule fois) le filter SVG d'outline utilisé par .portrait-cutout-outline
+  if (!document.getElementById('portraitOutlineFilterSvg')) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'portraitOutlineFilterSvg';
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = `
+      <defs>
+        <filter id="portraitOutlineFilter" x="-20%" y="-20%" width="140%" height="140%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius="1.5" result="dilated"/>
+          <feComposite in="dilated" in2="SourceGraphic" operator="out"/>
+        </filter>
+      </defs>`;
+    document.body.appendChild(svg);
+  }
   document.getElementById('detailModal').style.display = 'flex';
 }
 
