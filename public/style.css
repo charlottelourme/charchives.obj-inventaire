@@ -14271,36 +14271,20 @@ body.dark-mode .rain-item.rain-item-active img {
   body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%) !important; }
 }
 
-/* ── 2. Étiquette-miroir : (styles définis dans le bloc principal ligne ~14013) ── */
-/* (bloc V2 supprimé — V3 est une refonte complète, voir .rain-label plus haut) */
-
-/* ── 3. Fiche objet V3 : silhouette géante EN LIEU ET PLACE de la photo ──
-   Charlotte veut que la fiche produit s'ouvre en très grand aplat de couleur
-   qui suit le contour de l'objet. On remplace donc la photo rectangulaire par
-   une silhouette plein format dans la colonne photo. Le halo rectangulaire du
-   modal (.portrait-halo) est neutralisé en mode silhouette.                */
-.portrait-silhouette-mode .portrait-main-wrap { display: none; }
-.portrait-silhouette-mode .portrait-halo      { opacity: 0 !important; }
-/* Neutralise le "Soft Block" plein du modal qui inondait tout de couleur verbe.
-   En mode silhouette, seule la silhouette géante porte la couleur. */
-#detailModal.silhouette-mode .modal::before {
-  opacity: 0.08 !important;
-  background: rgba(240, 236, 228, 0.5) !important;
-}
-#detailModal.silhouette-mode.modal-overlay {
-  background: rgba(252, 250, 246, 0.86); /* overlay plus opaque pour lisibilité */
-}
-body.dark-mode #detailModal.silhouette-mode.modal-overlay {
-  background: rgba(10, 10, 10, 0.86);
-}
-.portrait-giant-silhouette {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 60vh;
-  background: var(--ps-color, rgba(195,185,170,0.9));
-  -webkit-mask-image: var(--ps-mask);
-          mask-image: var(--ps-mask);
+/* ── 3. Fiche objet V4 : halo flou + contour filaire autour du PNG ─────
+   Le PNG détouré (cutout) est la 1ère photo affichée. Derrière, un halo flou
+   coloré dans la forme de l'objet (mask-image sur un div flouté) et un contour
+   filaire fin autour (mask avec outline). Le halo rectangulaire du modal
+   (.portrait-halo) est conservé. */
+.portrait-cutout-halo {
+  position: absolute;
+  top: -18%;
+  left: -18%;
+  width: 136%;
+  height: 136%;
+  background: var(--ch-color, rgba(195,185,170,0.9));
+  -webkit-mask-image: var(--ch-mask);
+          mask-image: var(--ch-mask);
   -webkit-mask-size: contain;
           mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -14309,14 +14293,46 @@ body.dark-mode #detailModal.silhouette-mode.modal-overlay {
           mask-position: center;
   -webkit-mask-mode: alpha;
           mask-mode: alpha;
-  cursor: zoom-in;
-  transition: filter .3s ease;
+  filter: blur(42px);
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
 }
-.portrait-giant-silhouette:hover { filter: brightness(1.05); }
-/* Mobile : on réduit la hauteur minimale pour ne pas prendre tout l'écran */
-@media (max-width: 700px) {
-  .portrait-giant-silhouette { min-height: 42vw; height: 42vw; }
+.portrait-cutout-outline {
+  position: absolute;
+  inset: 0;
+  background: var(--co-color, #1A1A1A);
+  -webkit-mask-image: var(--co-mask);
+          mask-image: var(--co-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-mode: alpha;
+          mask-mode: alpha;
+  /* Edge-detection via SVG filter : voir définition plus bas */
+  filter: url(#portraitOutlineFilter);
+  opacity: 0.55;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
+/* Assurer que la photo principale reste au-dessus */
+.portrait-main-img {
+  position: relative;
+  z-index: 2;
+}
+/* Wrap : annule l'overflow hidden pour laisser halo + outline déborder */
+.portrait-main-wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: visible !important;
+}
+/* Dark mode : halo plus discret */
+body.dark-mode .portrait-cutout-halo { opacity: 0.55; filter: blur(50px); }
+body.dark-mode .portrait-cutout-outline { opacity: 0.45; mix-blend-mode: screen; }
 
 /* Dark mode : halo plus discret (moins lumineux sur fond zinc-900) */
 body.dark-mode .portrait-cutout-halo {
