@@ -14239,14 +14239,14 @@ body.dark-mode .rain-item.rain-item-active img {
 .portrait-silhouette-mode .portrait-halo      { opacity: 0 !important; }
 /* Neutralise le "Soft Block" plein du modal qui inondait tout de couleur verbe.
    En mode silhouette, seule la silhouette géante porte la couleur. */
-#detailModal:has(.portrait-silhouette-mode) .modal::before {
+#detailModal.silhouette-mode .modal::before {
   opacity: 0.08 !important;
   background: rgba(240, 236, 228, 0.5) !important;
 }
-#detailModal:has(.portrait-silhouette-mode).modal-overlay {
+#detailModal.silhouette-mode.modal-overlay {
   background: rgba(252, 250, 246, 0.86); /* overlay plus opaque pour lisibilité */
 }
-body.dark-mode #detailModal:has(.portrait-silhouette-mode).modal-overlay {
+body.dark-mode #detailModal.silhouette-mode.modal-overlay {
   background: rgba(10, 10, 10, 0.86);
 }
 .portrait-giant-silhouette {
