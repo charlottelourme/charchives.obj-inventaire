@@ -2097,13 +2097,15 @@ function _openRainLabel(itemEl, placement) {
   const desc = _firstSentences(c.description || '', 2);
   const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
 
-  // V3 : la silhouette englobe tout (fond-forme + texte à l'intérieur).
-  // La carte texte est posée au centre, sur fond papier semi-opaque pour rester lisible
-  // quelle que soit la couleur de l'intention et la forme de la silhouette.
+  // V4 : silhouette englobe tout, texte directement dedans (plus de cartouche).
+  // La couleur du texte s'adapte à la luminance de la couleur de silhouette.
   const LABEL_SIZE = 420;
+  const lum = typeof _luminance === 'function' ? _luminance(bg) : 0.6;
+  const rlFg = lum > 0.55 ? '#1A1A1A' : '#F4F4F5';
   const label = document.createElement('div');
   label.className = 'rain-label';
   label.style.setProperty('--rl-size', `${LABEL_SIZE}px`);
+  label.style.setProperty('--rl-fg', rlFg);
   label.innerHTML = `
     <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
     <div class="rain-label-inner">
