@@ -5727,8 +5727,15 @@ function openDetail(id) {
   const photos = c.photos || [];
 
   // ── Photo column ──
+  // Phase refonte DA : si un cutout (PNG détouré) existe, on l'injecte comme
+  // halo flou coloré derrière la photo standard (silhouette élargie qui se
+  // mèle au contour flou de la carte).
+  const cutoutRef = c.cutout || _dioPhotoFor(c);
+  const haloHTML  = cutoutRef
+    ? `<div class="portrait-cutout-halo" aria-hidden="true" style="--ch-mask:url('${photoUrl(cutoutRef)}')"></div>`
+    : '';
   const mainPhotoHTML = photos.length > 0
-    ? `<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
+    ? `${haloHTML}<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
   const thumbsHTML = photos.length > 1
     ? `<div class="portrait-thumbs">${photos.map((p,i) =>
