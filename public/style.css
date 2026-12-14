@@ -14312,3 +14312,33 @@ body.dark-mode .cutout-card .cutout-card-thumb {
   font-size: 12px;
   color: var(--text-3, #52525B);
 }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * PLUIE — Grain papier SUR les PNG détourés
+ * Les PNG flottent au-dessus du fond (#bgLayers, z-index -1) et échappaient
+ * donc au grain global. On pose un calque de grain identique à .card-grain,
+ * découpé à la silhouette du PNG via mask-image (même URL, même cadrage
+ * contain/center que l'<img>) : le grain n'existe que sur l'objet, jamais
+ * sur la zone transparente. Suit la dérive (enfant de .rain-item).
+ * ═════════════════════════════════════════════════════════════════════════════ */
+.rain-item .rain-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.50;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rg)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  -webkit-mask-image: var(--rg-mask);
+          mask-image: var(--rg-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+body.dark-mode .rain-item .rain-grain {
+  mix-blend-mode: overlay;
+  opacity: 0.24;
+}

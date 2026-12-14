@@ -2164,6 +2164,7 @@ function renderInventoryRain(items) {
       ${_rainPlacements.map((p, i) => `
         <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="left:${p.x}px; top:${p.y}px; width:${p.size}px; height:${p.size}px;">
           <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
+          <div class="rain-grain" aria-hidden="true" style="--rg-mask:url('${photoUrl(p.cutoutRef)}')"></div>
         </div>
       `).join('')}
     </div>
@@ -5729,16 +5730,18 @@ function openDetail(id) {
   const photos = c.photos || [];
 
   // ── Photo column ──
-  // Phase refonte DA : si un cutout (PNG détouré) existe, on l'injecte comme
-  // halo flou coloré derrière la photo standard (silhouette élargie qui se
-  // mèle au contour flou de la carte).
-  const cutoutRef = c.cutout || _dioPhotoFor(c);
-  const haloHTML  = cutoutRef
-    ? `<div class="portrait-cutout-halo" aria-hidden="true" style="--ch-mask:url('${photoUrl(cutoutRef)}')"></div>`
-    : '';
+  // V3 — Refonte DA : si un cutout (PNG détouré) existe, la colonne photo
+  // affiche une silhouette géante en aplat couleur qui épouse la forme de
+  // l'objet (occupe toute la hauteur du modal). La photo rectangulaire reste
+  // accessible via les miniatures en bas et via le lightbox (clic).
+  const cutoutRef = c.cutout || (_dioPhotoFor(c) !== c.photos?.[0] ? _dioPhotoFor(c) : null);
+  const hasCutout = !!cutoutRef;
   const mainPhotoHTML = photos.length > 0
-    ? `${haloHTML}<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
+    ? `<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
+  const giantSilhouetteHTML = hasCutout
+    ? `<div class="portrait-giant-silhouette" style="--ps-color:${portraitHaloColorForSil(c, bgColor)}; --ps-mask:url('${photoUrl(cutoutRef)}')" title="Voir la photo"></div>`
+    : '';
   const thumbsHTML = photos.length > 1
     ? `<div class="portrait-thumbs">${photos.map((p,i) =>
         `<img src="${photoUrl(p)}" alt="" data-idx="${i}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
