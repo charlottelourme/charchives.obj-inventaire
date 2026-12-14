@@ -787,6 +787,124 @@ app.get('/api/export/photos-zip', requireDb, async (req, res) => {
   archive.finalize();
 });
 
+// ── Sélection AUTOMATIQUE des modèles IA vision ──────────────────────────────
+// Pourquoi : les fournisseurs retirent régulièrement leurs modèles (panne du
+// 14/12/2026 : Llama 4 / Gemini 2.0 / Llama 3.2 Vision tous retirés → 404).
+// Au lieu d'une liste figée, le serveur interroge les catalogues de Groq,
+// Gemini et OpenRouter (cache 6 h) et :
+//   1. écarte les modèles préférés qui n'existent plus ;
+//   2. ajoute automatiquement leurs successeurs vision (gratuits / rapides) ;
+//   3. « blackliste » à chaud un modèle qui répond 404 / retiré, jusqu'au
+//      prochain rafraîchissement du catalogue.
+// Forçage manuel possible via la variable d'env AI_VISION_MODELS
+//   ex. "groq:qwen/qwen3.8-27b,gemini:gemini-flash-latest,openrouter:xxx:free"
+// Diagnostic : GET /api/ai-health (liste les modèles retenus + derniers résultats).
+const AI_CATALOG_TTL = 6 * 3600 * 1000;
+const AI_PROVIDERS = {
+  groq:       { base: 'https://api.groq.com/openai/v1', env: 'GROQ_API_KEY' },
+  openrouter: { base: 'https://openrouter.ai/api/v1',   env: 'OPENROUTER_API_KEY' },
+  openai:     { base: 'https://api.openai.com/v1',      env: 'OPENAI_API_KEY' },
+  gemini:     { env: 'GEMINI_API_KEY' }
+};
+// Préférences (ordre = priorité). Ignorées si absentes du catalogue.
+const AI_PREFERRED = [
+  'groq:qwen/qwen3.8-27b',
+  'gemini:gemini-flash-lite-latest',
+  'openrouter:nvidia/nemotron-3.5-super-vl:free',
+  'openrouter:google/gemma-4-31b-it:free',
+  'gemini:gemini-flash-latest',
+  'openai:gpt-4o-mini'
+];
+const _aiState = { at: 0, list: [], catalogs: {}, dead: new Map(), stats: {} }; // dead : ref → date d'écart (24 h)
+const _aiAlive = ref => { const t = _aiState.dead.get(ref); return !t || Date.now() - t > 24 * 3600 * 1000; };
+
+async function _fetchJson(url, headers = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const r = await fetch(url, { headers, signal: ctrl.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+// Renvoie { ids:Set, vision:[ids triés par préférence] } ou null si catalogue illisible
+async function _aiCatalog(provider) {
+  const key = process.env[AI_PROVIDERS[provider].env];
+  if (!key) return null;
+  try {
+    if (provider === 'gemini') {
+      const j = await _fetchJson(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=500&key=${key}`);
+      const ids = (j.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''));
+      const vision = ids.filter(id => /^gemini-.*flash/.test(id) && !/(tts|image|live|audio|transcribe|robotics|computer|embedding|preview)/.test(id));
+      const ver = id => parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || '0');
+      vision.sort((a, b) => (/-latest$/.test(b) - /-latest$/.test(a)) || (/lite/.test(b) - /lite/.test(a)) || ver(b) - ver(a));
+      return { ids: new Set(ids), vision: vision.slice(0, 3) };
+    }
+    if (provider === 'openrouter') {
+      const j = await _fetchJson('https://openrouter.ai/api/v1/models');
+      const all = j.data || [];
+      const vision = all.filter(m =>
+        (m.architecture?.input_modalities || []).includes('image') &&
+        (m.architecture?.output_modalities || ['text']).includes('text') &&
+        Number(m.pricing?.prompt) === 0 && Number(m.pricing?.completion) === 0
+      ).map(m => m.id);
+      return { ids: new Set(all.map(m => m.id)), vision: vision.slice(0, 4) };
+    }
+    // groq / openai : le catalogue ne dit pas qui lit les images → heuristique par nom
+    const j = await _fetchJson(`${AI_PROVIDERS[provider].base}/models`, { Authorization: `Bearer ${key}` });
+    const ids = (j.data || []).map(m => m.id);
+    const vision = ids.filter(id => /(vision|-vl|scout|maverick|qwen|gemma|llama-4|gpt-4o|gpt-4\.1|gpt-5)/i.test(id) && !/(guard|whisper|tts|audio|realtime|transcribe|embed)/i.test(id));
+    return { ids: new Set(ids), vision: vision.slice(0, 3) };
+  } catch (e) {
+    console.warn(`[ai] catalogue ${provider} illisible : ${e.message}`);
+    return null;
+  }
+}
+
+async function getVisionModels(force = false) {
+  if (!force && _aiState.list.length && Date.now() - _aiState.at < AI_CATALOG_TTL) {
+    return _aiState.list.filter(_aiAlive);
+  }
+  const provs = Object.keys(AI_PROVIDERS);
+  const cats  = Object.fromEntries(await Promise.all(provs.map(async p => [p, await _aiCatalog(p)])));
+  const override = (process.env.AI_VISION_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const out = [];
+  const push = ref => {
+    const p = ref.slice(0, ref.indexOf(':'));
+    const model = ref.slice(ref.indexOf(':') + 1);
+    if (!AI_PROVIDERS[p] || !process.env[AI_PROVIDERS[p].env]) return;  // pas de clé
+    if (cats[p] && !cats[p].ids.has(model)) return;                      // modèle retiré
+    if (!out.includes(ref)) out.push(ref);
+  };
+  override.forEach(push);
+  AI_PREFERRED.forEach(push);
+  // Successeurs découverts automatiquement (après les préférés)
+  ['groq', 'gemini', 'openrouter'].forEach(p => (cats[p]?.vision || []).forEach(id => push(`${p}:${id}`)));
+  _aiState.at = Date.now();
+  _aiState.list = out;
+  _aiState.catalogs = Object.fromEntries(provs.map(p => [p, cats[p] ? cats[p].vision : (process.env[AI_PROVIDERS[p].env] ? 'catalogue illisible' : 'pas de clé')]));
+  return out.filter(_aiAlive);
+}
+
+// Une erreur « modèle introuvable / retiré » → on l'écarte jusqu'au prochain catalogue
+function _isRetiredError(msg) {
+  return /HTTP 404|model_not_found|does not exist|no longer available|decommissioned|deprecated|not found/i.test(msg);
+}
+
+app.get('/api/ai-health', async (req, res) => {
+  const list = await getVisionModels(req.query.refresh === '1');
+  res.json({
+    models: list,
+    discovered: _aiState.catalogs,
+    retired: Object.fromEntries([..._aiState.dead].map(([k, t]) => [k, new Date(t).toISOString()])),
+    stats: _aiState.stats,
+    catalogAge: Math.round((Date.now() - _aiState.at) / 60000) + ' min'
+  });
+});
+
 // ── Analyse photo IA → pré-remplissage fiche ──────────────────────────────────
 app.post('/api/analyze-photo', async (req, res) => {
   try {
@@ -894,72 +1012,36 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
       return parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
     }
 
-    // ── Cascade providers — gratuits / rapides en priorité ─────────────────────
-    // Chaque modèle est essayé dans l'ordre ; toute erreur → on passe au suivant.
-    // (Modèles vérifiés le 14/12/2026 — les anciens Llama 4 / Gemini 2.0 /
-    //  Llama 3.2 Vision ont tous été retirés par leurs fournisseurs.)
-    const PROVIDERS = [
-      // 1. Groq — Qwen 3.8 27B (vision, gratuit, ~1 s)
-      {
-        name: 'groq/qwen3.8-27b',
-        call: () => callOpenAICompat({
-          baseUrl: 'https://api.groq.com/openai/v1',
-          apiKey:  process.env.GROQ_API_KEY,
-          model:   'qwen/qwen3.8-27b'
-        })
-      },
-      // 2. Gemini direct — flash-lite (rapide, ~2 s)
-      { name: 'gemini/flash-lite-latest', call: () => callGemini('gemini-flash-lite-latest') },
-      // 3. OpenRouter — Nemotron VL (gratuit)
-      {
-        name: 'openrouter/nemotron-3.5-super-vl:free',
-        call: () => callOpenAICompat({
-          baseUrl: 'https://openrouter.ai/api/v1',
-          apiKey:  process.env.OPENROUTER_API_KEY,
-          model:   'nvidia/nemotron-3.5-super-vl:free'
-        })
-      },
-      // 4. OpenRouter — Gemma 4 31B (gratuit, parfois saturé)
-      {
-        name: 'openrouter/gemma-4-31b-it:free',
-        call: () => callOpenAICompat({
-          baseUrl: 'https://openrouter.ai/api/v1',
-          apiKey:  process.env.OPENROUTER_API_KEY,
-          model:   'google/gemma-4-31b-it:free'
-        })
-      },
-      // 5. Gemini direct — flash (plus fin mais lent, ~60 s)
-      { name: 'gemini/flash-latest', call: () => callGemini('gemini-flash-latest') },
-      // 6. OpenAI dernier recours
-      {
-        name: 'openai/gpt-4o-mini',
-        call: () => callOpenAICompat({
-          baseUrl: 'https://api.openai.com/v1',
-          apiKey:  process.env.OPENAI_API_KEY,
-          model:   'gpt-4o-mini'
-        })
-      },
-    ];
+    // ── Cascade : modèles choisis automatiquement (voir getVisionModels) ──────
+    const models = await getVisionModels();
+    if (!models.length) throw new Error('Aucune clé IA configurée — ajoute GROQ_API_KEY, GEMINI_API_KEY ou OPENROUTER_API_KEY sur Render');
 
     let lastError;
     const tried = [];
-    for (const p of PROVIDERS) {
+    for (const ref of models) {
+      const provider = ref.slice(0, ref.indexOf(':'));
+      const model    = ref.slice(ref.indexOf(':') + 1);
+      const st = _aiState.stats[ref] = _aiState.stats[ref] || { ok: 0, fail: 0 };
       try {
-        console.log(`Analyze → essai : ${p.name}`);
-        const text = await p.call();
+        console.log(`Analyze → essai : ${ref}`);
+        const text = provider === 'gemini'
+          ? await callGemini(model)
+          : await callOpenAICompat({ baseUrl: AI_PROVIDERS[provider].base, apiKey: process.env[AI_PROVIDERS[provider].env], model });
         const data = extractJson(text);
-        console.log(`Analyze → succès avec ${p.name}`);
+        console.log(`Analyze → succès avec ${ref}`);
+        st.ok++; st.lastOk = new Date().toISOString();
         return res.json(data);
       } catch (err) {
-        if (err.skip) { console.log(`Analyze → ${p.name} ignoré (clé absente)`); continue; }
+        if (err.skip) continue;
         const msg = (err.message || '').replace(/\s+/g, ' ');
-        console.warn(`Analyze ${p.name} échoué → suivant : ${msg.slice(0, 200)}`);
-        tried.push(p.name);
+        console.warn(`Analyze ${ref} échoué → suivant : ${msg.slice(0, 200)}`);
+        st.fail++; st.lastError = msg.slice(0, 160);
+        if (_isRetiredError(msg)) { _aiState.dead.set(ref, Date.now()); _aiState.at = 0; } // re-catalogue au prochain appel
+        tried.push(ref);
         lastError = err;
         await new Promise(r => setTimeout(r, 200));
       }
     }
-    if (!tried.length) throw new Error('Aucune clé IA configurée — ajoute GROQ_API_KEY, GEMINI_API_KEY ou OPENROUTER_API_KEY sur Render');
     throw new Error(`Tous les modèles IA ont échoué (${tried.join(', ')}) : ${(lastError?.message || '').slice(0, 200)}`);
   } catch (err) {
     console.error('Analyze error:', err.message);
@@ -984,6 +1066,7 @@ connectMongo()
       console.log(`  Mode : ${MONGO_REQUIRED ? 'MongoDB (prod)' : 'JSON local (dev)'}`);
       console.log(`  Cloudinary : ${cloudinary ? 'activé' : 'inactif (stockage local)'}`);
       console.log(`  dbReady : ${dbReady}`);
+      getVisionModels().then(m => console.log(`  IA vision : ${m.length ? m.join(' → ') : 'AUCUN modèle (clés manquantes ?)'}`)).catch(() => {});
       if (AUTH_ENABLED) {
         console.log(`  Auth Back-Office : ACTIVE (écritures protégées par ADMIN_PASSWORD)`);
       } else {

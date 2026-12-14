@@ -14224,40 +14224,24 @@ body.dark-mode .rain-item.rain-item-active img {
   body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%) !important; }
 }
 
-/* ── 2. Étiquette-miroir : silhouette plus grande, variables CSS ────────── */
-.rain-label-silhouette {
-  width: 200px;
-  height: 200px;
-  background: var(--rl-color, #F4F4F5);
-  -webkit-mask-image: var(--rl-mask);
-          mask-image: var(--rl-mask);
-  -webkit-mask-size: contain;
-          mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-          mask-position: center;
-  -webkit-mask-mode: alpha;
-          mask-mode: alpha;
-  align-self: flex-start;
-}
+/* ── 2. Étiquette-miroir : (styles définis dans le bloc principal ligne ~14013) ── */
+/* (bloc V2 supprimé — V3 est une refonte complète, voir .rain-label plus haut) */
 
-/* ── 3. Fiche objet : halo cutout flou en silhouette élargie ────────────── */
-/* Override : laisse le halo cutout déborder du wrap pour se mêler au reste */
-.portrait-main-wrap {
+/* ── 3. Fiche objet V3 : silhouette géante EN LIEU ET PLACE de la photo ──
+   Charlotte veut que la fiche produit s'ouvre en très grand aplat de couleur
+   qui suit le contour de l'objet. On remplace donc la photo rectangulaire par
+   une silhouette plein format dans la colonne photo. Le halo rectangulaire du
+   modal (.portrait-halo) est neutralisé en mode silhouette.                */
+.portrait-silhouette-mode .portrait-main-wrap { display: none; }
+.portrait-silhouette-mode .portrait-halo      { opacity: 0 !important; }
+.portrait-giant-silhouette {
   position: relative;
-  isolation: isolate;
-  overflow: visible !important; /* annule l'overflow:hidden par défaut */
-}
-.portrait-cutout-halo {
-  position: absolute;
-  top: -15%;
-  left: -15%;
-  width: 130%;
-  height: 130%;
-  background: var(--portrait-verbe-accent, rgba(195,185,170,0.9));
-  -webkit-mask-image: var(--ch-mask);
-          mask-image: var(--ch-mask);
+  width: 100%;
+  height: 100%;
+  min-height: 60vh;
+  background: var(--ps-color, rgba(195,185,170,0.9));
+  -webkit-mask-image: var(--ps-mask);
+          mask-image: var(--ps-mask);
   -webkit-mask-size: contain;
           mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -14266,14 +14250,13 @@ body.dark-mode .rain-item.rain-item-active img {
           mask-position: center;
   -webkit-mask-mode: alpha;
           mask-mode: alpha;
-  filter: blur(36px);
-  opacity: 0.75;
-  z-index: 0;
-  pointer-events: none;
+  cursor: zoom-in;
+  transition: filter .3s ease;
 }
-.portrait-main-img {
-  position: relative;
-  z-index: 1;
+.portrait-giant-silhouette:hover { filter: brightness(1.05); }
+/* Mobile : on réduit la hauteur minimale pour ne pas prendre tout l'écran */
+@media (max-width: 700px) {
+  .portrait-giant-silhouette { min-height: 42vw; height: 42vw; }
 }
 
 /* Dark mode : halo plus discret (moins lumineux sur fond zinc-900) */
