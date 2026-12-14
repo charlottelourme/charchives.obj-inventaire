@@ -14229,16 +14229,18 @@ body.dark-mode .rain-item.rain-item-active img {
 }
 
 /* ── 3. Fiche objet : halo cutout flou en silhouette élargie ────────────── */
+/* Override : laisse le halo cutout déborder du wrap pour se mêler au reste */
 .portrait-main-wrap {
   position: relative;
   isolation: isolate;
+  overflow: visible !important; /* annule l'overflow:hidden par défaut */
 }
 .portrait-cutout-halo {
   position: absolute;
-  top: -8%;
-  left: -8%;
-  width: 116%;
-  height: 116%;
+  top: -15%;
+  left: -15%;
+  width: 130%;
+  height: 130%;
   background: var(--portrait-verbe-accent, rgba(195,185,170,0.9));
   -webkit-mask-image: var(--ch-mask);
           mask-image: var(--ch-mask);
@@ -14250,8 +14252,8 @@ body.dark-mode .rain-item.rain-item-active img {
           mask-position: center;
   -webkit-mask-mode: alpha;
           mask-mode: alpha;
-  filter: blur(28px);
-  opacity: 0.85;
+  filter: blur(36px);
+  opacity: 0.75;
   z-index: 0;
   pointer-events: none;
 }
@@ -14264,4 +14266,52 @@ body.dark-mode .rain-item.rain-item-active img {
 body.dark-mode .portrait-cutout-halo {
   opacity: 0.55;
   filter: blur(36px);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * CUTOUT — Carte « PNG détouré » dans l'édition, juste à côté de la photo
+ * principale (remplace l'ancienne barre .cutout-status). Même gabarit que
+ * .photo-card ; damier pour lire la transparence. Non draggable.
+ * ═════════════════════════════════════════════════════════════════════════════ */
+.cutout-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-light, #E8E4DE);
+  background: var(--surface, #ffffff);
+  overflow: hidden;
+}
+.cutout-card .cutout-card-thumb {
+  background: repeating-conic-gradient(#EDEDED 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+}
+body.dark-mode .cutout-card .cutout-card-thumb {
+  background: repeating-conic-gradient(#27272A 0% 25%, #18181B 0% 50%) 50% / 16px 16px;
+}
+.cutout-card .cutout-card-thumb img {
+  object-fit: contain;
+  transform: none !important;
+}
+.cutout-card-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  padding: 2px 6px;
+  font-family: 'Compagnon', monospace;
+  font-size: 11px;
+  color: var(--text-2, #3F3F46);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light, #E8E4DE);
+  pointer-events: none;
+}
+.cutout-card-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  color: var(--text-3, #52525B);
 }

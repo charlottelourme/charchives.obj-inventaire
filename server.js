@@ -432,7 +432,8 @@ async function loadImageData(filename) {
   if (filename.startsWith('http')) {
     const response = await fetch(filename);
     if (!response.ok) throw new Error('Impossible de télécharger l\'image');
-    return { buffer: Buffer.from(await response.arrayBuffer()), mimeType: 'image/jpeg' };
+    const ct = (response.headers.get('content-type') || '').split(';')[0].trim();
+    return { buffer: Buffer.from(await response.arrayBuffer()), mimeType: ct.startsWith('image/') ? ct : 'image/jpeg' };
   }
   const filePath = path.join(UPLOADS_DIR, filename);
   if (!fs.existsSync(filePath)) throw new Error('Fichier introuvable');
@@ -853,7 +854,7 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
             { type: 'image_url', image_url: { url: `data:${mimeType};base64,${b64}`, detail: 'low' } }
           ]
         }],
-        max_tokens: 1024,
+        max_tokens: 2048,
         temperature: 0.2
       };
       const resp = await fetch(`${baseUrl}/chat/completions`, {
@@ -866,12 +867,15 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
         },
         body: JSON.stringify(body)
       });
-      if (!resp.ok) { throw new Error(await resp.text()); }
+      if (!resp.ok) { throw new Error(`HTTP ${resp.status} ${await resp.text()}`); }
       const json = await resp.json();
       return json.choices?.[0]?.message?.content || '';
     }
 
-    // ── Provider Gemini ────────────────────────────────────────────────────────
+    // ── Provider Gemini (API directe) ──────────────────────────────────────────
+    // On vise les alias « -latest » : Google les fait pointer vers le modèle
+    // courant, ils ne disparaissent pas à chaque retrait de version (cause de la
+    // panne de déc. 2026 : gemini-2.0-flash retiré → 404).
     async function callGemini(model) {
       if (!process.env.GEMINI_API_KEY) throw Object.assign(new Error('no_key'), { skip: true });
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
@@ -880,57 +884,53 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
           { text: prompt },
           { inline_data: { mime_type: mimeType, data: buffer.toString('base64') } }
         ]}],
-        generationConfig: { temperature: 0.2 }
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
       };
       const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!resp.ok) { throw new Error(await resp.text()); }
+      if (!resp.ok) { throw new Error(`HTTP ${resp.status} ${await resp.text()}`); }
       const json = await resp.json();
-      return json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      // Les modèles « thinking » peuvent renvoyer plusieurs parts : on garde le texte final.
+      const parts = json.candidates?.[0]?.content?.parts || [];
+      return parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
     }
 
-    // ── Cascade providers — gratuits en priorité ───────────────────────────────
-    // OpenRouter : inscription gratuite → clé → modèles vision gratuits
-    //   https://openrouter.ai/keys
-    // Gemini : nouveau projet AI Studio → nouvelle clé → quota free remis à zéro
-    //   https://aistudio.google.com/app/apikey
+    // ── Cascade providers — gratuits / rapides en priorité ─────────────────────
+    // Chaque modèle est essayé dans l'ordre ; toute erreur → on passe au suivant.
+    // (Modèles vérifiés le 14/12/2026 — les anciens Llama 4 / Gemini 2.0 /
+    //  Llama 3.2 Vision ont tous été retirés par leurs fournisseurs.)
     const PROVIDERS = [
-      // 1. Groq — Llama 4 Scout (vision, GRATUIT, remplace llama-3.2-vision)
+      // 1. Groq — Qwen 3.8 27B (vision, gratuit, ~1 s)
       {
-        name: 'groq/llama-4-scout-vision',
+        name: 'groq/qwen3.8-27b',
         call: () => callOpenAICompat({
           baseUrl: 'https://api.groq.com/openai/v1',
           apiKey:  process.env.GROQ_API_KEY,
-          model:   'meta-llama/llama-4-scout-17b-16e-instruct'
+          model:   'qwen/qwen3.8-27b'
         })
       },
-      // 2. Groq — Llama 4 Maverick (vision, plus puissant)
+      // 2. Gemini direct — flash-lite (rapide, ~2 s)
+      { name: 'gemini/flash-lite-latest', call: () => callGemini('gemini-flash-lite-latest') },
+      // 3. OpenRouter — Nemotron VL (gratuit)
       {
-        name: 'groq/llama-4-maverick-vision',
-        call: () => callOpenAICompat({
-          baseUrl: 'https://api.groq.com/openai/v1',
-          apiKey:  process.env.GROQ_API_KEY,
-          model:   'meta-llama/llama-4-maverick-17b-128e-instruct'
-        })
-      },
-      // 3. OpenRouter — Gemini 2.0 Flash
-      {
-        name: 'openrouter/gemini-2.0-flash',
+        name: 'openrouter/nemotron-3.5-super-vl:free',
         call: () => callOpenAICompat({
           baseUrl: 'https://openrouter.ai/api/v1',
           apiKey:  process.env.OPENROUTER_API_KEY,
-          model:   'google/gemini-2.0-flash-001'
+          model:   'nvidia/nemotron-3.5-super-vl:free'
         })
       },
-      // 4. OpenRouter — Llama Vision
+      // 4. OpenRouter — Gemma 4 31B (gratuit, parfois saturé)
       {
-        name: 'openrouter/llama-3.2-vision',
+        name: 'openrouter/gemma-4-31b-it:free',
         call: () => callOpenAICompat({
           baseUrl: 'https://openrouter.ai/api/v1',
           apiKey:  process.env.OPENROUTER_API_KEY,
-          model:   'meta-llama/llama-3.2-11b-vision-instruct'
+          model:   'google/gemma-4-31b-it:free'
         })
       },
-      // 5. OpenAI dernier recours
+      // 5. Gemini direct — flash (plus fin mais lent, ~60 s)
+      { name: 'gemini/flash-latest', call: () => callGemini('gemini-flash-latest') },
+      // 6. OpenAI dernier recours
       {
         name: 'openai/gpt-4o-mini',
         call: () => callOpenAICompat({
@@ -942,6 +942,7 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
     ];
 
     let lastError;
+    const tried = [];
     for (const p of PROVIDERS) {
       try {
         console.log(`Analyze → essai : ${p.name}`);
@@ -951,23 +952,15 @@ IMPORTANT : réponds uniquement avec le JSON brut, aucun texte avant ou après.`
         return res.json(data);
       } catch (err) {
         if (err.skip) { console.log(`Analyze → ${p.name} ignoré (clé absente)`); continue; }
-        const msg = err.message || '';
-        // Toujours passer au suivant : quota épuisé, modèle introuvable (404), ou indisponible
-        const isSkippable = msg.includes('429') || msg.includes('400')
-                         || msg.includes('404') || msg.includes('RESOURCE_EXHAUSTED')
-                         || msg.includes('quota') || msg.includes('Rate limit')
-                         || msg.includes('rate_limit') || msg.includes('No endpoints')
-                         || msg.includes('not found') || msg.includes('not a valid model')
-                         || msg.includes('model_not_found') || msg.includes('unavailable')
-                         || msg.includes('decommissioned') || msg.includes('deprecated')
-                         || msg.includes('does not exist') || msg.includes('not supported');
-        console.warn(`Analyze ${p.name} échoué (${isSkippable ? 'skip→suivant' : 'erreur fatale'}) : ${msg.slice(0, 160)}`);
+        const msg = (err.message || '').replace(/\s+/g, ' ');
+        console.warn(`Analyze ${p.name} échoué → suivant : ${msg.slice(0, 200)}`);
+        tried.push(p.name);
         lastError = err;
-        if (!isSkippable) break;  // Erreur inattendue → on abandonne
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => setTimeout(r, 200));
       }
     }
-    throw lastError || new Error('Aucun provider IA disponible — ajoute OPENROUTER_API_KEY ou GEMINI_API_KEY dans .env');
+    if (!tried.length) throw new Error('Aucune clé IA configurée — ajoute GROQ_API_KEY, GEMINI_API_KEY ou OPENROUTER_API_KEY sur Render');
+    throw new Error(`Tous les modèles IA ont échoué (${tried.join(', ')}) : ${(lastError?.message || '').slice(0, 200)}`);
   } catch (err) {
     console.error('Analyze error:', err.message);
     res.status(500).json({ error: err.message });

@@ -7567,6 +7567,9 @@ function openNew() {
   state.editId = null;
   state.editPhotos.length = 0;
   state.editCutout = '';
+  state.editCutoutSource = '';
+  state.editCutoutEngine = '';
+  state._cutoutError = '';
   state._detouringCutout = false;
   state.editPrivatePhotos = [];
   state.editKeywords.length = 0;
@@ -7620,6 +7623,9 @@ function openEdit(id) {
   state.editPhotos.length = 0;
   state.editPhotos.push(...(c.photos||[]));
   state.editCutout = c.cutout || '';
+  state.editCutoutSource = '';
+  state.editCutoutEngine = '';
+  state._cutoutError = '';
   state._detouringCutout = false;
   state.editPrivatePhotos = [...(c.private?.photos||[])];
   state.editKeywords.length = 0;
@@ -8463,7 +8469,7 @@ function renderPhotos() {
   const hasIntention = !!_getSelectedVerbeTextColor();
   // Bloc état du détourage auto (header de la liste)
   _renderCutoutStatus();
-  el.innerHTML = state.editPhotos.map((filename,i) => `
+  const _photoCards = state.editPhotos.map((filename,i) => `
     <div class="photo-card${i===0&&state.editPhotos.length>1?' is-main':''}" draggable="true" data-i="${i}">
       <div class="photo-thumb-wrap">
         ${i===0&&state.editPhotos.length>1?'<div class="photo-main-badge">⊙ Principale</div>':''}
@@ -8488,7 +8494,11 @@ function renderPhotos() {
           </button>` : ''}
         </div>
       </div>
-    </div>`).join('');
+    </div>`);
+  // Aperçu du PNG détouré, positionné juste à côté de la photo principale
+  if (_photoCards.length) _photoCards.splice(1, 0, _cutoutCardHTML());
+  el.innerHTML = _photoCards.join('');
+  _bindCutoutCard(el);
 
   let dragSrcIdx = null;
   el.querySelectorAll('.photo-card').forEach(card=>{
@@ -8521,110 +8531,13 @@ function renderPhotos() {
     });
   });
 
+  // Détourage IA de cette photo → le PNG s'affiche dans la carte « PNG détouré »
+  // à côté de la photo principale (aperçu + Retoucher / Re-détourer / Retirer).
   el.querySelectorAll('.photo-enhance').forEach(btn=>{
-    btn.addEventListener('click', async e=>{
+    btn.addEventListener('click', e=>{
       e.stopPropagation();
-      const i = parseInt(btn.dataset.i);
-      const filename = state.editPhotos[i];
-      const wrap = btn.closest('.photo-card');
-
-      // ── Skeleton loading state ──
-      const skeleton = document.createElement('div');
-      skeleton.className = 'photo-skeleton';
-      skeleton.innerHTML = `<div class="photo-skeleton-spinner"></div><div class="photo-skeleton-label">Retouche AI<br>en cours…</div>`;
-      wrap.querySelector(".photo-thumb-wrap").appendChild(skeleton);
-      btn.disabled = true;
-
-      try {
-        const result = await api.post('/api/enhance-photo', { filename });
-        if (result.error) {
-          skeleton.remove();
-          btn.disabled = false;
-          _showPhotoToast('Erreur lors de la retouche AI. Veuillez réessayer.');
-          return;
-        }
-
-        // ── Remove skeleton, show before/after comparison ──
-        skeleton.remove();
-
-        // Build compare block spanning 2 columns, inserted after current wrap
-        const compareEl = document.createElement('div');
-        compareEl.className = 'photo-compare-wrap';
-        compareEl.innerHTML = `
-          <div class="photo-compare-images">
-            <div class="photo-compare-side">
-              <img src="${photoUrl(filename)}" alt="Avant">
-              <div class="photo-compare-label">Avant</div>
-            </div>
-            <div class="photo-compare-sep"></div>
-            <div class="photo-compare-side">
-              <img src="${photoUrl(result.enhancedFilename)}" alt="Après · Retouche AI" id="cePreviewImg">
-              <div class="photo-compare-label">Après · Retouche AI</div>
-            </div>
-          </div>
-          <div class="photo-compare-actions">
-            <button class="photo-compare-cancel">Annuler</button>
-            <button class="photo-compare-refine">✎ Retoucher</button>
-            <button class="photo-compare-apply">Appliquer</button>
-          </div>`;
-
-        // Insert after the wrap, or append at end
-        if (wrap.nextSibling) {
-          el.insertBefore(compareEl, wrap.nextSibling);
-        } else {
-          el.appendChild(compareEl);
-        }
-
-        // Hide the original thumbnail during comparison
-        wrap.style.opacity = '.35';
-        wrap.style.pointerEvents = 'none';
-
-        // Helper : applique un filename final dans le state (conserve l'originale)
-        const _applyFilename = (finalFilename) => {
-          // Insère la version traitée juste après l'originale — l'originale est conservée
-          state.editPhotos.splice(i + 1, 0, finalFilename);
-          // Déplace en première position (photo principale de la carte)
-          const [moved] = state.editPhotos.splice(state.editPhotos.indexOf(finalFilename), 1);
-          state.editPhotos.unshift(moved);
-          compareEl.remove();
-          renderPhotos();
-        };
-
-        compareEl.querySelector('.photo-compare-apply').addEventListener('click', () => {
-          _applyFilename(result.enhancedFilename);
-        });
-
-        // Bouton Retoucher → ouvre le canvas editor
-        compareEl.querySelector('.photo-compare-refine').addEventListener('click', () => {
-          openCanvasEditor(
-            photoUrl(filename),               // image originale (pour Restaurer)
-            photoUrl(result.enhancedFilename), // image détourée par l'IA
-            async (blob) => {
-              // Upload le PNG retouché vers Cloudinary
-              const file = new File([blob], 'retouche.png', { type: 'image/png' });
-              const { filenames } = await api.uploadPhotos([file]);
-              const refinedFilename = filenames[0];
-              // Supprimer l'ancienne image enhanced de Cloudinary (silencieux)
-              api.post('/api/remove-photo', { ref: result.enhancedFilename }).catch(() => {});
-              _applyFilename(refinedFilename);
-            }
-          );
-        });
-
-        compareEl.querySelector('.photo-compare-cancel').addEventListener('click', () => {
-          // Delete the enhanced file from server silently, restore UI
-          api.post('/api/remove-photo', { ref: result.enhancedFilename }).catch(()=>{});
-          compareEl.remove();
-          wrap.style.opacity = '';
-          wrap.style.pointerEvents = '';
-          btn.disabled = false;
-        });
-
-      } catch(err) {
-        skeleton.remove();
-        btn.disabled = false;
-        _showPhotoToast('Erreur lors de la retouche AI. Veuillez réessayer.');
-      }
+      const filename = state.editPhotos[parseInt(btn.dataset.i)];
+      if (filename) _runAutoDetourInBackground({ filename });
     });
   });
 
@@ -8734,16 +8647,141 @@ async function _autoDetourAndUpload(fileOrUrl, baseName = 'cutout') {
   }
 }
 
-async function _runAutoDetourInBackground(sourceBlob) {
+// Détoure une photo et stocke le PNG dans state.editCutout.
+// Moteur 1 : Cloudinary background_removal (serveur) — meilleure qualité,
+//            c'était le moteur d'origine du bouton « Détourage ».
+// Moteur 2 : @imgly dans le navigateur — secours si Cloudinary échoue
+//            (quota du module, réseau…). La raison de l'échec est loggée.
+async function _runAutoDetourInBackground({ filename = null, blob = null } = {}) {
   if (state._detouringCutout) return; // déjà en cours
+  if (!filename && !blob) return;
   state._detouringCutout = true;
+  state._cutoutError = '';
   renderPhotos();
+  const previous = state.editCutout;
+  let cutout = null, engine = '';
   try {
-    const cutoutUrl = await _autoDetourAndUpload(sourceBlob, 'cutout');
-    if (cutoutUrl) state.editCutout = cutoutUrl;
+    if (filename) {
+      try {
+        const r = await api.post('/api/enhance-photo', { filename });
+        if (r?.enhancedFilename) { cutout = r.enhancedFilename; engine = 'cloudinary'; }
+      } catch (e) {
+        console.warn('[cutout] Cloudinary a échoué, bascule navigateur :', e.message);
+      }
+    }
+    if (!cutout) {
+      cutout = await _autoDetourAndUpload(blob || photoUrl(filename), 'cutout');
+      if (cutout) engine = 'navigateur';
+    }
+    if (cutout) {
+      state.editCutout       = cutout;
+      state.editCutoutSource = filename || state.editPhotos[0] || '';
+      state.editCutoutEngine = engine;
+      // Remplace l'ancien PNG : on nettoie l'asset devenu orphelin
+      if (previous && previous !== cutout) api.post('/api/remove-photo', { ref: previous }).catch(() => {});
+    } else {
+      state._cutoutError = 'Le détourage a échoué. Réessaie, ou détoure à la main via Retoucher.';
+    }
   } finally {
     state._detouringCutout = false;
     renderPhotos();
+  }
+}
+
+// Carte « PNG détouré » : aperçu sur damier, à côté de la photo principale.
+function _cutoutCardHTML() {
+  const cutout = state.editCutout;
+  const busy   = state._detouringCutout;
+  const engineLabel = (!cutout || busy) ? ''
+                    : state.editCutoutEngine === 'cloudinary' ? ' · IA Cloudinary'
+                    : state.editCutoutEngine === 'navigateur' ? ' · navigateur' : '';
+  let thumb, actions;
+  if (busy) {
+    thumb = `<div class="photo-skeleton"><div class="photo-skeleton-spinner"></div><div class="photo-skeleton-label">Détourage<br>en cours…</div></div>`;
+    actions = `<button class="photo-btn" disabled><span class="photo-btn-label">Patiente…</span></button>`;
+  } else if (cutout) {
+    thumb = `<img src="${photoUrl(cutout)}" alt="PNG détouré" draggable="false">`;
+    actions = `
+      <button class="photo-btn cutout-refine" title="Corriger le détourage à la gomme / restaurer"><span class="photo-btn-label">Retoucher</span></button>
+      <button class="photo-btn cutout-redo" title="Relancer le détourage IA depuis la photo principale"><span class="photo-btn-label">Re-détourer</span></button>
+      <button class="photo-btn cutout-clear" title="Supprimer le PNG détouré"><span class="photo-btn-label">Retirer</span></button>`;
+  } else {
+    thumb = `<div class="cutout-card-empty">${esc(state._cutoutError || 'Pas encore détouré')}</div>`;
+    actions = `<button class="photo-btn cutout-redo" title="Détourer la photo principale"><span class="photo-btn-label">Détourer</span></button>`;
+  }
+  return `
+    <div class="cutout-card">
+      <div class="photo-thumb-wrap cutout-card-thumb">
+        <div class="cutout-card-badge">png détouré${esc(engineLabel)}</div>
+        ${thumb}
+      </div>
+      <div class="photo-ai-bar"><div class="photo-edit-row">${actions}</div></div>
+    </div>`;
+}
+
+function _bindCutoutCard(root) {
+  const card = root.querySelector('.cutout-card');
+  if (!card) return;
+  card.querySelector('.cutout-redo')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const first = state.editPhotos[0];
+    if (first) _runAutoDetourInBackground({ filename: first });
+  });
+  card.querySelector('.cutout-clear')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const old = state.editCutout;
+    state.editCutout = '';
+    state.editCutoutEngine = '';
+    renderPhotos();
+    if (old) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+  });
+  card.querySelector('.cutout-refine')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const old    = state.editCutout;
+    const source = state.editCutoutSource && state.editPhotos.includes(state.editCutoutSource)
+      ? state.editCutoutSource : state.editPhotos[0];
+    openCanvasEditor(photoUrl(source), photoUrl(old), async (blob) => {
+      const file = new File([blob], `cutout_retouche_${Date.now()}.png`, { type: 'image/png' });
+      const { filenames } = await api.uploadPhotos([file]);
+      if (filenames?.[0]) {
+        state.editCutout = filenames[0];
+        if (old) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+        renderPhotos();
+      }
+    });
+  });
+}
+
+// « Éclat » : légère mise en valeur appliquée à chaque nouvelle photo
+// (luminosité +4 %, contraste +8 %, saturation +12 %). La transparence des
+// PNG est conservée. Pas de grain incrusté : le grain papier est déjà posé
+// sur tout le site (#bgLayers .bg-grain + .card-grain sur les cartes).
+async function _boostEclat(blob) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const cv  = document.createElement('canvas');
+    cv.width = bmp.width; cv.height = bmp.height;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(bmp, 0, 0);
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    const px  = img.data;
+    const BRIGHT = 1.04, CONTRAST = 1.08, SAT = 1.12;
+    const lut = new Float32Array(256);
+    for (let i = 0; i < 256; i++) lut[i] = ((i * BRIGHT) - 128) * CONTRAST + 128;
+    for (let j = 0; j < px.length; j += 4) {
+      const r = lut[px[j]], g = lut[px[j + 1]], b = lut[px[j + 2]];
+      const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+      px[j]     = gray + (r - gray) * SAT;   // Uint8ClampedArray → clamp 0-255
+      px[j + 1] = gray + (g - gray) * SAT;
+      px[j + 2] = gray + (b - gray) * SAT;
+    }
+    ctx.putImageData(img, 0, 0);
+    const isPng = blob.type === 'image/png';
+    const out = await new Promise(r => cv.toBlob(r, isPng ? 'image/png' : 'image/jpeg', 0.92));
+    return out || blob;
+  } catch (e) {
+    console.warn('[eclat] amélioration ignorée :', e);
+    return blob;
   }
 }
 
@@ -8855,65 +8893,20 @@ async function _batchDetourAll(items, overlay) {
 }
 window._batchDetourAll = openBatchDetourPanel; // raccourci console
 
-// Affiche/rafraîchit la petite zone "Détourage auto" en haut de la liste photos.
-// Insérée dans #cutoutStatusBar (créée à la volée si absente, juste avant #photosList).
+// Ancienne barre « PNG détouré prêt » au-dessus des photos : remplacée par la
+// carte d'aperçu à côté de la photo principale (_cutoutCardHTML). On la retire.
 function _renderCutoutStatus() {
-  const list = document.getElementById('photosList');
-  if (!list) return;
-  let bar = document.getElementById('cutoutStatusBar');
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'cutoutStatusBar';
-    bar.className = 'cutout-status';
-    list.parentNode.insertBefore(bar, list);
-  }
-  const cutout = state.editCutout;
-  const busy   = state._detouringCutout;
-  const hasPhotos = state.editPhotos.length > 0;
-  if (!hasPhotos && !cutout) { bar.innerHTML = ''; return; }
-  if (busy) {
-    bar.innerHTML = `
-      <div class="cutout-status-row cutout-status-busy">
-        <span class="cutout-spinner"></span>
-        <span class="cutout-status-label">Détourage auto en cours…</span>
-      </div>`;
-    return;
-  }
-  if (cutout) {
-    bar.innerHTML = `
-      <div class="cutout-status-row cutout-status-ready">
-        <img class="cutout-status-thumb" src="${photoUrl(cutout)}" alt="">
-        <span class="cutout-status-label">PNG détouré prêt</span>
-        <button class="cutout-status-btn" id="cutoutRedoBtn" title="Re-détourer depuis la photo principale">Re-détourer</button>
-        <button class="cutout-status-btn cutout-status-btn-remove" id="cutoutClearBtn" title="Supprimer le détouré">Retirer</button>
-      </div>`;
-  } else if (hasPhotos) {
-    bar.innerHTML = `
-      <div class="cutout-status-row cutout-status-idle">
-        <span class="cutout-status-label">Pas encore détouré</span>
-        <button class="cutout-status-btn" id="cutoutRedoBtn" title="Lancer le détourage auto sur la photo principale">Détourer auto</button>
-      </div>`;
-  }
-  bar.querySelector('#cutoutRedoBtn')?.addEventListener('click', async () => {
-    const first = state.editPhotos[0];
-    if (!first) return;
-    _runAutoDetourInBackground(photoUrl(first));
-  });
-  bar.querySelector('#cutoutClearBtn')?.addEventListener('click', async () => {
-    const old = state.editCutout;
-    state.editCutout = '';
-    _renderCutoutStatus();
-    if (old) api.post('/api/remove-photo', { ref: old }).catch(() => {});
-  });
+  document.getElementById('cutoutStatusBar')?.remove();
 }
 
 async function handlePhotoFiles(files) {
   if (!files.length) return;
   // Recadrage séquentiel : une image à la fois
-  let firstCroppedBlob = null;
+  let firstUploaded = null;
   for (const file of files) {
     await new Promise(resolve => {
-      openCropper(file, async (croppedBlob) => {
+      openCropper(file, async (croppedRaw) => {
+        const croppedBlob = await _boostEclat(croppedRaw);
         const isPng      = croppedBlob.type === 'image/png';
         const ext        = isPng ? 'png' : 'jpg';
         const baseName   = file.name.replace(/\.\w+$/, '');
@@ -8921,16 +8914,16 @@ async function handlePhotoFiles(files) {
         const { filenames } = await api.uploadPhotos([croppedFile]);
         state.editPhotos.push(...filenames);
         renderPhotos();
-        // Mémorise le 1er cropped pour auto-détourage (en background après la boucle)
-        if (!firstCroppedBlob) firstCroppedBlob = croppedBlob;
+        // Mémorise la 1re photo uploadée pour le détourage auto (après la boucle)
+        if (!firstUploaded && filenames?.[0]) firstUploaded = { filename: filenames[0], blob: croppedBlob };
         resolve();
       });
     });
   }
 
   // Lance le détourage auto en background sur la 1re photo croppée (si pas encore de cutout)
-  if (firstCroppedBlob && !state.editCutout) {
-    _runAutoDetourInBackground(firstCroppedBlob);
+  if (firstUploaded && !state.editCutout) {
+    _runAutoDetourInBackground(firstUploaded);
   }
 
   // Auto-analyse IA si c'est la première photo et que le nom est vide
