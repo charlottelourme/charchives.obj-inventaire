@@ -5806,21 +5806,26 @@ function openDetail(id) {
   const photos = c.photos || [];
 
   // ── Photo column ──
-  // V3 — Refonte DA : si un cutout (PNG détouré) existe, la colonne photo
-  // affiche une silhouette géante en aplat couleur qui épouse la forme de
-  // l'objet (occupe toute la hauteur du modal). La photo rectangulaire reste
-  // accessible via les miniatures et le lightbox (clic sur la silhouette).
-  // La couleur de la silhouette : textColor du duotone (foncée) si dispo,
-  // sinon bgColor (clair), sinon un warm-neutral.
+  // V4 — Refonte DA : le PNG détouré (cutout) est la 1ère photo visualisée.
+  // Derrière : un halo coloré (dans la forme du cutout, flou élargi) qui crée
+  // le "contour filaire" qui longe l'objet. La photo standard reste accessible
+  // via les thumbs. Pas de silhouette en aplat plein.
   const cutoutRef = c.cutout || (c.photos?.[0] && _dioPhotoFor(c) !== c.photos[0] ? _dioPhotoFor(c) : null);
   const hasCutout = !!cutoutRef;
-  const silColor = fgColor || bgColor || '#C3B9AA';
-  const mainPhotoHTML = photos.length > 0
-    ? `<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
-    : `<div class="portrait-no-photo">◻</div>`;
-  const giantSilhouetteHTML = hasCutout
-    ? `<div class="portrait-giant-silhouette" style="--ps-color:${silColor}; --ps-mask:url('${photoUrl(cutoutRef)}')" title="Voir la photo" data-idx="0"></div>`
+  // Séquence de photos : PNG cutout en 1er, puis photos standards (sans doublon)
+  const photoSequence = hasCutout
+    ? [cutoutRef, ...photos.filter(p => p !== cutoutRef)]
+    : photos.slice();
+  const haloColor = fgColor || bgColor || 'rgba(195,185,170,0.9)';
+  const haloHTML  = hasCutout
+    ? `<div class="portrait-cutout-halo" aria-hidden="true" style="--ch-color:${haloColor}; --ch-mask:url('${photoUrl(cutoutRef)}')"></div>`
     : '';
+  const outlineHTML = hasCutout
+    ? `<div class="portrait-cutout-outline" aria-hidden="true" style="--co-color:${haloColor}; --co-mask:url('${photoUrl(cutoutRef)}')"></div>`
+    : '';
+  const mainPhotoHTML = photoSequence.length > 0
+    ? `${haloHTML}${outlineHTML}<img src="${photoUrl(photoSequence[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
+    : `<div class="portrait-no-photo">◻</div>`;
   const thumbsHTML = photos.length > 1
     ? `<div class="portrait-thumbs">${photos.map((p,i) =>
         `<img src="${photoUrl(p)}" alt="" data-idx="${i}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
