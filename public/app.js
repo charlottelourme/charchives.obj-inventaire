@@ -3580,8 +3580,8 @@ function renderJournal(filtered) {
     });
   });
 
-  // Drag canvas (desktop seulement)
-  if (!isMobile) _bindJournalCanvasDrag(grid);
+  // Drag canvas (desktop + ADMIN seulement — public = lecture figée)
+  if (!isMobile && IS_ADMIN) _bindJournalCanvasDrag(grid);
 
   // Picker de taille : clic sur un dot change la taille de l'item + persiste
   grid.querySelectorAll('.journal-size-picker .jsp-dot').forEach(dot => {
