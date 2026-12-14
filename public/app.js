@@ -1994,49 +1994,66 @@ let _rainCurrentItemEl = null;
 let _rainScrollHandler = null;
 
 function _pickRainSize() {
+  const SIZES = _rainSizes();
   const r = Math.random();
   let acc = 0;
-  for (let i = 0; i < RAIN_SIZES.length; i++) {
+  for (let i = 0; i < SIZES.length; i++) {
     acc += RAIN_WEIGHTS[i];
-    if (r < acc) return RAIN_SIZES[i];
+    if (r < acc) return SIZES[i];
   }
-  return RAIN_SIZES[RAIN_SIZES.length - 1];
+  return SIZES[SIZES.length - 1];
 }
 
+// V4 — packing glouton avec réduction progressive de taille en cas d'échec
+// (au lieu d'accepter chevauchement). Minimum 120px avant fallback brut.
 function _rainPack(items, worldW, worldH) {
   const placements = [];
-  const MAX_TRIES = 80;
-  // Trier : plus gros d'abord (algorithme glouton de packing)
-  // La taille est dérivée de attributes.tailleReelle si renseigné, sinon tirage pondéré.
+  const MAX_TRIES = 220;
   const prepared = items.map(c => ({
     item: c,
     size: _rainSizeForItem(c),
     cutoutRef: c.cutout || _dioPhotoFor(c)
   })).sort((a, b) => b.size - a.size);
 
-  for (const entry of prepared) {
-    const sz = entry.size;
-    let placed = false;
-    for (let t = 0; t < MAX_TRIES && !placed; t++) {
+  const tryPlace = (sz) => {
+    for (let t = 0; t < MAX_TRIES; t++) {
       const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
       const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
       let collides = false;
       for (const p of placements) {
-        const dx = (p.x + p.size/2) - (x + sz/2);
-        const dy = (p.y + p.size/2) - (y + sz/2);
-        const minDist = (p.size + sz) / 2 + RAIN_MARGIN;
-        if (dx*dx + dy*dy < minDist*minDist) { collides = true; break; }
+        // Bounding box AABB avec marge (plus strict que cercle pour éviter overlap visuel)
+        if (
+          x < p.x + p.size + RAIN_MARGIN &&
+          x + sz + RAIN_MARGIN > p.x &&
+          y < p.y + p.size + RAIN_MARGIN &&
+          y + sz + RAIN_MARGIN > p.y
+        ) { collides = true; break; }
       }
-      if (!collides) {
-        placements.push({ ...entry, x, y, phase: Math.random() * Math.PI * 2 });
-        placed = true;
-      }
+      if (!collides) return { x, y };
     }
-    // Fallback : accepte un chevauchement plutôt que de perdre l'objet
-    if (!placed) {
-      const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
-      const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
-      placements.push({ ...entry, x, y, phase: Math.random() * Math.PI * 2 });
+    return null;
+  };
+
+  for (const entry of prepared) {
+    let sz = entry.size;
+    let pos = tryPlace(sz);
+    // Si échec, réduit la taille par paliers (90%, 80%, ..., jusqu'à 60%).
+    while (!pos && sz > 140) {
+      sz = Math.max(140, Math.round(sz * 0.88));
+      pos = tryPlace(sz);
+    }
+    if (pos) {
+      placements.push({ ...entry, size: sz, x: pos.x, y: pos.y, phase: Math.random() * Math.PI * 2 });
+    } else {
+      // Dernier recours : place quand même avec chevauchement, mais au bord haut
+      const fallbackSize = Math.max(140, Math.round(entry.size * 0.7));
+      placements.push({
+        ...entry,
+        size: fallbackSize,
+        x: RAIN_MARGIN + Math.random() * Math.max(1, worldW - fallbackSize - RAIN_MARGIN * 2),
+        y: RAIN_MARGIN + Math.random() * Math.max(1, worldH - fallbackSize - RAIN_MARGIN * 2),
+        phase: Math.random() * Math.PI * 2
+      });
     }
   }
   return placements;
