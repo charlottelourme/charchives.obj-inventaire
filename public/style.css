@@ -14248,6 +14248,8 @@ body.dark-mode .rain-item.rain-item-active img {
           mask-repeat: no-repeat;
   -webkit-mask-position: center;
           mask-position: center;
+  -webkit-mask-mode: alpha;
+          mask-mode: alpha;
   filter: blur(28px);
   opacity: 0.85;
   z-index: 0;
