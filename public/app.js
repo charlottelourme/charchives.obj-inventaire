@@ -2174,7 +2174,8 @@ function renderInventoryRain(items) {
   });
 
   const viewportW = el.clientWidth || window.innerWidth;
-  const avgArea = RAIN_SIZES.reduce((s, sz, i) => s + sz*sz*RAIN_WEIGHTS[i], 0);
+  const SIZES = _rainSizes();
+  const avgArea = SIZES.reduce((s, sz, i) => s + sz*sz*RAIN_WEIGHTS[i], 0);
   const totalArea = Math.max(1, rainItems.length) * avgArea / RAIN_DENSITY;
   const minHeight = Math.max(window.innerHeight * 1.1, 800);
   const worldHeight = Math.max(minHeight, totalArea / Math.max(1, viewportW));
