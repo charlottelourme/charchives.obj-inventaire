@@ -14074,16 +14074,16 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 .rain-label-more:hover { color: var(--text, #1A1A1A); }
 
 /* Dark mode : silhouette plus claire, carte sombre */
-body.dark .rain-label-card {
+body.dark-mode .rain-label-card {
   background: var(--surface, #18181B);
   border-color: var(--border, #27272A);
   color: var(--text, #F4F4F5);
 }
-body.dark .rain-label-desc {
+body.dark-mode .rain-label-desc {
   color: var(--text-2, #D4D4D8);
 }
-body.dark .rain-item:hover,
-body.dark .rain-item-active {
+body.dark-mode .rain-item:hover,
+body.dark-mode .rain-item-active {
   filter: drop-shadow(0 6px 24px rgba(255,255,255,.08));
 }
 
@@ -14145,13 +14145,13 @@ body.dark .rain-item-active {
 }
 
 /* Dark mode : inverser les couleurs des étiquettes */
-body.dark .fan-tag {
+body.dark-mode .fan-tag {
   background: var(--surface, #18181B);
   border-color: var(--text, #F4F4F5);
   color: var(--text, #F4F4F5);
 }
-body.dark .fan-tag:hover,
-body.dark .fan-tag.active {
+body.dark-mode .fan-tag:hover,
+body.dark-mode .fan-tag.active {
   background: var(--text, #F4F4F5);
   color: var(--surface, #18181B);
 }
@@ -14189,22 +14189,25 @@ body[data-view="grid"] #gridWrapper {
  * ═════════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. Dark mode : grayscale par défaut, couleur au hover/actif ──────────── */
+/* Reset d'abord : neutralise les drop-shadow qui empilaient `filter` */
+body.dark-mode .rain-item,
+body.dark-mode .rain-item:hover,
+body.dark-mode .rain-item.rain-item-active {
+  filter: none !important;
+}
+/* Puis N&B par défaut sur l'image, couleur au hover/actif. */
 body.dark-mode .rain-item img {
-  filter: grayscale(100%);
+  filter: grayscale(100%) !important;
   transition: filter .35s ease;
 }
 body.dark-mode .rain-item:hover img,
 body.dark-mode .rain-item.rain-item-active img {
-  filter: grayscale(0%);
+  filter: grayscale(0%) !important;
 }
-/* Reset les drop-shadow précédentes qui masqueraient l'effet N&B */
-body.dark-mode .rain-item { filter: none; }
-body.dark-mode .rain-item:hover,
-body.dark-mode .rain-item.rain-item-active { filter: none; }
 /* Mobile touch : pas de hover, on se base sur .rain-item-active au clic */
 @media (hover: none) and (pointer: coarse) {
-  body.dark-mode .rain-item:hover img { filter: grayscale(100%); } /* ignore hover tactile */
-  body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%); }
+  body.dark-mode .rain-item:hover img { filter: grayscale(100%) !important; }
+  body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%) !important; }
 }
 
 /* ── 2. Étiquette-miroir : silhouette plus grande, variables CSS ────────── */
