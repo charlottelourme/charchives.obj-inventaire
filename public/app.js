@@ -2075,14 +2075,16 @@ function _openRainLabel(itemEl, placement) {
   const desc = _firstSentences(c.description || '', 2);
   const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
 
+  // V3 : la silhouette englobe tout (fond-forme + texte à l'intérieur).
+  // La carte texte est posée au centre, sur fond papier semi-opaque pour rester lisible
+  // quelle que soit la couleur de l'intention et la forme de la silhouette.
+  const LABEL_SIZE = 420;
   const label = document.createElement('div');
   label.className = 'rain-label';
-  // La silhouette utilise mask-image sur le PNG détouré : la couleur ne remplit
-  // que la forme opaque du PNG. Avec un vrai cutout transparent, c'est un aplat
-  // en forme d'objet. Avec un PNG non détouré, c'est un rectangle plein.
+  label.style.setProperty('--rl-size', `${LABEL_SIZE}px`);
   label.innerHTML = `
     <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
-    <div class="rain-label-card">
+    <div class="rain-label-inner">
       <div class="rain-label-dots">
         ${c.category ? `<span class="rain-dot" style="background:${dotColor}" title="${esc(c.category)}"></span>` : ''}
         <span class="rain-dot rain-dot-${statusCls}" title="${esc(c.itemStatus || '')}"></span>
@@ -2096,13 +2098,11 @@ function _openRainLabel(itemEl, placement) {
   const rect = itemEl.getBoundingClientRect();
   const winW = window.innerWidth;
   const winH = window.innerHeight;
-  const LABEL_W = 240;
-  const LABEL_H_EST = 300;
-  const flipLeft = (rect.right + LABEL_W + 20 > winW);
-  const flipUp   = (rect.top + LABEL_H_EST + 20 > winH);
+  const flipLeft = (rect.right + LABEL_SIZE + 20 > winW);
+  const flipUp   = (rect.top + LABEL_SIZE + 20 > winH);
 
   label.style.position = 'fixed';
-  label.style.top  = `${flipUp ? Math.max(10, rect.bottom - LABEL_H_EST) : Math.max(10, rect.top)}px`;
+  label.style.top  = `${flipUp ? Math.max(10, rect.bottom - LABEL_SIZE) : Math.max(10, rect.top)}px`;
   if (flipLeft) { label.style.right = `${winW - rect.left + 12}px`; }
   else          { label.style.left  = `${rect.right + 12}px`; }
 
