@@ -1957,28 +1957,33 @@ function formatRelativeDate(isoStr) {
 // Items sans cutout sont EXCLUS (incite à détourer).
 // ═════════════════════════════════════════════════════════════════════════════
 
-// Phase 2 — tailles agrandies v3 (retour : encore trop petit).
-// Base poussée à 220-550px, fallback aux tailles moyennes (pas de très petits).
-const RAIN_SIZES   = [220, 290, 360, 450, 550];
-const RAIN_WEIGHTS = [0.08, 0.28, 0.34, 0.22, 0.08]; // moins de petits
-const RAIN_MARGIN  = 10;
-const RAIN_DENSITY = 0.55;
+// Phase V4 — marges quasi-nulles, densité serrée, zoom global via state.rainZoom.
+const RAIN_SIZES_BASE = [220, 290, 360, 450, 550];
+const RAIN_WEIGHTS    = [0.08, 0.28, 0.34, 0.22, 0.08];
+const RAIN_MARGIN  = 2;        // collage serré (était 10)
+const RAIN_DENSITY = 0.42;     // plus serré (était 0.55)
 const RAIN_DRIFT_AMP = 15;
 const RAIN_DRIFT_FX  = 0.00025;
 const RAIN_DRIFT_FY  = 0.00032;
+const RAIN_ZOOM_MIN = 0.4;
+const RAIN_ZOOM_MAX = 2.0;
 
+function _rainZoom() { return Math.max(RAIN_ZOOM_MIN, Math.min(RAIN_ZOOM_MAX, state.rainZoom || 1)); }
+function _rainSizes() {
+  const z = _rainZoom();
+  return RAIN_SIZES_BASE.map(s => Math.round(s * z));
+}
 // Table taille réelle → taille pluie (si item.attributes.tailleReelle renseigné)
 function _rainSizeForItem(item) {
+  const SIZES = _rainSizes();
   const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
   if (!tr) {
-    // Fallback sans tailleReelle : tirage parmi [2, 3] uniquement (moyens-grands),
-    // pour éviter le sentiment "trop petit" quand l'info est manquante.
-    return RAIN_SIZES[2 + Math.floor(Math.random() * 2)];
+    return SIZES[2 + Math.floor(Math.random() * 2)];
   }
-  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return RAIN_SIZES[4];
-  if (tr.includes('grand') || tr.includes('60-120')) return RAIN_SIZES[3];
-  if (tr.includes('moyen') || tr.includes('30-60'))  return RAIN_SIZES[2];
-  if (tr.includes('petit') || tr.includes('0-10') || tr.includes('10-30')) return RAIN_SIZES[1];
+  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return SIZES[4];
+  if (tr.includes('grand') || tr.includes('60-120')) return SIZES[3];
+  if (tr.includes('moyen') || tr.includes('30-60'))  return SIZES[2];
+  if (tr.includes('petit') || tr.includes('0-10') || tr.includes('10-30')) return SIZES[1];
   return _pickRainSize();
 }
 
