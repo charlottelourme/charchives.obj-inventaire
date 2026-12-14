@@ -5930,21 +5930,19 @@ function openDetail(id) {
       </div>`;
   }
 
-  // Lightbox (photo rectangulaire ou silhouette géante)
+  // Lightbox + bascule photo via thumbs (séquence cutout → photos standards)
   body.querySelectorAll('.portrait-main-img').forEach(img => {
-    img.addEventListener('click', () => { LB.photos = photos; LB.idx = parseInt(img.dataset.idx)||0; showLightbox(); });
-  });
-  body.querySelectorAll('.portrait-giant-silhouette').forEach(sil => {
-    sil.addEventListener('click', () => {
-      if (photos.length > 0) { LB.photos = photos; LB.idx = parseInt(sil.dataset.idx)||0; showLightbox(); }
+    img.addEventListener('click', () => {
+      LB.photos = photoSequence;
+      LB.idx = parseInt(img.dataset.idx)||0;
+      showLightbox();
     });
   });
-  // Thumbnails
   body.querySelectorAll('.portrait-thumb').forEach(thumb => {
     thumb.addEventListener('click', () => {
       const idx = parseInt(thumb.dataset.idx)||0;
       const main = body.querySelector('.portrait-main-img');
-      if (main) { main.src = photoUrl(photos[idx]); main.dataset.idx = idx; }
+      if (main) { main.src = photoUrl(photoSequence[idx]); main.dataset.idx = idx; }
       body.querySelectorAll('.portrait-thumb').forEach(t => t.classList.toggle('active', parseInt(t.dataset.idx)===idx));
     });
   });
