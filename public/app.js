@@ -4042,6 +4042,8 @@ function _dioCheckTransparent(filename) {
 //   avec valeur === true). Les PNG non encore vérifiés ou opaques sont
 //   ignorés. La vérif est lancée par renderDiorama() qui re-rend ensuite.
 function _dioPhotoFor(c) {
+  // Nouveau : c.cutout (PNG détouré auto) est prioritaire et bypass l'alpha check.
+  if (c && c.cutout) return c.cutout;
   const photos = (c && c.photos) || [];
   if (!photos.length) return null;
   if (c.imageMode === 'cutout') return photos[0];
