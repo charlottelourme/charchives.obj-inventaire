@@ -2095,16 +2095,25 @@ function _openRainLabel(itemEl, placement) {
     </div>
   `;
 
+  // Positionnement : clamp pour garder l'étiquette dans la viewport.
   const rect = itemEl.getBoundingClientRect();
   const winW = window.innerWidth;
   const winH = window.innerHeight;
-  const flipLeft = (rect.right + LABEL_SIZE + 20 > winW);
-  const flipUp   = (rect.top + LABEL_SIZE + 20 > winH);
+  const GAP  = 12;
+  const MARGIN = 10;
+  let left = rect.right + GAP;
+  let top  = rect.top;
+  // Si elle dépasse à droite → à gauche de l'objet
+  if (left + LABEL_SIZE + MARGIN > winW) left = rect.left - LABEL_SIZE - GAP;
+  // Si elle dépasse à gauche → on la clampe à gauche
+  if (left < MARGIN) left = Math.max(MARGIN, (winW - LABEL_SIZE) / 2);
+  // Clamp vertical
+  if (top + LABEL_SIZE + MARGIN > winH) top = winH - LABEL_SIZE - MARGIN;
+  if (top < MARGIN) top = MARGIN;
 
   label.style.position = 'fixed';
-  label.style.top  = `${flipUp ? Math.max(10, rect.bottom - LABEL_SIZE) : Math.max(10, rect.top)}px`;
-  if (flipLeft) { label.style.right = `${winW - rect.left + 12}px`; }
-  else          { label.style.left  = `${rect.right + 12}px`; }
+  label.style.left = `${left}px`;
+  label.style.top  = `${top}px`;
 
   document.body.appendChild(label);
   _rainCurrentLabel = label;
