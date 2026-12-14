@@ -7313,6 +7313,8 @@ function renderAllAttributes() {
 function openNew() {
   state.editId = null;
   state.editPhotos.length = 0;
+  state.editCutout = '';
+  state._detouringCutout = false;
   state.editPrivatePhotos = [];
   state.editKeywords.length = 0;
   state.editUnivers = [];
