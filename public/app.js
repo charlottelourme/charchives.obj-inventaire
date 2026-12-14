@@ -3525,17 +3525,22 @@ function renderJournal(filtered) {
           <div class="journal-note-text${textSizeCls}">${text}</div>
         </div>`;
     } else {
-      const src = c.photos?.[0] ? photoUrl(c.photos[0]) : null;
-      if (!src) return;
       const isContext = c.type === 'journal-photo';
+      const isObject  = !isContext; // objet d'inventaire déposé
+      // Phase 4 : pour les objets d'inventaire, utiliser le cutout (PNG détouré)
+      // si disponible, sinon fallback sur photos[0].
+      const src = isObject
+        ? (c.cutout ? photoUrl(c.cutout) : (_dioPhotoFor(c) ? photoUrl(_dioPhotoFor(c)) : (c.photos?.[0] ? photoUrl(c.photos[0]) : null)))
+        : (c.photos?.[0] ? photoUrl(c.photos[0]) : null);
+      if (!src) return;
       item.classList.add(isContext ? 'journal-photo-ctx' : 'journal-photo-obj');
-      const removeBtn = isContext
+      // Admin seul peut retirer un objet/photo du canvas
+      const removeBtn = (isContext && IS_ADMIN)
         ? `<button class="journal-remove-btn" data-id="${c.id}" title="Retirer du Journal" aria-label="Retirer">×</button>`
         : '';
-      // Pas de grain par item — Charlotte a demandé le grain global du site uniquement
       item.innerHTML = `
         ${removeBtn}
-        ${sizePickerHTML}
+        ${IS_ADMIN ? sizePickerHTML : ''}
         <img src="${src}" alt="${esc(c.name || '')}" loading="lazy" draggable="false">
         ${(!isContext && c.name) ? `<div class="journal-caption">${esc(c.name)}</div>` : ''}`;
     }
