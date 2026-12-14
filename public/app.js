@@ -8208,6 +8208,8 @@ function openCanvasEditor(originalUrl, enhancedUrl, onValidate) {
 function renderPhotos() {
   const el = document.getElementById('photosList'); if (!el) return;
   const hasIntention = !!_getSelectedVerbeTextColor();
+  // Bloc état du détourage auto (header de la liste)
+  _renderCutoutStatus();
   el.innerHTML = state.editPhotos.map((filename,i) => `
     <div class="photo-card${i===0&&state.editPhotos.length>1?' is-main':''}" draggable="true" data-i="${i}">
       <div class="photo-thumb-wrap">
