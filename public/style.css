@@ -14254,7 +14254,7 @@ body.dark-mode .rain-item.rain-item-active { filter: none; }
 }
 
 /* Dark mode : halo plus discret (moins lumineux sur fond zinc-900) */
-body.dark .portrait-cutout-halo {
+body.dark-mode .portrait-cutout-halo {
   opacity: 0.55;
   filter: blur(36px);
 }
