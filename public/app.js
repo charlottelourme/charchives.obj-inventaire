@@ -8494,6 +8494,114 @@ async function _runAutoDetourInBackground(sourceBlob) {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Batch : détoure tous les objets de la biblio qui n'ont pas encore de cutout
+// ─────────────────────────────────────────────────────────────────────────────
+let _batchDetourState = { running: false, stop: false, done: 0, fail: 0, total: 0 };
+
+function openBatchDetourPanel() {
+  if (!IS_ADMIN) return;
+  // Compte les objets éligibles (items avec photo mais sans cutout)
+  const todo = state.collections.filter(c =>
+    c && c.type !== 'note' && c.type !== 'journal-photo' && !c.cutout && (c.photos || []).length > 0
+  );
+  // Overlay simple (créé à la volée)
+  let overlay = document.getElementById('batchDetourOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'batchDetourOverlay';
+    overlay.className = 'batch-detour-overlay';
+    overlay.innerHTML = `
+      <div class="batch-detour-panel">
+        <div class="batch-detour-header">
+          <span class="batch-detour-title">Détourage de la biblio</span>
+          <button class="batch-detour-close" id="batchDetourClose" aria-label="Fermer">✕</button>
+        </div>
+        <div class="batch-detour-body">
+          <p class="batch-detour-count" id="batchDetourCount"></p>
+          <p class="batch-detour-note">Le détourage tourne dans ton navigateur. Garde cet onglet actif, ça peut prendre quelques minutes.</p>
+          <div class="batch-detour-progress" id="batchDetourProgress" style="display:none">
+            <div class="batch-detour-bar"><div class="batch-detour-bar-fill" id="batchDetourBarFill"></div></div>
+            <div class="batch-detour-status" id="batchDetourStatus"></div>
+          </div>
+        </div>
+        <div class="batch-detour-footer">
+          <button class="btn btn-ghost" id="batchDetourCancel">Annuler</button>
+          <button class="btn btn-primary" id="batchDetourStart">Lancer</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+  }
+  const count = overlay.querySelector('#batchDetourCount');
+  const startBtn = overlay.querySelector('#batchDetourStart');
+  const cancelBtn = overlay.querySelector('#batchDetourCancel');
+  const closeBtn = overlay.querySelector('#batchDetourClose');
+  count.textContent = todo.length > 0
+    ? `${todo.length} objet${todo.length>1?'s':''} sans PNG détouré.`
+    : 'Tous les objets avec photo sont déjà détourés.';
+  startBtn.disabled = todo.length === 0 || _batchDetourState.running;
+  startBtn.textContent = _batchDetourState.running ? 'En cours…' : 'Lancer';
+  overlay.style.display = 'flex';
+
+  const close = () => { overlay.style.display = 'none'; };
+  closeBtn.onclick = close;
+  cancelBtn.onclick = () => {
+    if (_batchDetourState.running) { _batchDetourState.stop = true; cancelBtn.textContent = 'Arrêt…'; }
+    else close();
+  };
+  startBtn.onclick = async () => {
+    startBtn.disabled = true;
+    cancelBtn.textContent = 'Stop';
+    overlay.querySelector('#batchDetourProgress').style.display = '';
+    await _batchDetourAll(todo, overlay);
+    startBtn.disabled = false;
+    startBtn.textContent = 'Lancer';
+    cancelBtn.textContent = 'Fermer';
+    cancelBtn.onclick = close;
+  };
+}
+
+async function _batchDetourAll(items, overlay) {
+  _batchDetourState = { running: true, stop: false, done: 0, fail: 0, total: items.length };
+  const fill   = overlay?.querySelector('#batchDetourBarFill');
+  const status = overlay?.querySelector('#batchDetourStatus');
+  const update = (label) => {
+    const pct = _batchDetourState.total ? (_batchDetourState.done / _batchDetourState.total) * 100 : 0;
+    if (fill)   fill.style.width = `${pct}%`;
+    if (status) status.textContent = label;
+  };
+  update('Chargement du modèle…');
+  // Précharge @imgly une fois
+  await _loadImgly();
+  for (const c of items) {
+    if (_batchDetourState.stop) break;
+    update(`${_batchDetourState.done + 1} / ${_batchDetourState.total} — ${c.name || 'Sans titre'}`);
+    try {
+      const sourceUrl = photoUrl(c.photos[0]);
+      const cutoutUrl = await _autoDetourAndUpload(sourceUrl, `cutout_${(c.id || '').slice(0,8)}`);
+      if (cutoutUrl) {
+        // Persiste côté serveur
+        const updated = await api.put(`/api/collections/${c.id}`, { ...c, cutout: cutoutUrl });
+        const idx = state.collections.findIndex(x => x.id === c.id);
+        if (idx >= 0) state.collections[idx] = updated;
+        _batchDetourState.done++;
+      } else {
+        _batchDetourState.fail++;
+      }
+    } catch (e) {
+      console.warn('[batch cutout] failed for', c.id, e);
+      _batchDetourState.fail++;
+    }
+  }
+  _batchDetourState.running = false;
+  const okCount = _batchDetourState.done;
+  const koCount = _batchDetourState.fail;
+  update(`Terminé · ${okCount} détouré${okCount>1?'s':''}${koCount? ` · ${koCount} échec${koCount>1?'s':''}` : ''}`);
+  if (fill) fill.style.width = '100%';
+  render();
+}
+window._batchDetourAll = openBatchDetourPanel; // raccourci console
+
 // Affiche/rafraîchit la petite zone "Détourage auto" en haut de la liste photos.
 // Insérée dans #cutoutStatusBar (créée à la volée si absente, juste avant #photosList).
 function _renderCutoutStatus() {
