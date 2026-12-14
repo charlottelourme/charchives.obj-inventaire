@@ -11194,7 +11194,7 @@ function bindEvents() {
   // Init thumb position once fonts are loaded (needs layout)
   requestAnimationFrame(() => requestAnimationFrame(_updateDeriveThumb));
 
-  // Trios — tab switching (2 onglets : Collisions fusionné / Oracle)
+  // Trios — tab switching (3 onglets Phase 5 : Collisions / Assemblage / Oracle)
   document.querySelectorAll('.trios-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       _triosActiveTab = btn.dataset.tab;
@@ -11202,6 +11202,8 @@ function bindEvents() {
       _resetTriosLocks();
       document.querySelectorAll('.trios-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.getElementById('triosPanelHashard').style.display = _triosActiveTab === 'hasard' ? '' : 'none';
+      const manuelPanel = document.getElementById('triosPanelManuel');
+      if (manuelPanel) manuelPanel.style.display = _triosActiveTab === 'manuel' ? '' : 'none';
       const oraclePanel = document.getElementById('triosPanelOracle');
       if (oraclePanel) oraclePanel.style.display = _triosActiveTab === 'oracle' ? '' : 'none';
       // Reset visuel des pills Affinités à chaque changement d'onglet
