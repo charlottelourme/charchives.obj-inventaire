@@ -8805,10 +8805,48 @@ function _bindCutoutCard(root) {
   });
 }
 
-// « Éclat » : légère mise en valeur appliquée à chaque nouvelle photo
-// (luminosité +4 %, contraste +8 %, saturation +12 %). La transparence des
-// PNG est conservée. Pas de grain incrusté : le grain papier est déjà posé
-// sur tout le site (#bgLayers .bg-grain + .card-grain sur les cartes).
+// « Éclat » appliqué à chaque nouvelle photo, en 2 temps :
+//  1. Balance des blancs automatique : on estime la couleur de la lumière à
+//     partir des pixels presque neutres (gris/blancs/beiges pâles) et on la
+//     ramène vers le neutre. Corrige la dominante jaune/orange des éclairages
+//     d'intérieur. Prudente : force 80 %, gains bornés (0,8–1,25 par canal),
+//     et si la photo n'a aucune zone neutre, correction très atténuée
+//     (pour ne pas « bleuir » un objet réellement jaune).
+//  2. Éclat léger : luminosité +2 %, contraste +4 %, saturation +3 %
+//     (l'ancienne version, +12 % de saturation, amplifiait le jaune).
+// Transparence des PNG conservée. Pas de grain incrusté (posé en CSS).
+function _autoWhiteBalanceGains(px) {
+  // Référence du « blanc » = les pixels clairs les MOINS colorés de la photo
+  // (relatif, donc ça marche même quand toute l'image baigne dans le jaune).
+  const step = px.length > 4 * 400000 ? 16 : 4; // échantillonnage sur grandes images
+  const samples = [];
+  for (let j = 0; j < px.length; j += step) {
+    if (px[j + 3] < 128) continue;                 // ignore le transparent
+    const r = px[j], g = px[j + 1], b = px[j + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx < 50 || mx > 252) continue;             // ignore noirs bouchés et blancs brûlés
+    samples.push([(mx - mn) / mx, r, g, b]);
+  }
+  if (samples.length < 100) return [1, 1, 1];
+  // La couleur de la lumière se lit dans les zones CLAIRES (les ombres sont
+  // trompeuses) : on ne garde que les 40 % de pixels les plus lumineux…
+  const lum = v => 0.299 * v[1] + 0.587 * v[2] + 0.114 * v[3];
+  samples.sort((a, b) => lum(b) - lum(a));
+  const bright = samples.slice(0, Math.max(100, Math.floor(samples.length * 0.40)));
+  // …puis, parmi eux, les 25 % les moins colorés = la référence du blanc.
+  bright.sort((a, b) => a[0] - b[0]);
+  const ref = bright.slice(0, Math.max(50, Math.floor(bright.length * 0.25)));
+  let sr = 0, sg = 0, sb = 0;
+  ref.forEach(([, r, g, b]) => { sr += r; sg += g; sb += b; });
+  const avg = (sr + sg + sb) / 3;
+  // Si même les pixels les plus neutres sont très colorés (objet coloré plein
+  // cadre, pas de fond clair), on corrige à peine pour ne pas dénaturer l'objet.
+  const refChroma = ref[ref.length - 1][0];
+  const strength = refChroma < 0.30 ? 0.8 : 0.25;
+  const clamp = v => Math.min(1.25, Math.max(0.8, v));
+  return [sr, sg, sb].map(c => clamp(1 + ((avg / c) - 1) * strength));
+}
+
 async function _boostEclat(blob) {
   try {
     const bmp = await createImageBitmap(blob);
@@ -8818,11 +8856,17 @@ async function _boostEclat(blob) {
     ctx.drawImage(bmp, 0, 0);
     const img = ctx.getImageData(0, 0, cv.width, cv.height);
     const px  = img.data;
-    const BRIGHT = 1.04, CONTRAST = 1.08, SAT = 1.12;
-    const lut = new Float32Array(256);
-    for (let i = 0; i < 256; i++) lut[i] = ((i * BRIGHT) - 128) * CONTRAST + 128;
+    const [gR, gG, gB] = _autoWhiteBalanceGains(px);
+    const BRIGHT = 1.02, CONTRAST = 1.04, SAT = 1.03;
+    const tone = v => ((v * BRIGHT) - 128) * CONTRAST + 128;
+    const lutR = new Float32Array(256), lutG = new Float32Array(256), lutB = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      lutR[i] = tone(Math.min(255, i * gR));
+      lutG[i] = tone(Math.min(255, i * gG));
+      lutB[i] = tone(Math.min(255, i * gB));
+    }
     for (let j = 0; j < px.length; j += 4) {
-      const r = lut[px[j]], g = lut[px[j + 1]], b = lut[px[j + 2]];
+      const r = lutR[px[j]], g = lutG[px[j + 1]], b = lutB[px[j + 2]];
       const gray = 0.299 * r + 0.587 * g + 0.114 * b;
       px[j]     = gray + (r - gray) * SAT;   // Uint8ClampedArray → clamp 0-255
       px[j + 1] = gray + (g - gray) * SAT;
