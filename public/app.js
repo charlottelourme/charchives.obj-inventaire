@@ -1950,6 +1950,227 @@ function formatRelativeDate(isoStr) {
   return d.toLocaleDateString('fr-FR', {day:'numeric',month:'short',year:'numeric'});
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// INVENTAIRE — PLUIE (canvas flottant de PNG détourés, dérive sinusoïdale)
+// Phase 2 de la refonte DA : collage aéré, 5 tailles discrètes, packing initial
+// sans chevauchement, puis dérive libre ±15px. Clic → étiquette-miroir.
+// Items sans cutout sont EXCLUS (incite à détourer).
+// ═════════════════════════════════════════════════════════════════════════════
+
+const RAIN_SIZES   = [50, 90, 140, 200, 280];
+const RAIN_WEIGHTS = [0.18, 0.32, 0.30, 0.15, 0.05];
+const RAIN_MARGIN  = 14;
+const RAIN_DENSITY = 0.42;
+const RAIN_DRIFT_AMP = 15;
+const RAIN_DRIFT_FX  = 0.00025;
+const RAIN_DRIFT_FY  = 0.00032;
+
+let _rainDriftRAF = null;
+let _rainPlacements = [];
+let _rainCurrentLabel = null;
+let _rainCurrentItemEl = null;
+let _rainScrollHandler = null;
+
+function _pickRainSize() {
+  const r = Math.random();
+  let acc = 0;
+  for (let i = 0; i < RAIN_SIZES.length; i++) {
+    acc += RAIN_WEIGHTS[i];
+    if (r < acc) return RAIN_SIZES[i];
+  }
+  return RAIN_SIZES[RAIN_SIZES.length - 1];
+}
+
+function _rainPack(items, worldW, worldH) {
+  const placements = [];
+  const MAX_TRIES = 80;
+  // Trier : plus gros d'abord (algorithme glouton de packing)
+  const prepared = items.map(c => ({
+    item: c,
+    size: _pickRainSize(),
+    cutoutRef: c.cutout || _dioPhotoFor(c)
+  })).sort((a, b) => b.size - a.size);
+
+  for (const entry of prepared) {
+    const sz = entry.size;
+    let placed = false;
+    for (let t = 0; t < MAX_TRIES && !placed; t++) {
+      const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
+      const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
+      let collides = false;
+      for (const p of placements) {
+        const dx = (p.x + p.size/2) - (x + sz/2);
+        const dy = (p.y + p.size/2) - (y + sz/2);
+        const minDist = (p.size + sz) / 2 + RAIN_MARGIN;
+        if (dx*dx + dy*dy < minDist*minDist) { collides = true; break; }
+      }
+      if (!collides) {
+        placements.push({ ...entry, x, y, phase: Math.random() * Math.PI * 2 });
+        placed = true;
+      }
+    }
+    // Fallback : accepte un chevauchement plutôt que de perdre l'objet
+    if (!placed) {
+      const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
+      const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
+      placements.push({ ...entry, x, y, phase: Math.random() * Math.PI * 2 });
+    }
+  }
+  return placements;
+}
+
+function _startRainDrift() {
+  if (_rainDriftRAF) cancelAnimationFrame(_rainDriftRAF);
+  const t0 = performance.now();
+  function tick(t) {
+    const elapsed = t - t0;
+    const nodes = document.querySelectorAll('.rain-item');
+    _rainPlacements.forEach((p, i) => {
+      const el = nodes[i];
+      if (!el) return;
+      const dx = Math.sin(elapsed * RAIN_DRIFT_FX + p.phase) * RAIN_DRIFT_AMP;
+      const dy = Math.cos(elapsed * RAIN_DRIFT_FY + p.phase * 1.3) * RAIN_DRIFT_AMP;
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    _rainDriftRAF = requestAnimationFrame(tick);
+  }
+  _rainDriftRAF = requestAnimationFrame(tick);
+}
+
+function _stopRainDrift() {
+  if (_rainDriftRAF) { cancelAnimationFrame(_rainDriftRAF); _rainDriftRAF = null; }
+}
+
+function _closeRainLabel() {
+  if (_rainCurrentLabel) { _rainCurrentLabel.remove(); _rainCurrentLabel = null; }
+  if (_rainCurrentItemEl) { _rainCurrentItemEl.classList.remove('rain-item-active'); _rainCurrentItemEl = null; }
+}
+
+function _openRainLabel(itemEl, placement) {
+  _closeRainLabel();
+  const c = placement.item;
+  const cutout = placement.cutoutRef;
+  const verbe = (state.settings?.verbes || []).find(v => v.name === c.category);
+  const bg = verbe?.bgColor || '#F4F4F5';
+  const dotColor = _verbeActiveColor(verbe);
+
+  const desc = _firstSentences(c.description || '', 2);
+  const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
+
+  const label = document.createElement('div');
+  label.className = 'rain-label';
+  label.innerHTML = `
+    <div class="rain-label-silhouette" style="background:${bg}; -webkit-mask-image:url('${photoUrl(cutout)}'); mask-image:url('${photoUrl(cutout)}');"></div>
+    <div class="rain-label-card">
+      <div class="rain-label-dots">
+        ${c.category ? `<span class="rain-dot" style="background:${dotColor}" title="${esc(c.category)}"></span>` : ''}
+        <span class="rain-dot rain-dot-${statusCls}" title="${esc(c.itemStatus || '')}"></span>
+      </div>
+      <div class="rain-label-name">${esc(c.name || 'Sans titre')}</div>
+      ${desc ? `<p class="rain-label-desc">${esc(desc)}</p>` : ''}
+      <button class="rain-label-more" type="button">Ouvrir la fiche</button>
+    </div>
+  `;
+
+  const rect = itemEl.getBoundingClientRect();
+  const winW = window.innerWidth;
+  const winH = window.innerHeight;
+  const LABEL_W = 240;
+  const LABEL_H_EST = 300;
+  const flipLeft = (rect.right + LABEL_W + 20 > winW);
+  const flipUp   = (rect.top + LABEL_H_EST + 20 > winH);
+
+  label.style.position = 'fixed';
+  label.style.top  = `${flipUp ? Math.max(10, rect.bottom - LABEL_H_EST) : Math.max(10, rect.top)}px`;
+  if (flipLeft) { label.style.right = `${winW - rect.left + 12}px`; }
+  else          { label.style.left  = `${rect.right + 12}px`; }
+
+  document.body.appendChild(label);
+  _rainCurrentLabel = label;
+  _rainCurrentItemEl = itemEl;
+  itemEl.classList.add('rain-item-active');
+
+  label.querySelector('.rain-label-more')?.addEventListener('click', e => {
+    e.stopPropagation();
+    _closeRainLabel();
+    if (typeof openDetail === 'function') openDetail(c.id);
+  });
+}
+
+function renderInventoryRain(items) {
+  const el = document.getElementById('gridView');
+  if (!el) return;
+
+  _stopRainDrift();
+  _closeRainLabel();
+  el.classList.remove('inv-constellation-mode', 'grid-css');
+  el.classList.add('inv-rain-mode');
+
+  // Lance l'alpha-check sur les PNG candidats (populate _dioAlphaCache)
+  items.forEach(c => {
+    (c.photos || []).forEach(p => {
+      if (p && p.toLowerCase().endsWith('.png') && !_dioAlphaCache.has(p)) {
+        _dioCheckTransparent(p).then(() => render());
+      }
+    });
+  });
+
+  // Filtre : items avec PNG détouré (cutout prioritaire, fallback alpha-check)
+  const rainItems = items.filter(c => {
+    if (!c || c.type === 'note' || c.type === 'journal-photo') return false;
+    return !!(c.cutout || _dioPhotoFor(c));
+  });
+
+  const viewportW = el.clientWidth || window.innerWidth;
+  const avgArea = RAIN_SIZES.reduce((s, sz, i) => s + sz*sz*RAIN_WEIGHTS[i], 0);
+  const totalArea = Math.max(1, rainItems.length) * avgArea / RAIN_DENSITY;
+  const minHeight = Math.max(window.innerHeight * 1.1, 800);
+  const worldHeight = Math.max(minHeight, totalArea / Math.max(1, viewportW));
+
+  _rainPlacements = _rainPack(rainItems, viewportW, worldHeight);
+
+  if (!rainItems.length) {
+    el.innerHTML = `
+      <div class="rain-empty">
+        <p class="rain-empty-title">La pluie est vide</p>
+        <p class="rain-empty-sub">Aucun objet détouré ne correspond. ${IS_ADMIN ? 'Lance « Détourer la biblio » depuis le menu.' : ''}</p>
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="rain-world" id="rainWorld" style="height:${worldHeight}px">
+      ${_rainPlacements.map((p, i) => `
+        <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="left:${p.x}px; top:${p.y}px; width:${p.size}px; height:${p.size}px;">
+          <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const world = document.getElementById('rainWorld');
+  world?.addEventListener('click', e => {
+    const item = e.target.closest('.rain-item');
+    if (item) {
+      e.stopPropagation();
+      _openRainLabel(item, _rainPlacements[+item.dataset.i]);
+    } else {
+      _closeRainLabel();
+    }
+  });
+
+  // Ferme l'étiquette au scroll (celle-ci n'est pas re-positionnée en live).
+  if (_rainScrollHandler) {
+    document.removeEventListener('scroll', _rainScrollHandler, true);
+    window.removeEventListener('scroll', _rainScrollHandler);
+  }
+  _rainScrollHandler = () => _closeRainLabel();
+  window.addEventListener('scroll', _rainScrollHandler, { passive: true });
+  document.addEventListener('scroll', _rainScrollHandler, true);
+
+  _startRainDrift();
+}
+
 // ── Grid ───────────────────────────────────────────────────────────────────────
 // ══ INVENTAIRE — Vue Constellation ════════════════════════════════════════
 // Réutilise la D3 force-directed simulation existante (renderConstellation)
