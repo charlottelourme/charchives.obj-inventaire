@@ -7366,6 +7366,8 @@ function openEdit(id) {
   state.editId = id;
   state.editPhotos.length = 0;
   state.editPhotos.push(...(c.photos||[]));
+  state.editCutout = c.cutout || '';
+  state._detouringCutout = false;
   state.editPrivatePhotos = [...(c.private?.photos||[])];
   state.editKeywords.length = 0;
   state.editKeywords.push(...(c.keywords||[]));
