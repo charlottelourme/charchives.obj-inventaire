@@ -5850,9 +5850,14 @@ function openDetail(id) {
       </div>`;
   }
 
-  // Lightbox
+  // Lightbox (photo rectangulaire ou silhouette géante)
   body.querySelectorAll('.portrait-main-img').forEach(img => {
     img.addEventListener('click', () => { LB.photos = photos; LB.idx = parseInt(img.dataset.idx)||0; showLightbox(); });
+  });
+  body.querySelectorAll('.portrait-giant-silhouette').forEach(sil => {
+    sil.addEventListener('click', () => {
+      if (photos.length > 0) { LB.photos = photos; LB.idx = parseInt(sil.dataset.idx)||0; showLightbox(); }
+    });
   });
   // Thumbnails
   body.querySelectorAll('.portrait-thumb').forEach(thumb => {
