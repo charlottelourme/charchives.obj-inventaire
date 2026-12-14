@@ -1957,13 +1957,28 @@ function formatRelativeDate(isoStr) {
 // Items sans cutout sont EXCLUS (incite à détourer).
 // ═════════════════════════════════════════════════════════════════════════════
 
-const RAIN_SIZES   = [50, 90, 140, 200, 280];
+// Phase 2 — tailles agrandies suite au retour utilisatrice (petits × 3).
+// Les tailles sont pondérées + adaptées à c.attributes.tailleReelle quand dispo.
+const RAIN_SIZES   = [150, 190, 240, 310, 400];
 const RAIN_WEIGHTS = [0.18, 0.32, 0.30, 0.15, 0.05];
-const RAIN_MARGIN  = 14;
-const RAIN_DENSITY = 0.42;
+const RAIN_MARGIN  = 8;
+const RAIN_DENSITY = 0.48;
 const RAIN_DRIFT_AMP = 15;
 const RAIN_DRIFT_FX  = 0.00025;
 const RAIN_DRIFT_FY  = 0.00032;
+
+// Table taille réelle → taille pluie (si item.attributes.tailleReelle renseigné)
+// Les valeurs correspondent au référentiel de Charlotte :
+//   "Petit (0-10cm)" / "Moyen (30-60cm)" / "Grand (60-120cm)" / "XL / Hors norme"
+function _rainSizeForItem(item) {
+  const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
+  if (!tr) return _pickRainSize();
+  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return RAIN_SIZES[4];
+  if (tr.includes('grand') || tr.includes('60-120')) return RAIN_SIZES[3];
+  if (tr.includes('moyen') || tr.includes('30-60'))  return RAIN_SIZES[2];
+  if (tr.includes('petit') || tr.includes('0-10') || tr.includes('10-30')) return RAIN_SIZES[1];
+  return _pickRainSize();
+}
 
 let _rainDriftRAF = null;
 let _rainPlacements = [];
