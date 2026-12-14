@@ -5908,10 +5908,9 @@ function openDetail(id) {
       </div>`;
   } else {
     body.innerHTML = `
-      <div class="portrait-split${hasCutout ? ' portrait-silhouette-mode' : ''}" style="--portrait-verbe-accent:${portraitHaloColor}">
+      <div class="portrait-split" style="--portrait-verbe-accent:${portraitHaloColor}">
         <div class="portrait-halo"></div>
         <div class="portrait-photo-col">
-          ${giantSilhouetteHTML}
           <div class="portrait-main-wrap">${mainPhotoHTML}</div>
           ${thumbsHTML}
         </div>
