@@ -5885,6 +5885,8 @@ function openDetail(id) {
   renderBreadcrumbBar();
 
   document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(id); };
+  // Classe mode silhouette sur le modal lui-même pour cibler sans :has()
+  document.getElementById('detailModal').classList.toggle('silhouette-mode', hasCutout);
   document.getElementById('detailModal').style.display = 'flex';
 }
 
