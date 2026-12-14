@@ -2200,7 +2200,49 @@ function renderInventoryRain(items) {
         </div>
       `).join('')}
     </div>
+    <div class="rain-zoom-widget" aria-label="Zoom pluie">
+      <button type="button" class="rain-zoom-btn" id="rainZoomOut" aria-label="Dézoomer">−</button>
+      <span class="rain-zoom-value" id="rainZoomValue">${Math.round(_rainZoom()*100)}%</span>
+      <button type="button" class="rain-zoom-btn" id="rainZoomIn" aria-label="Zoomer">+</button>
+    </div>
   `;
+
+  // Zoom : boutons, CTRL+molette desktop, pinch mobile
+  const setZoom = (z) => {
+    state.rainZoom = Math.max(RAIN_ZOOM_MIN, Math.min(RAIN_ZOOM_MAX, z));
+    renderInventoryRain(items);
+  };
+  on('rainZoomIn',  'click', () => setZoom(_rainZoom() + 0.15));
+  on('rainZoomOut', 'click', () => setZoom(_rainZoom() - 0.15));
+  el.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    setZoom(_rainZoom() + (e.deltaY < 0 ? 0.1 : -0.1));
+  }, { passive: false });
+  // Pinch mobile
+  let _pinchDist0 = null;
+  let _pinchZoom0 = null;
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      _pinchDist0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      _pinchZoom0 = _rainZoom();
+    }
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && _pinchDist0) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const ratio = d / _pinchDist0;
+      const z = _pinchZoom0 * ratio;
+      // Debounce léger via requestAnimationFrame
+      if (!el._pinchRAF) {
+        el._pinchRAF = requestAnimationFrame(() => {
+          el._pinchRAF = null;
+          setZoom(z);
+        });
+      }
+    }
+  }, { passive: true });
+  el.addEventListener('touchend', () => { _pinchDist0 = null; _pinchZoom0 = null; }, { passive: true });
 
   const world = document.getElementById('rainWorld');
   world?.addEventListener('click', e => {
