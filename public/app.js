@@ -7594,6 +7594,7 @@ function openNew() {
   state.editCutoutEngine = '';
   state._cutoutError = '';
   state._detouringCutout = false;
+  state._editSession = (state._editSession || 0) + 1; // invalide un détourage d'une fiche précédente
   state.editPrivatePhotos = [];
   state.editKeywords.length = 0;
   state.editUnivers = [];
@@ -7650,6 +7651,7 @@ function openEdit(id) {
   state.editCutoutEngine = '';
   state._cutoutError = '';
   state._detouringCutout = false;
+  state._editSession = (state._editSession || 0) + 1; // invalide un détourage d'une fiche précédente
   state.editPrivatePhotos = [...(c.private?.photos||[])];
   state.editKeywords.length = 0;
   state.editKeywords.push(...(c.keywords||[]));
@@ -7730,6 +7732,17 @@ async function saveCollection(asDraft = false) {
   if (draftBtn) draftBtn.disabled = true;
 
   try {
+    // Détourage encore en cours → on l'attend (max 2 min) pour ne pas perdre le PNG
+    if (state._detouringCutout && state._cutoutPromise) {
+      const label = saveBtn?.textContent;
+      if (saveBtn) saveBtn.textContent = 'Détourage en cours…';
+      await Promise.race([
+        state._cutoutPromise.catch(() => {}),
+        new Promise(r => setTimeout(r, 120000))
+      ]);
+      if (saveBtn && label) saveBtn.textContent = label;
+    }
+
     const attrs = { ...state.editAttributes };
     const fTailleReelle = document.getElementById('fTailleReelle');
     if (fTailleReelle) {
@@ -8675,9 +8688,17 @@ async function _autoDetourAndUpload(fileOrUrl, baseName = 'cutout') {
 //            c'était le moteur d'origine du bouton « Détourage ».
 // Moteur 2 : @imgly dans le navigateur — secours si Cloudinary échoue
 //            (quota du module, réseau…). La raison de l'échec est loggée.
-async function _runAutoDetourInBackground({ filename = null, blob = null } = {}) {
-  if (state._detouringCutout) return; // déjà en cours
-  if (!filename && !blob) return;
+// La promesse en cours est gardée dans state._cutoutPromise : l'enregistrement
+// de la fiche l'attend, sinon le PNG arrivé après « Enregistrer » était perdu.
+function _runAutoDetourInBackground(src = {}) {
+  if (state._detouringCutout) return state._cutoutPromise; // déjà en cours
+  if (!src.filename && !src.blob) return Promise.resolve();
+  state._cutoutPromise = _doAutoDetour(src);
+  return state._cutoutPromise;
+}
+
+async function _doAutoDetour({ filename = null, blob = null } = {}) {
+  const session = state._editSession;
   state._detouringCutout = true;
   state._cutoutError = '';
   renderPhotos();
@@ -8696,6 +8717,11 @@ async function _runAutoDetourInBackground({ filename = null, blob = null } = {})
       cutout = await _autoDetourAndUpload(blob || photoUrl(filename), 'cutout');
       if (cutout) engine = 'navigateur';
     }
+    if (session !== state._editSession) {
+      // Fiche fermée / autre fiche ouverte entre-temps : on ne touche à rien
+      if (cutout) api.post('/api/remove-photo', { ref: cutout }).catch(() => {});
+      return;
+    }
     if (cutout) {
       state.editCutout       = cutout;
       state.editCutoutSource = filename || state.editPhotos[0] || '';
@@ -8706,8 +8732,10 @@ async function _runAutoDetourInBackground({ filename = null, blob = null } = {})
       state._cutoutError = 'Le détourage a échoué. Réessaie, ou détoure à la main via Retoucher.';
     }
   } finally {
-    state._detouringCutout = false;
-    renderPhotos();
+    if (session === state._editSession) {
+      state._detouringCutout = false;
+      renderPhotos();
+    }
   }
 }
 

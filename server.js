@@ -492,6 +492,9 @@ app.post('/api/enhance-photo', async (req, res) => {
         type: 'upload',
         eager: [[
           { effect: 'background_removal' },
+          // 1600 px max : le PNG brut d'une photo iPhone pèse ~10 Mo (limite
+          // d'upload Cloudinary), alors que la pluie l'affiche à 400 px max.
+          { width: 1600, height: 1600, crop: 'limit' },
           { fetch_format: 'png' }
         ]],
         eager_async: false
