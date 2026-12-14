@@ -246,6 +246,8 @@ const state = {
   // edit state
   editId: null,
   editPhotos: [],
+  editCutout: '',          // PNG détouré auto (séparé de photos[])
+  _detouringCutout: false, // flag UI pendant détourage en cours
   editPrivatePhotos: [],
   editKeywords: [],
   editAttributes: {},
