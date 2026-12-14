@@ -10613,6 +10613,7 @@ function bindEvents() {
   // Délégation : chaque action du drawer redirige vers sa fonction + ferme le drawer
   document.getElementById('hdAddBtn')?.addEventListener('click', () => { closeDrawer(); openNew(); });
   document.getElementById('hdSettingsBtn')?.addEventListener('click', () => { closeDrawer(); openSettingsModal(); });
+  document.getElementById('hdBatchDetourBtn')?.addEventListener('click', () => { closeDrawer(); openBatchDetourPanel(); });
   document.getElementById('hdDarkBtn')?.addEventListener('click', () => { closeDrawer(); toggleDarkMode(); });
   document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); /* A propos : à implémenter */ alert('Charchives · Archive d\'objets brocante'); });
 
