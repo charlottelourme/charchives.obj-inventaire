@@ -13996,6 +13996,49 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   margin: 0;
 }
 
+/* V4 — Widget zoom pluie en overlay bas-droite */
+.rain-zoom-widget {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 4px 6px;
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.rain-zoom-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-3, #52525B);
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color .15s;
+}
+.rain-zoom-btn:hover { color: var(--text, #1A1A1A); }
+.rain-zoom-value {
+  min-width: 42px;
+  text-align: center;
+  color: var(--text-2, #3F3F46);
+  font-size: 11px;
+}
+body.dark-mode .rain-zoom-widget {
+  background: var(--surface, #18181B);
+  border-color: var(--border, #27272A);
+}
+body.dark-mode .rain-zoom-value  { color: var(--text-2, #D4D4D8); }
+body.dark-mode .rain-zoom-btn    { color: var(--text-3, #A1A1AA); }
+body.dark-mode .rain-zoom-btn:hover { color: var(--text, #F4F4F5); }
+
 /* ─── Étiquette-miroir (fiche objet en silhouette) ──────────────────────── */
 /* V3 : la silhouette est le SEUL élément visible ; le texte est posé en son centre. */
 .rain-label {
