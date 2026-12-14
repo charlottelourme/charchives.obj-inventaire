@@ -5733,14 +5733,17 @@ function openDetail(id) {
   // V3 — Refonte DA : si un cutout (PNG détouré) existe, la colonne photo
   // affiche une silhouette géante en aplat couleur qui épouse la forme de
   // l'objet (occupe toute la hauteur du modal). La photo rectangulaire reste
-  // accessible via les miniatures en bas et via le lightbox (clic).
-  const cutoutRef = c.cutout || (_dioPhotoFor(c) !== c.photos?.[0] ? _dioPhotoFor(c) : null);
+  // accessible via les miniatures et le lightbox (clic sur la silhouette).
+  // La couleur de la silhouette : textColor du duotone (foncée) si dispo,
+  // sinon bgColor (clair), sinon un warm-neutral.
+  const cutoutRef = c.cutout || (c.photos?.[0] && _dioPhotoFor(c) !== c.photos[0] ? _dioPhotoFor(c) : null);
   const hasCutout = !!cutoutRef;
+  const silColor = fgColor || bgColor || '#C3B9AA';
   const mainPhotoHTML = photos.length > 0
     ? `<img src="${photoUrl(photos[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
   const giantSilhouetteHTML = hasCutout
-    ? `<div class="portrait-giant-silhouette" style="--ps-color:${portraitHaloColorForSil(c, bgColor)}; --ps-mask:url('${photoUrl(cutoutRef)}')" title="Voir la photo"></div>`
+    ? `<div class="portrait-giant-silhouette" style="--ps-color:${silColor}; --ps-mask:url('${photoUrl(cutoutRef)}')" title="Voir la photo" data-idx="0"></div>`
     : '';
   const thumbsHTML = photos.length > 1
     ? `<div class="portrait-thumbs">${photos.map((p,i) =>
