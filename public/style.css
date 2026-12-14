@@ -14087,10 +14087,10 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 }
 .rain-label-more:hover { color: var(--text, #1A1A1A); }
 
-/* Dark mode : silhouette plus claire, carte sombre */
-body.dark-mode .rain-label-card {
-  background: var(--surface, #18181B);
-  border-color: var(--border, #27272A);
+/* Dark mode : carte sombre semi-opaque posée sur la silhouette */
+body.dark-mode .rain-label-inner {
+  background: rgba(24, 24, 27, 0.92);
+  border-color: rgba(39, 39, 42, 0.6);
   color: var(--text, #F4F4F5);
 }
 body.dark-mode .rain-label-desc {
