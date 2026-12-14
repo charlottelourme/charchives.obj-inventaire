@@ -8494,6 +8494,58 @@ async function _runAutoDetourInBackground(sourceBlob) {
   }
 }
 
+// Affiche/rafraîchit la petite zone "Détourage auto" en haut de la liste photos.
+// Insérée dans #cutoutStatusBar (créée à la volée si absente, juste avant #photosList).
+function _renderCutoutStatus() {
+  const list = document.getElementById('photosList');
+  if (!list) return;
+  let bar = document.getElementById('cutoutStatusBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'cutoutStatusBar';
+    bar.className = 'cutout-status';
+    list.parentNode.insertBefore(bar, list);
+  }
+  const cutout = state.editCutout;
+  const busy   = state._detouringCutout;
+  const hasPhotos = state.editPhotos.length > 0;
+  if (!hasPhotos && !cutout) { bar.innerHTML = ''; return; }
+  if (busy) {
+    bar.innerHTML = `
+      <div class="cutout-status-row cutout-status-busy">
+        <span class="cutout-spinner"></span>
+        <span class="cutout-status-label">Détourage auto en cours…</span>
+      </div>`;
+    return;
+  }
+  if (cutout) {
+    bar.innerHTML = `
+      <div class="cutout-status-row cutout-status-ready">
+        <img class="cutout-status-thumb" src="${photoUrl(cutout)}" alt="">
+        <span class="cutout-status-label">PNG détouré prêt</span>
+        <button class="cutout-status-btn" id="cutoutRedoBtn" title="Re-détourer depuis la photo principale">Re-détourer</button>
+        <button class="cutout-status-btn cutout-status-btn-remove" id="cutoutClearBtn" title="Supprimer le détouré">Retirer</button>
+      </div>`;
+  } else if (hasPhotos) {
+    bar.innerHTML = `
+      <div class="cutout-status-row cutout-status-idle">
+        <span class="cutout-status-label">Pas encore détouré</span>
+        <button class="cutout-status-btn" id="cutoutRedoBtn" title="Lancer le détourage auto sur la photo principale">Détourer auto</button>
+      </div>`;
+  }
+  bar.querySelector('#cutoutRedoBtn')?.addEventListener('click', async () => {
+    const first = state.editPhotos[0];
+    if (!first) return;
+    _runAutoDetourInBackground(photoUrl(first));
+  });
+  bar.querySelector('#cutoutClearBtn')?.addEventListener('click', async () => {
+    const old = state.editCutout;
+    state.editCutout = '';
+    _renderCutoutStatus();
+    if (old) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+  });
+}
+
 async function handlePhotoFiles(files) {
   if (!files.length) return;
   // Recadrage séquentiel : une image à la fois
