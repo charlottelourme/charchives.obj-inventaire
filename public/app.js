@@ -5826,8 +5826,8 @@ function openDetail(id) {
   const mainPhotoHTML = photoSequence.length > 0
     ? `${haloHTML}${outlineHTML}<img src="${photoUrl(photoSequence[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
-  const thumbsHTML = photos.length > 1
-    ? `<div class="portrait-thumbs">${photos.map((p,i) =>
+  const thumbsHTML = photoSequence.length > 1
+    ? `<div class="portrait-thumbs">${photoSequence.map((p,i) =>
         `<img src="${photoUrl(p)}" alt="" data-idx="${i}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
     : '';
 
