@@ -14189,22 +14189,22 @@ body[data-view="grid"] #gridWrapper {
  * ═════════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. Dark mode : grayscale par défaut, couleur au hover/actif ──────────── */
-body.dark .rain-item img {
+body.dark-mode .rain-item img {
   filter: grayscale(100%);
   transition: filter .35s ease;
 }
-body.dark .rain-item:hover img,
-body.dark .rain-item.rain-item-active img {
+body.dark-mode .rain-item:hover img,
+body.dark-mode .rain-item.rain-item-active img {
   filter: grayscale(0%);
 }
 /* Reset les drop-shadow précédentes qui masqueraient l'effet N&B */
-body.dark .rain-item { filter: none; }
-body.dark .rain-item:hover,
-body.dark .rain-item.rain-item-active { filter: none; }
+body.dark-mode .rain-item { filter: none; }
+body.dark-mode .rain-item:hover,
+body.dark-mode .rain-item.rain-item-active { filter: none; }
 /* Mobile touch : pas de hover, on se base sur .rain-item-active au clic */
 @media (hover: none) and (pointer: coarse) {
-  body.dark .rain-item:hover img { filter: grayscale(100%); } /* ignore hover tactile */
-  body.dark .rain-item.rain-item-active img { filter: grayscale(0%); }
+  body.dark-mode .rain-item:hover img { filter: grayscale(100%); } /* ignore hover tactile */
+  body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%); }
 }
 
 /* ── 2. Étiquette-miroir : silhouette plus grande, variables CSS ────────── */
