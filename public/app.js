@@ -2075,8 +2075,11 @@ function _openRainLabel(itemEl, placement) {
 
   const label = document.createElement('div');
   label.className = 'rain-label';
+  // La silhouette utilise mask-image sur le PNG détouré : la couleur ne remplit
+  // que la forme opaque du PNG. Avec un vrai cutout transparent, c'est un aplat
+  // en forme d'objet. Avec un PNG non détouré, c'est un rectangle plein.
   label.innerHTML = `
-    <div class="rain-label-silhouette" style="background:${bg}; -webkit-mask-image:url('${photoUrl(cutout)}'); mask-image:url('${photoUrl(cutout)}');"></div>
+    <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
     <div class="rain-label-card">
       <div class="rain-label-dots">
         ${c.category ? `<span class="rain-dot" style="background:${dotColor}" title="${esc(c.category)}"></span>` : ''}
