@@ -2000,9 +2000,10 @@ function _rainPack(items, worldW, worldH) {
   const placements = [];
   const MAX_TRIES = 80;
   // Trier : plus gros d'abord (algorithme glouton de packing)
+  // La taille est dérivée de attributes.tailleReelle si renseigné, sinon tirage pondéré.
   const prepared = items.map(c => ({
     item: c,
-    size: _pickRainSize(),
+    size: _rainSizeForItem(c),
     cutoutRef: c.cutout || _dioPhotoFor(c)
   })).sort((a, b) => b.size - a.size);
 
