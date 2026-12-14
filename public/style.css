@@ -14167,3 +14167,16 @@ body.dark .fan-tag.active {
 /* Puisque .header-ligne-2 n'existe plus (remplacée par .fan-menu),
  * on peut aussi retirer le padding-top du body qui réservait sa hauteur.
  * On garde une marge minimale en haut pour la ligne 1 (logo + recherche). */
+
+/* ─── En mode pluie : on masque la toolbar Inventaire (strates 1/2/3) ─── */
+body[data-view="grid"] #invToolbar,
+body[data-view="grid"] #invPillars,
+body[data-view="grid"] .inv-views-row,
+body[data-view="grid"] #inventaireDesc {
+  display: none !important;
+}
+
+/* Et on remet du vide en haut pour laisser respirer le menu éventail */
+body[data-view="grid"] #gridWrapper {
+  padding-top: 120px;
+}
