@@ -14180,3 +14180,81 @@ body[data-view="grid"] #inventaireDesc {
 body[data-view="grid"] #gridWrapper {
   padding-top: 120px;
 }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * REFONTE DA — Ajustements v2 (retours Charlotte)
+ * — Dark mode : objets en N&B, couleur au hover (desktop) ou clic (mobile)
+ * — Étiquette-miroir : silhouette plus grande, mask proprement variabilisé
+ * — Fiche objet : halo cutout flou coloré en silhouette élargie derrière la photo
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Dark mode : grayscale par défaut, couleur au hover/actif ──────────── */
+body.dark .rain-item img {
+  filter: grayscale(100%);
+  transition: filter .35s ease;
+}
+body.dark .rain-item:hover img,
+body.dark .rain-item.rain-item-active img {
+  filter: grayscale(0%);
+}
+/* Reset les drop-shadow précédentes qui masqueraient l'effet N&B */
+body.dark .rain-item { filter: none; }
+body.dark .rain-item:hover,
+body.dark .rain-item.rain-item-active { filter: none; }
+/* Mobile touch : pas de hover, on se base sur .rain-item-active au clic */
+@media (hover: none) and (pointer: coarse) {
+  body.dark .rain-item:hover img { filter: grayscale(100%); } /* ignore hover tactile */
+  body.dark .rain-item.rain-item-active img { filter: grayscale(0%); }
+}
+
+/* ── 2. Étiquette-miroir : silhouette plus grande, variables CSS ────────── */
+.rain-label-silhouette {
+  width: 200px;
+  height: 200px;
+  background: var(--rl-color, #F4F4F5);
+  -webkit-mask-image: var(--rl-mask);
+          mask-image: var(--rl-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  align-self: flex-start;
+}
+
+/* ── 3. Fiche objet : halo cutout flou en silhouette élargie ────────────── */
+.portrait-main-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.portrait-cutout-halo {
+  position: absolute;
+  top: -8%;
+  left: -8%;
+  width: 116%;
+  height: 116%;
+  background: var(--portrait-verbe-accent, rgba(195,185,170,0.9));
+  -webkit-mask-image: var(--ch-mask);
+          mask-image: var(--ch-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  filter: blur(28px);
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
+}
+.portrait-main-img {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dark mode : halo plus discret (moins lumineux sur fond zinc-900) */
+body.dark .portrait-cutout-halo {
+  opacity: 0.55;
+  filter: blur(36px);
+}
