@@ -13826,3 +13826,113 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   .reminiscence-thumb img { filter: grayscale(0%); }
 }
 
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * CUTOUT — Statut de détourage auto (header de la liste photos dans l'édition)
+ * ═════════════════════════════════════════════════════════════════════════════ */
+.cutout-status {
+  margin: 0 0 10px 0;
+}
+.cutout-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-light, #E8E4DE);
+  background: var(--surface, #ffffff);
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  color: var(--text-2, #3F3F46);
+}
+.cutout-status-busy  { color: var(--text-2, #3F3F46); }
+.cutout-status-ready { color: var(--text,   #1A1A1A); }
+.cutout-status-idle  { color: var(--text-3, #52525B); }
+.cutout-status-label { flex: 1; min-width: 0; }
+.cutout-status-thumb {
+  width: 32px; height: 32px;
+  object-fit: contain;
+  background: repeating-conic-gradient(#f3f3f3 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
+  border: 1px solid var(--border-light, #E8E4DE);
+}
+.cutout-status-btn {
+  font-family: 'Compagnon', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-light, #E8E4DE);
+  background: transparent;
+  color: var(--text-2, #3F3F46);
+  cursor: pointer;
+  transition: color .15s;
+}
+.cutout-status-btn:hover { color: var(--text, #1A1A1A); }
+.cutout-status-btn-remove { color: var(--text-3, #52525B); }
+.cutout-status-btn-remove:hover { color: #B05B3F; }
+.cutout-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid var(--border-light, #E8E4DE);
+  border-top-color: var(--text, #1A1A1A);
+  border-radius: 50%;
+  animation: cutoutSpin 0.9s linear infinite;
+}
+@keyframes cutoutSpin { to { transform: rotate(360deg); } }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * BATCH DÉTOURAGE — Overlay / panel (admin : Détourer la biblio)
+ * ═════════════════════════════════════════════════════════════════════════════ */
+.batch-detour-overlay {
+  position: fixed; inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,.45);
+}
+.batch-detour-panel {
+  width: min(460px, calc(100vw - 32px));
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #C4C0B8);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Compagnon', monospace;
+  color: var(--text, #1A1A1A);
+}
+.batch-detour-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light, #E8E4DE);
+}
+.batch-detour-title { font-size: 14px; font-weight: 400; font-style: italic; }
+.batch-detour-close {
+  background: none; border: none;
+  font-family: 'Compagnon', monospace;
+  color: var(--text-3, #52525B); cursor: pointer; font-size: 14px;
+}
+.batch-detour-close:hover { color: var(--text, #1A1A1A); }
+.batch-detour-body { padding: 16px; }
+.batch-detour-count { margin: 0 0 8px 0; font-size: 13px; }
+.batch-detour-note {
+  margin: 0; font-size: 11px; color: var(--text-3, #52525B); font-style: italic;
+}
+.batch-detour-progress { margin-top: 14px; }
+.batch-detour-bar {
+  width: 100%; height: 6px;
+  background: var(--border-light, #E8E4DE);
+  overflow: hidden;
+}
+.batch-detour-bar-fill {
+  height: 100%;
+  background: var(--text, #1A1A1A);
+  width: 0%;
+  transition: width .3s ease;
+}
+.batch-detour-status {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-2, #3F3F46);
+}
+.batch-detour-footer {
+  display: flex; gap: 10px; justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-light, #E8E4DE);
+}
+
