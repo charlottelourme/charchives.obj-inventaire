@@ -2356,8 +2356,12 @@ function renderInventoryRain(items) {
     const key = _sizeCategoryKey(p.item);
     const basePx = sizeToPx[key] || sizeToPx.moyen;
     const px = Math.round(basePx * zoom);
+    // Flottement : durée et délai pseudo-aléatoires par item pour éviter
+    // les mouvements synchronisés (effet organique "pluie suspendue").
+    const dur = 6 + (i % 5) * 1.3;        // 6s → 11.2s
+    const delay = -((i * 0.47) % dur);    // négatif → démarrage décalé immédiat
     return `
-      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="--item-px:${px}px">
+      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="--item-px:${px}px; --float-dur:${dur}s; --float-delay:${delay}s">
         <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
       </div>`;
   }).join('');
