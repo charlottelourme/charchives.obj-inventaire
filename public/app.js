@@ -221,29 +221,33 @@ const STATUS_COLORS = {
   'Brouillon':    '#d1d5db',
 };
 
-// ── Catégories par TAILLE (V5) ───────────────────────────────────────────────
-// Remplace l'usage visuel des intentions dans l'Inventaire (pluie, étiquette,
-// halos, filtres, Triptyque). L'intention reste stockée côté donnée pour l'édition.
-// 5 catégories = 5 couleurs, dérivées de attributes.tailleReelle.
+// ── Catégories par TAILLE (V6) ───────────────────────────────────────────────
+// 6 catégories calquées sur ATTRIBUTES_DEF.taille.options, dérivées de
+// c.attributes.taille (champ d'édition) avec fallback sur tailleReelle (texte libre).
+// L'intention (c.category) reste stockée mais n'est plus utilisée côté présentation.
 const SIZE_CATEGORIES = [
-  { key: 'minuscule', label: 'Minuscule',     bgColor: '#F5E6D3', textColor: '#B05B3F', range: '0-10cm' },
-  { key: 'petit',     label: 'Petit',         bgColor: '#E1E6EB', textColor: '#2A3F54', range: '10-30cm' },
-  { key: 'moyen',     label: 'Moyen',         bgColor: '#E3E8E3', textColor: '#556B58', range: '30-60cm' },
-  { key: 'grand',     label: 'Grand',         bgColor: '#F7EFE1', textColor: '#C49A52', range: '60-120cm' },
-  { key: 'xl',        label: 'Hors norme',    bgColor: '#E8E2E6', textColor: '#6B4C5A', range: '> 120cm' },
+  { key: 'miniature',  label: 'Miniature',   range: '< 5 cm',   bgColor: '#F5E6D3', textColor: '#B05B3F' }, // ocre terracotta
+  { key: 'tres_petit', label: 'Très petit',  range: '5-15 cm',  bgColor: '#E8E0D5', textColor: '#8C6F58' }, // terre d'ombre
+  { key: 'petit',      label: 'Petit',       range: '15-30 cm', bgColor: '#E1E6EB', textColor: '#2A3F54' }, // indigo
+  { key: 'moyen',      label: 'Moyen',       range: '30-60 cm', bgColor: '#E3E8E3', textColor: '#556B58' }, // sauge
+  { key: 'grand',      label: 'Grand',       range: '60-100 cm',bgColor: '#F7EFE1', textColor: '#C49A52' }, // safran
+  { key: 'tres_grand', label: 'Très grand',  range: '> 100 cm', bgColor: '#E8E2E6', textColor: '#6B4C5A' }, // améthyste
 ];
 const SIZE_CATEGORY_BY_KEY = Object.fromEntries(SIZE_CATEGORIES.map(s => [s.key, s]));
 
-// Mappe attributes.tailleReelle → clé taille
-// Ordre : du plus spécifique au plus générique, matches mots-clés seuls (pas sous-chaines).
+// Mappe c.attributes.taille (ou tailleReelle en fallback) → clé taille.
+// Ordre : du plus spécifique au plus générique.
 function _sizeCategoryKey(item) {
-  const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
-  if (!tr) return 'moyen'; // fallback neutre
-  if (tr.includes('hors norme') || tr.includes('xl') || /> ?120/.test(tr)) return 'xl';
-  if (tr.includes('grand')     || tr.includes('60-120')) return 'grand';
-  if (tr.includes('moyen')     || tr.includes('30-60'))  return 'moyen';
-  if (tr.includes('petit')     || tr.includes('10-30'))  return 'petit';
-  if (tr.includes('minuscule') || tr.includes('0-10'))   return 'minuscule';
+  const raw = item?.attributes?.taille || item?.attributes?.tailleReelle || '';
+  const tr = String(raw).toLowerCase();
+  if (!tr) return 'moyen'; // fallback neutre pour items sans taille
+  if (tr.includes('très grand') || tr.includes('tres grand') || />\s*100/.test(tr)) return 'tres_grand';
+  if (tr.includes('grand')      || tr.includes('60-100') || tr.includes('60-120')) return 'grand';
+  if (tr.includes('moyen')      || tr.includes('30-60'))  return 'moyen';
+  if (tr.includes('très petit') || tr.includes('tres petit') || tr.includes('5-15')) return 'tres_petit';
+  if (tr.includes('miniature')  || tr.includes('<5') || tr.includes('< 5') || tr.includes('0-5')) return 'miniature';
+  // Attention : "petit" après "très petit" pour que le très petit matche d'abord
+  if (tr.includes('petit')      || tr.includes('15-30') || tr.includes('10-30')) return 'petit';
   return 'moyen';
 }
 function _sizeCategoryOf(item) { return SIZE_CATEGORY_BY_KEY[_sizeCategoryKey(item)]; }
