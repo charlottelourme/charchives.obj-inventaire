@@ -6507,7 +6507,7 @@ function _renderTriosActions() {
   }
   actions.style.display = '';
 
-  // V12 — Re-piocher devient une icône (dés / recycle) sans texte
+  // V14 — Re-piocher utilise le même picto shuffle que la wordbox Oracle (vocabulaire visuel unifié)
   if (repick) {
     repick.style.display = '';
     const lockedCount = _triosLockedSlots.filter(Boolean).length;
@@ -6516,15 +6516,9 @@ function _renderTriosActions() {
     repick.classList.add('trios-repick-icon');
     repick.setAttribute('aria-label', allLocked
       ? 'Tout est fixé'
-      : (lockedCount > 0 ? `Re-piocher ${3 - lockedCount} objet${3 - lockedCount > 1 ? 's' : ''}` : 'Re-piocher'));
+      : (lockedCount > 0 ? `Re-piocher ${3 - lockedCount} objet${3 - lockedCount > 1 ? 's' : ''}` : 'Mélanger'));
     repick.setAttribute('title', repick.getAttribute('aria-label'));
-    repick.innerHTML = `
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 12a9 9 0 0 1 15.5-6.2"/>
-        <path d="M21 3v6h-6"/>
-        <path d="M21 12a9 9 0 0 1-15.5 6.2"/>
-        <path d="M3 21v-6h6"/>
-      </svg>`;
+    repick.innerHTML = SHUFFLE_ICON_SVG;
   }
   // Sauvegarder (toujours visible avec un trio courant)
   if (save) {
