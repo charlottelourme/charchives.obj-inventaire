@@ -6891,13 +6891,13 @@ function renderTrios() {
   // Injecte la description éditable
   const triosDescEl = document.getElementById('triosDesc');
   if (triosDescEl) triosDescEl.textContent = PAGE_DESCRIPTIONS.triptyque || '';
-  // V12 — pré-affiche la description du mode actif dans l'éventail
+  // V14 — pré-affiche la description courte du mode actif dans l'éventail
   const fanDescEl = document.getElementById('triosFanDesc');
   if (fanDescEl) {
     const d = {
-      hasard: 'Un collage à trois voix : trois objets tirés au hasard, aux échelles réelles. Filtrez par Couleur, Style ou Matière pour une pioche thématique.',
-      manuel: 'Votre sélection d\'objets épinglés, rassemblés ici. Épinglez plus d\'objets (★) pour nourrir votre atelier de compositions.',
-      oracle: 'Posez une pensée, l\'oracle répond en trois objets. La boîte à mots en bas inspire chaque nouveau tirage.'
+      hasard: 'Trois objets épinglés, en collage automatique.',
+      manuel: 'Composez librement avec vos objets épinglés.',
+      oracle: 'Une pensée, l\'oracle répond en objets.'
     };
     fanDescEl.textContent = d[_triosActiveTab] || '';
   }
