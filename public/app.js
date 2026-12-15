@@ -11965,10 +11965,11 @@ function bindEvents() {
 
   // V12 — Composition : les 3 modes en étiquettes éventail + description au clic.
   // Descriptions courtes montrées sous les étiquettes à chaque sélection.
+  // V14 — descriptions courtes, une ligne chacune
   const TRIOS_DESCRIPTIONS = {
-    hasard: 'Un collage à trois voix : trois objets tirés au hasard, aux échelles réelles. Filtrez par Couleur, Style ou Matière pour une pioche thématique.',
-    manuel: 'Votre sélection d\'objets épinglés, rassemblés ici. Épinglez plus d\'objets (★) pour nourrir votre atelier de compositions.',
-    oracle: 'Posez une pensée, l\'oracle répond en trois objets. La boîte à mots en bas inspire chaque nouveau tirage.'
+    hasard: 'Trois objets épinglés, en collage automatique.',
+    manuel: 'Composez librement avec vos objets épinglés.',
+    oracle: 'Une pensée, l\'oracle répond en objets.'
   };
   document.querySelectorAll('.trios-fan-tag').forEach(btn => {
     btn.addEventListener('click', () => {
