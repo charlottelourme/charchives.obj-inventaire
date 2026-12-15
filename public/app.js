@@ -6133,17 +6133,17 @@ function openDetail(id) {
   const photoSequence = hasCutout
     ? [cutoutRef, ...photos.filter(p => p !== cutoutRef)]
     : photos.slice();
-  // V5 : couleur halo/outline = couleur TAILLE (plus l'intention).
+  // V11 — plus d'aplat couleur : uniquement un contour filaire (outline) qui
+  // englobera toute la fiche (photo + texte). Positionné au niveau de
+  // .portrait-split via `sheetOutlineHTML` plus bas.
   const sizeCat = _sizeCategoryOf(c);
   const haloColor = sizeCat.textColor;
-  const haloHTML  = hasCutout
-    ? `<div class="portrait-cutout-halo" aria-hidden="true" style="--ch-color:${haloColor}; --ch-mask:url('${photoUrl(cutoutRef)}')"></div>`
-    : '';
-  const outlineHTML = hasCutout
-    ? `<div class="portrait-cutout-outline" aria-hidden="true" style="--co-color:${haloColor}; --co-mask:url('${photoUrl(cutoutRef)}')"></div>`
+  const sheetOutlineHTML = hasCutout
+    ? `<div class="portrait-sheet-outline" aria-hidden="true" style="--co-color:${haloColor}; --co-mask:url('${photoUrl(cutoutRef)}')"></div>
+       <div class="portrait-sheet-glow" aria-hidden="true" style="--cg-color:${haloColor}"></div>`
     : '';
   const mainPhotoHTML = photoSequence.length > 0
-    ? `${haloHTML}${outlineHTML}<img src="${photoUrl(photoSequence[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
+    ? `<img src="${photoUrl(photoSequence[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
   const thumbsHTML = photoSequence.length > 1
     ? `<div class="portrait-thumbs">${photoSequence.map((p,i) =>
