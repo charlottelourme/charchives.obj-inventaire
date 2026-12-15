@@ -14040,11 +14040,13 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 #gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
 #gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
 
-/* V10 — Boutons Panier + Épinglés en haut-gauche (sous le logo), typo unifiée */
+/* V10 — Boutons Panier + Épinglés tout à gauche du header (avant le logo) */
 .header-actions-left {
   gap: 10px;
-  margin-right: auto;        /* pousse les autres actions à droite */
   margin-left: 16px;
+  margin-right: 16px;
+  display: inline-flex;
+  align-items: center;
 }
 .header-pin-btn,
 .header-cart-btn {
