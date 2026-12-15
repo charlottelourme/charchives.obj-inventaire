@@ -6357,7 +6357,10 @@ function _fillTrioWithLocks(pool, prevObjects, locked, pickStrategy) {
 
 // Mode Affinités : règle + valeur précise (ou aléatoire si value vide)
 function _generateTrioByRule(rule, value, prevObjects, locked) {
-  const cols = state.collections.filter(c => c.type !== 'note' && c.type !== 'journal-photo');
+  // V14 — pioche dans les épinglés d'abord, fallback toute la collection
+  const base = state.collections.filter(c => c.type !== 'note' && c.type !== 'journal-photo');
+  const pinned = base.filter(c => c.bookmarked);
+  const cols = pinned.length >= 3 ? pinned : base;
   const _buildMap = getter => {
     const map = {};
     cols.forEach(c => (getter(c)||[]).forEach(v => { if (!map[v]) map[v]=[]; map[v].push(c); }));
