@@ -2271,18 +2271,19 @@ function _openRainLabel(itemEl, placement) {
   const bg = sizeCat.textColor;         // version foncée du duotone taille (silhouette marquée)
   const dotColor = sizeCat.textColor;
 
-  const desc = _firstSentences(c.description || '', 2);
+  const desc = _firstSentences(c.description || '', 3);
   const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
+  const sub = (c.subcategory && c.subcategory !== 'Autre' ? c.subcategory : c.subcategoryCustom) || '';
 
-  // V4 : silhouette englobe tout, texte directement dedans (plus de cartouche).
-  // La couleur du texte s'adapte à la luminance de la couleur de silhouette.
-  const LABEL_SIZE = 420;
+  // V11 : étiquette plus grosse (640px) pour accueillir tout le pré-affichage lisiblement.
+  const LABEL_SIZE = 640;
   const lum = typeof _luminance === 'function' ? _luminance(bg) : 0.6;
   const rlFg = lum > 0.55 ? NOIR : '#F4F4F5';
   const label = document.createElement('div');
   label.className = 'rain-label';
   label.style.setProperty('--rl-size', `${LABEL_SIZE}px`);
   label.style.setProperty('--rl-fg', rlFg);
+  const metaLine = [c.category, sub].filter(Boolean).join(' · ');
   label.innerHTML = `
     <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
     <div class="rain-label-inner">
@@ -2290,6 +2291,7 @@ function _openRainLabel(itemEl, placement) {
         <span class="rain-dot" style="background:${dotColor}" title="${esc(sizeCat.label)}"></span>
         <span class="rain-dot rain-dot-${statusCls}" title="${esc(c.itemStatus || '')}"></span>
       </div>
+      ${metaLine ? `<div class="rain-label-meta">${esc(metaLine)}</div>` : ''}
       <div class="rain-label-name">${esc(c.name || 'Sans titre')}</div>
       ${desc ? `<p class="rain-label-desc">${esc(desc)}</p>` : ''}
       <button class="rain-label-more" type="button">Ouvrir la fiche</button>
