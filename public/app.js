@@ -235,14 +235,15 @@ const SIZE_CATEGORIES = [
 const SIZE_CATEGORY_BY_KEY = Object.fromEntries(SIZE_CATEGORIES.map(s => [s.key, s]));
 
 // Mappe attributes.tailleReelle → clé taille
+// Ordre : du plus spécifique au plus générique, matches mots-clés seuls (pas sous-chaines).
 function _sizeCategoryKey(item) {
   const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
-  if (!tr) return 'moyen'; // fallback neutre pour les items sans taille renseignée
-  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return 'xl';
-  if (tr.includes('grand') || tr.includes('60-120')) return 'grand';
-  if (tr.includes('moyen') || tr.includes('30-60'))  return 'moyen';
-  if (tr.includes('petit') || tr.includes('10-30'))  return 'petit';
-  if (tr.includes('minuscule') || tr.includes('0-10')) return 'minuscule';
+  if (!tr) return 'moyen'; // fallback neutre
+  if (tr.includes('hors norme') || tr.includes('xl') || /> ?120/.test(tr)) return 'xl';
+  if (tr.includes('grand')     || tr.includes('60-120')) return 'grand';
+  if (tr.includes('moyen')     || tr.includes('30-60'))  return 'moyen';
+  if (tr.includes('petit')     || tr.includes('10-30'))  return 'petit';
+  if (tr.includes('minuscule') || tr.includes('0-10'))   return 'minuscule';
   return 'moyen';
 }
 function _sizeCategoryOf(item) { return SIZE_CATEGORY_BY_KEY[_sizeCategoryKey(item)]; }
