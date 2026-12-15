@@ -8,6 +8,8 @@
 // ══════════════════════════════════════════════════════════════════════════════
 const APP_ROLE = document.body.dataset.appRole || 'public';
 const IS_ADMIN = APP_ROLE === 'admin';
+// Noir unique du site — miroir JS de la variable CSS --noir (canvas, D3, styles inline).
+const NOIR = '#333336';
 const CAN_EDIT = IS_ADMIN;
 
 // addEventListener tolérant : no-op si l'élément n'existe pas sur cette porte.
@@ -307,7 +309,7 @@ const state = {
   breadcrumb: [],      // [{label, action}]
   activeExpoFilter: null,
   _formType: 'item',
-  editFragmentBg: '#2A2A2E',
+  editFragmentBg: NOIR,
   deriveMode: 'nuee',   // 'nuee' | 'reseau' (legacy)
   inventoryMode: 'grid', // 'grid' | 'constellation' — toggle dans Inventaire
   galleryShuffled: false,
@@ -1507,7 +1509,8 @@ function setView(v, _silent = false) {
     if (el) el.style.display = k === v ? '' : 'none';
   });
 
-  document.querySelectorAll('.view-tab, .nav-link').forEach(btn => btn.classList.remove('active'));
+  // .fan-tag inclus : sinon chaque étiquette visitée restait noire (une seule active à la fois).
+  document.querySelectorAll('.view-tab, .nav-link, .fan-tag').forEach(btn => btn.classList.remove('active'));
   // Une vue peut avoir plusieurs boutons miroirs (header desktop + footer mobile).
   // Tous reçoivent .active simultanément.
   const tabs = {
@@ -2173,7 +2176,7 @@ function _openRainLabel(itemEl, placement) {
   // La couleur du texte s'adapte à la luminance de la couleur de silhouette.
   const LABEL_SIZE = 420;
   const lum = typeof _luminance === 'function' ? _luminance(bg) : 0.6;
-  const rlFg = lum > 0.55 ? '#1A1A1A' : '#F4F4F5';
+  const rlFg = lum > 0.55 ? NOIR : '#F4F4F5';
   const label = document.createElement('div');
   label.className = 'rain-label';
   label.style.setProperty('--rl-size', `${LABEL_SIZE}px`);
@@ -2569,7 +2572,7 @@ function cardHTML(c) {
   if (c.type === 'note') {
     const bg       = c.backgroundColor || '#F5E6D3';
     const lum      = _luminance(bg);
-    const fg       = lum > 0.35 ? '#2A2A2E' : '#f5f5f0';
+    const fg       = lum > 0.35 ? NOIR : '#f5f5f0';
     const fontCls  = c.noteFont  === 'terrain'  ? 'font-terrain'  : 'font-poetic';
     const wideCls  = c.noteWidth === 'wide'      ? ' note-wide'    : '';
     const sizeCls  = c.noteSize  === 'small'     ? ' note-size-sm'
@@ -2586,9 +2589,9 @@ function cardHTML(c) {
 
   // ── Fragment card ──
   if (c.type === 'fragment') {
-    const bg  = c.backgroundColor || '#2A2A2E';
+    const bg  = c.backgroundColor || NOIR;
     const lum = _luminance(bg);
-    const fg  = lum > 0.35 ? '#2A2A2E' : '#f5f5f0';
+    const fg  = lum > 0.35 ? NOIR : '#f5f5f0';
     const verbeLabel = c.category ? `<span class="card-verbe-label">${esc(c.category)}</span>` : '';
     return `<div class="card card-fragment" data-id="${c.id}" style="background:${bg};color:${fg}">
       <div class="card-top-badges"><span>${verbeLabel}</span></div>
@@ -2629,7 +2632,7 @@ function cardHTML(c) {
   // lumineuse. Robuste quelle que soit la palette (light-on-dark ou dark-on-light).
   const _bgL = bgColor ? _luminance(bgColor) : 0;
   const _txL = textColor ? _luminance(textColor) : 1;
-  const verbeDark  = _bgL < _txL ? (bgColor   || textColor || '#2A2A2E') : (textColor || bgColor || '#2A2A2E');
+  const verbeDark  = _bgL < _txL ? (bgColor   || textColor || NOIR) : (textColor || bgColor || NOIR);
   const verbeLight = _bgL < _txL ? (textColor || bgColor   || '#FAFAF8') : (bgColor   || textColor || '#FAFAF8');
   const accentStyle = ` style="--verbe-accent:${haloAccent};--card-halo:${haloColor};--verbe-text:${textColor};--verbe-dark:${verbeDark};--verbe-light:${verbeLight}"`;
 
@@ -2975,7 +2978,7 @@ function _updateNotePreview() {
   if (!preview || !textEl) return;
   const bg  = _noteSelectedColor;
   const lum = _luminance(bg);
-  const fg  = lum > 0.35 ? '#2A2A2E' : '#f5f5f0';
+  const fg  = lum > 0.35 ? NOIR : '#f5f5f0';
   preview.style.background = bg;
   preview.style.color      = fg;
   const sizeCls = _noteSelectedSize === 'large' ? ' note-size-lg' : '';
@@ -3270,11 +3273,11 @@ function _drawConGraph(canvas, nodes, links) {
       .style('opacity', isBookmarked ? 1 : 0)
       .style('cursor', 'pointer');
     addG.append('circle').attr('r', 8.5)
-      .attr('fill', isBookmarked ? '#18181b' : '#ffffff')
-      .attr('stroke', '#18181b')
+      .attr('fill', isBookmarked ? NOIR : '#ffffff')
+      .attr('stroke', NOIR)
       .attr('stroke-width', 1);
     // Croix "+" — 2 branches verticale + horizontale (viewBox 24×24 rendu à 10×10 centré)
-    const astColor = isBookmarked ? '#ffffff' : '#18181b'; // actif = inversé
+    const astColor = isBookmarked ? '#ffffff' : NOIR; // actif = inversé
     const astG = addG.append('g').attr('class', 'con-ast-icon').attr('transform', 'scale(0.4167)');
     const astLines = [
       [12, 4, 12, 20],   // verticale
@@ -3293,8 +3296,8 @@ function _drawConGraph(canvas, nodes, links) {
       await toggleBookmark(d.id);
       const nowBookmarked = !!d.bookmarked;
       // Actif = inversé : fond noir, "+" blanc
-      addG.select('circle').attr('fill', nowBookmarked ? '#18181b' : '#ffffff');
-      astG.selectAll('line').attr('stroke', nowBookmarked ? '#ffffff' : '#18181b');
+      addG.select('circle').attr('fill', nowBookmarked ? NOIR : '#ffffff');
+      astG.selectAll('line').attr('stroke', nowBookmarked ? '#ffffff' : NOIR);
       addG.style('opacity', nowBookmarked ? 1 : 0);
     });
 
@@ -3799,7 +3802,7 @@ function renderJournal(filtered) {
       item.classList.add('journal-note');
       item.innerHTML = `
         ${sizePickerHTML}
-        <div class="journal-note-inner" style="background:${bg};color:${isDark ? '#F4F4F5' : '#2A2A2E'}">
+        <div class="journal-note-inner" style="background:${bg};color:${isDark ? '#F4F4F5' : NOIR}">
           <div class="journal-note-text${textSizeCls}">${text}</div>
         </div>`;
     } else {
@@ -6070,9 +6073,9 @@ function openDetail(id) {
 
   // Fragment modal variant
   if (c.type === 'fragment') {
-    const bg  = c.backgroundColor || '#2A2A2E';
+    const bg  = c.backgroundColor || NOIR;
     const lum = _luminance(bg);
-    const fg  = lum > 0.35 ? '#2A2A2E' : '#f5f5f0';
+    const fg  = lum > 0.35 ? NOIR : '#f5f5f0';
     body.innerHTML = `
       <div class="portrait-split" style="--portrait-verbe-accent:${portraitHaloColor}">
         <div class="portrait-halo"></div>
@@ -11975,11 +11978,11 @@ function renderFragmentBgPicker() {
   if (!container) return;
   container.innerHTML = '';
 
-  const selected = state.editFragmentBg || '#2A2A2E';
+  const selected = state.editFragmentBg || NOIR;
 
   // 1. Couleurs des verbes
   getVerbes().forEach(v => {
-    const hex = v.bgColor || v.color || '#2A2A2E';
+    const hex = v.bgColor || v.color || NOIR;
     _addFragBgSwatch(container, hex, hex === selected, v.name);
   });
 
@@ -11993,7 +11996,7 @@ function renderFragmentBgPicker() {
   const basics = [
     { hex: '#F5F5F0', label: 'Écru' },
     { hex: '#FFFFFF', label: 'Blanc' },
-    { hex: '#2A2A2E', label: 'Noir' },
+    { hex: NOIR, label: 'Noir' },
   ];
   basics.forEach(({ hex, label }) => {
     if (!getVerbes().some(v => (v.bgColor||v.color) === hex))
@@ -12009,7 +12012,7 @@ function renderFragmentBgPicker() {
   addBtn.addEventListener('click', () => {
     const native = document.getElementById('fFragmentBgNative');
     if (!native) return;
-    native.value = state.editFragmentBg || '#2A2A2E';
+    native.value = state.editFragmentBg || NOIR;
     native.click();
   });
   container.appendChild(addBtn);
@@ -12048,9 +12051,9 @@ function _updateFragmentPreview() {
   const previewText = document.getElementById('fragmentPreviewText');
   const textarea = document.getElementById('fFragmentText');
   if (!preview) return;
-  const bg = state.editFragmentBg || '#2A2A2E';
+  const bg = state.editFragmentBg || NOIR;
   const lum = _luminance(bg);
-  const fg = lum > 0.35 ? '#2A2A2E' : '#f5f5f0';
+  const fg = lum > 0.35 ? NOIR : '#f5f5f0';
   preview.style.background = bg;
   if (previewText) {
     previewText.style.color = fg;
