@@ -14602,6 +14602,12 @@ body.dark-mode .fan-idx-typo.active { color: var(--text); }
 .global-header > .header-ligne-1 { position: relative !important; }
 /* Le titre sort du flux → les outils restent calés à droite */
 .global-header .header-outils { margin-left: auto !important; }
+/* …et ne débordent jamais sur la moitié gauche (titre centré) */
+@media (min-width: 521px) {
+  .global-header .header-outils { max-width: calc(50% - 140px) !important; }
+  .global-header .header-outils .search-wrap { flex: 1 1 auto !important; min-width: 0 !important; }
+  .global-header .header-outils .search-bar { min-width: 0 !important; }
+}
 .global-header .header-logo#siteTitle {
   position: absolute !important;
   left: 50% !important;
