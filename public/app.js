@@ -6384,6 +6384,27 @@ function _generateTrioByRule(rule, value, prevObjects, locked) {
 
 // Peuple le dropdown d'une pill Affinités avec les valeurs ayant ≥3 objets,
 // précédées d'une option « (au hasard) » qui laisse le tirage piocher.
+// Nuancier basique (nom couleur → hex) pour afficher les swatches
+const _TRIOS_COLOR_HEX = {
+  'blanc': '#FFFFFF', 'noir': '#1A1A1A', 'gris': '#9CA3AF', 'beige': '#E8DCC4',
+  'crème': '#F5EBD8', 'écru': '#E8E0CF', 'marron': '#8B5A3C', 'chocolat': '#4E342E',
+  'rouge': '#C94A3C', 'rose': '#E8A4B0', 'orange': '#D97A45', 'ocre': '#C8984B',
+  'jaune': '#E9C66B', 'safran': '#D4A64A', 'moutarde': '#B88A2E',
+  'vert': '#5C8A5C', 'sauge': '#9CAE9B', 'kaki': '#6E6E4A', 'olive': '#7A7A48',
+  'bleu': '#4A6B8A', 'indigo': '#3A4A6B', 'turquoise': '#5FA8A5', 'cyan': '#6BA8B8',
+  'violet': '#7A5A8A', 'améthyste': '#8B6B8C', 'mauve': '#9C8AA8', 'lilas': '#B8A8C8',
+  'doré': '#C9A54A', 'argenté': '#B8B8B8', 'laiton': '#B88E3A', 'cuivre': '#A66B3A'
+};
+function _triosColorFor(name) {
+  const k = String(name || '').toLowerCase().trim();
+  if (_TRIOS_COLOR_HEX[k]) return _TRIOS_COLOR_HEX[k];
+  // fuzzy match : première paire couleur connue qui matche
+  for (const [key, hex] of Object.entries(_TRIOS_COLOR_HEX)) {
+    if (k.includes(key)) return hex;
+  }
+  return '#C4C0B8';
+}
+
 function _populateTriosRuleDropdown(rule) {
   const dd = document.querySelector(`.trios-rule-dropdown[data-rule="${rule}"]`);
   if (!dd) return;
@@ -6396,6 +6417,17 @@ function _populateTriosRuleDropdown(rule) {
   const counts = {};
   cols.forEach(c => (getter(c)||[]).forEach(v => { counts[v] = (counts[v]||0) + 1; }));
   const eligible = Object.entries(counts).filter(([_, n]) => n >= 3).sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+  // V12 — Pour "Couleur", nuancier éventail (pastilles rondes)
+  if (rule === 'monochrome') {
+    const swatchesHTML = eligible.map(([v, n]) =>
+      `<button type="button" class="trios-color-swatch trios-rule-option" data-rule="${rule}" data-value="${esc(v)}"
+               style="background:${_triosColorFor(v)}" title="${esc(v)} (${n})" aria-label="${esc(v)}"></button>`
+    ).join('');
+    dd.innerHTML = `
+      <button type="button" class="trios-rule-option" data-rule="${rule}" data-value="" style="display:block;margin-bottom:6px;font-style:italic">${esc(placeholder)}</button>
+      <div class="trios-color-fan">${swatchesHTML}</div>`;
+    return;
+  }
   dd.innerHTML =
     `<button type="button" class="trios-rule-option" data-rule="${rule}" data-value="">${esc(placeholder)}</button>` +
     eligible.map(([v, n]) =>
