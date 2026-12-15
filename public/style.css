@@ -14496,41 +14496,49 @@ body.dark-mode .rain-label-body { color: var(--text, #F4F4F5); }
 .rain-dot-pasavendre   { background: #A1A1AA; }
 .rain-dot-brouillon    { background: #D4D4D8; }
 
-/* V11 — typo agrandie pour label 640px */
+/* V15 — typo pour la carte avec halo flou + grain */
+.rain-label-dots { margin-bottom: 8px; }
 .rain-label-meta {
   font-size: 12px;
   font-style: italic;
-  opacity: 0.75;
-  margin-bottom: 8px;
+  opacity: 0.6;
+  margin-bottom: 6px;
   letter-spacing: 0.02em;
 }
 .rain-label-name {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 400;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   line-height: 1.25;
 }
 .rain-label-desc {
-  margin: 0 0 20px 0;
+  margin: 0 0 16px 0;
   font-family: 'Compagnon', monospace;
   font-style: italic;
   font-weight: 300;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.5;
   color: inherit;
-  opacity: 0.92;
+  opacity: 0.85;
+  max-width: 320px;
 }
 .rain-label-more {
   font-family: 'Compagnon', monospace;
   font-size: 13px;
-  padding: 8px 18px;
+  padding: 8px 20px;
   border: 1px solid currentColor;
   background: transparent;
   color: inherit;
   cursor: pointer;
   transition: color .15s, background .15s;
   font-style: italic;
+  margin-top: auto;    /* pousse le bouton en bas */
 }
+.rain-label-more:hover {
+  background: currentColor;
+  color: var(--surface, #ffffff);
+}
+body.dark-mode .rain-label-more:hover { color: var(--bg, #0a0a0a); }
 .rain-label-more:hover { color: var(--text, var(--noir)); }
 
 /* Dark mode : carte sombre semi-opaque posée sur la silhouette */
