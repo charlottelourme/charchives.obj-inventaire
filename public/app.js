@@ -2045,29 +2045,31 @@ function _pickRainSize() {
   return SIZES[SIZES.length - 1];
 }
 
-// V4 — packing glouton avec réduction progressive de taille en cas d'échec
-// (au lieu d'accepter chevauchement). Minimum 120px avant fallback brut.
-function _rainPack(items, worldW, worldH) {
-  const placements = [];
-  const MAX_TRIES = 220;
+// V6 — packing strict SANS superposition : étend worldHeight si nécessaire.
+// Retourne { placements, worldH } (le worldH peut avoir été augmenté).
+function _rainPack(items, worldW, initialWorldH) {
+  const MAX_TRIES = 250;
+  const MAX_EXPANSIONS = 10;
+  const DRIFT_PAD = RAIN_DRIFT_AMP + 2; // marge pour la dérive sinusoïdale
+
   const prepared = items.map(c => ({
     item: c,
     size: _rainSizeForItem(c),
     cutoutRef: c.cutout || _dioPhotoFor(c)
   })).sort((a, b) => b.size - a.size);
 
-  const tryPlace = (sz) => {
+  const tryPlace = (sz, placements, worldH) => {
     for (let t = 0; t < MAX_TRIES; t++) {
       const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
       const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
       let collides = false;
       for (const p of placements) {
-        // Bounding box AABB avec marge (plus strict que cercle pour éviter overlap visuel)
+        // AABB strict avec padding dérive (empêche overlap après animation)
         if (
-          x < p.x + p.size + RAIN_MARGIN &&
-          x + sz + RAIN_MARGIN > p.x &&
-          y < p.y + p.size + RAIN_MARGIN &&
-          y + sz + RAIN_MARGIN > p.y
+          x < p.x + p.size + DRIFT_PAD &&
+          x + sz + DRIFT_PAD > p.x &&
+          y < p.y + p.size + DRIFT_PAD &&
+          y + sz + DRIFT_PAD > p.y
         ) { collides = true; break; }
       }
       if (!collides) return { x, y };
@@ -2075,29 +2077,56 @@ function _rainPack(items, worldW, worldH) {
     return null;
   };
 
-  for (const entry of prepared) {
-    let sz = entry.size;
-    let pos = tryPlace(sz);
-    // Si échec, réduit la taille par paliers (90%, 80%, ..., jusqu'à 60%).
-    while (!pos && sz > 140) {
-      sz = Math.max(140, Math.round(sz * 0.88));
-      pos = tryPlace(sz);
+  let worldH = initialWorldH;
+  for (let exp = 0; exp < MAX_EXPANSIONS; exp++) {
+    const placements = [];
+    let allPlaced = true;
+    for (const entry of prepared) {
+      let sz = entry.size;
+      let pos = tryPlace(sz, placements, worldH);
+      // Réduction progressive avant d'étendre le monde
+      while (!pos && sz > 80) {
+        sz = Math.max(80, Math.round(sz * 0.92));
+        pos = tryPlace(sz, placements, worldH);
+      }
+      if (pos) {
+        placements.push({ ...entry, size: sz, x: pos.x, y: pos.y, phase: Math.random() * Math.PI * 2 });
+      } else {
+        allPlaced = false;
+        break;
+      }
     }
-    if (pos) {
-      placements.push({ ...entry, size: sz, x: pos.x, y: pos.y, phase: Math.random() * Math.PI * 2 });
-    } else {
-      // Dernier recours : place quand même avec chevauchement, mais au bord haut
-      const fallbackSize = Math.max(140, Math.round(entry.size * 0.7));
-      placements.push({
-        ...entry,
-        size: fallbackSize,
-        x: RAIN_MARGIN + Math.random() * Math.max(1, worldW - fallbackSize - RAIN_MARGIN * 2),
-        y: RAIN_MARGIN + Math.random() * Math.max(1, worldH - fallbackSize - RAIN_MARGIN * 2),
-        phase: Math.random() * Math.PI * 2
-      });
-    }
+    if (allPlaced) return { placements, worldH };
+    // Échec : étend le monde de 40% et recommence un passage complet
+    worldH = Math.round(worldH * 1.4);
   }
-  return placements;
+  // Dernier recours (rare) : accepte un packing non-strict pour ne rien perdre
+  return _rainPackLoose(prepared, worldW, worldH);
+}
+
+// Fallback ultime (non-strict) — ne se déclenche qu'après 10 expansions ratées.
+function _rainPackLoose(prepared, worldW, worldH) {
+  const placements = [];
+  const MAX_TRIES = 120;
+  for (const entry of prepared) {
+    let sz = Math.max(80, Math.round(entry.size * 0.5));
+    let bestPos = null;
+    for (let t = 0; t < MAX_TRIES; t++) {
+      const x = RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2);
+      const y = RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2);
+      let collides = false;
+      for (const p of placements) {
+        if (x < p.x + p.size && x + sz > p.x && y < p.y + p.size && y + sz > p.y) { collides = true; break; }
+      }
+      if (!collides) { bestPos = { x, y }; break; }
+    }
+    const pos = bestPos || {
+      x: RAIN_MARGIN + Math.random() * Math.max(1, worldW - sz - RAIN_MARGIN * 2),
+      y: RAIN_MARGIN + Math.random() * Math.max(1, worldH - sz - RAIN_MARGIN * 2)
+    };
+    placements.push({ ...entry, size: sz, x: pos.x, y: pos.y, phase: Math.random() * Math.PI * 2 });
+  }
+  return { placements, worldH };
 }
 
 function _startRainDrift() {
