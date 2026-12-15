@@ -11348,7 +11348,9 @@ function bindEvents() {
       _ind.textContent = '';
       // Place-le juste avant .header-actions dans .header-outils
       const _outils = document.querySelector('.global-header .header-outils');
-      const _actions = document.querySelector('.global-header .header-actions');
+      // V10 — cibler le header-actions DANS header-outils (pas le header-actions-left
+      // qui est maintenant sibling direct de .header-ligne-1).
+      const _actions = _outils && _outils.querySelector('.header-actions');
       if (_outils && _actions) {
         _outils.insertBefore(_ind, _actions);
       } else if (_outils) {
