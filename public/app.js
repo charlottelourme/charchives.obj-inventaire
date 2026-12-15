@@ -263,6 +263,8 @@ const state = {
   view: 'grid',
   sortBy: 'chrono-desc',
   categoryFilter: '',
+  sizeFilter: '',           // V5 : filtre par catégorie de taille (minuscule/petit/moyen/grand/xl)
+  rainZoom: 1,              // V4 : zoom pluie (0.4 - 2.0)
   statusFilter: '',
   bookmarkFilter: false,
   activeKeywordFilters: new Set(),
