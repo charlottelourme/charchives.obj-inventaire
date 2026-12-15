@@ -31,14 +31,12 @@
 <header class="global-header">
   <!-- ══ LIGNE 1 — Institution (logo gauche) + Outils (droite) ══ -->
   <div class="header-ligne-1">
-    <!-- V10 : panier + épinglés tout à gauche (avant le logo), typo unifiée -->
+    <!-- Sélection (= objets épinglés *) + leurs PNG en vignettes, à gauche après l'éventail -->
     <div class="header-actions header-actions-left">
-      <button class="btn btn-ghost header-pin-btn" id="headerPinBtn" type="button" title="Objets épinglés">
-        <span class="header-pin-plus">+</span> épinglés <span id="headerPinCount" class="header-pin-count">0</span>
+      <button class="header-sel-btn" id="headerSelBtn" type="button" title="Afficher la sélection dans l'Inventaire">
+        Sélection <span id="headerSelCount" class="header-sel-count">0</span>
       </button>
-      <button class="btn btn-ghost header-cart-btn" id="cartBtn" type="button" title="Panier">
-        Panier <span id="cartCount" class="cart-count">0</span>
-      </button>
+      <div class="header-pins" id="headerPins" aria-label="Objets épinglés"></div>
     </div>
     <h1 class="header-logo" id="siteTitle">Charchives . obj</h1>
     <div class="header-outils">

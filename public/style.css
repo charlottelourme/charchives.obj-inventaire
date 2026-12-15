@@ -14040,70 +14040,19 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 #gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
 #gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
 
-/* V10 — Boutons Panier + Épinglés à gauche du header
-   Note : le nav éventail (position:fixed) occupe le coin haut-gauche (~200px),
-   donc on décale pour ne pas passer dessous. */
+/* Sélection + vignettes des objets épinglés, à gauche du header.
+   Le nav éventail (position:fixed) occupe le coin haut-gauche → on décale.
+   max-width : ne jamais passer sous le titre centré (~100px de demi-largeur). */
 .header-actions-left {
   gap: 10px !important;
   margin-left: 152px !important;     /* juste après l'éventail fixed (~130px) + respiration */
   margin-right: 16px !important;
+  max-width: calc(50% - 250px) !important;
+  min-width: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   order: -1 !important;              /* avant le logo dans le flex space-between */
   flex-wrap: nowrap !important;
-}
-.header-pin-btn,
-.header-cart-btn {
-  font-family: 'Compagnon', monospace;
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 400;
-  text-transform: none !important;    /* V10 — force casse normale (override .btn) */
-  letter-spacing: 0 !important;
-  color: var(--text-2, #3F3F46);
-  background: transparent;
-  border: 1px solid var(--border-light, #E8E4DE);
-  padding: 6px 12px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color .15s, border-color .15s, background .15s;
-}
-.header-pin-btn:hover,
-.header-cart-btn:hover {
-  color: var(--text, #1A1A1A);
-  border-color: var(--text, #1A1A1A);
-}
-.header-pin-btn.active {
-  background: var(--text, #1A1A1A);
-  color: var(--surface, #ffffff);
-  border-color: var(--text, #1A1A1A);
-}
-.header-pin-plus {
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 1;
-}
-.header-pin-count {
-  font-size: 11px;
-  opacity: 0.7;
-  min-width: 16px;
-  text-align: center;
-}
-body.dark-mode .header-pin-btn,
-body.dark-mode .header-cart-btn {
-  border-color: var(--border, #27272A);
-  color: var(--text-2, #D4D4D8);
-}
-body.dark-mode .header-pin-btn:hover,
-body.dark-mode .header-cart-btn:hover {
-  color: var(--text, #F4F4F5);
-  border-color: var(--text, #F4F4F5);
-}
-body.dark-mode .header-pin-btn.active {
-  background: var(--text, #F4F4F5);
-  color: var(--bg, #0a0a0a);
 }
 /* Recherche inline à côté des 2 éventails */
 .rain-search-input {
@@ -14684,30 +14633,89 @@ body.dark-mode .fan-idx-typo.active { color: var(--text); }
   }
   .global-header > .header-ligne-1 { min-height: 30px !important; }
 }
-/* Écrans moyens : plus la place entre l'éventail et le titre centré →
- * Épingles / Panier passent à droite, juste avant les icônes. */
-@media (min-width: 521px) and (max-width: 1099px) {
-  .global-header .header-actions-left {
-    order: 3 !important;
-    margin-left: auto !important;
-    margin-right: 16px !important;
-  }
-  .global-header .header-actions-left ~ .header-outils { margin-left: 0 !important; order: 4 !important; }
-}
-/* Mobile : Épingles / Panier sous le titre, à droite de l'éventail (une
- * ancienne règle masquait tous les .btn-ghost du header < 520px → panier
- * inaccessible sur téléphone). */
+/* Mobile : Sélection + vignettes sous le titre, à droite de l'éventail */
 @media (max-width: 520px) {
   .global-header .header-actions-left {
     order: 3 !important;
     flex: 1 1 100% !important;
-    justify-content: center !important;
+    max-width: calc(100% - 112px) !important;
+    justify-content: flex-start !important;
     margin: 0 0 0 112px !important;
-    gap: 8px !important;
+    gap: 10px !important;
   }
-  .global-header .header-actions-left .btn-ghost { display: inline-flex !important; }
-  .global-header .header-actions-left .header-pin-btn,
-  .global-header .header-actions-left .header-cart-btn { padding: 5px 10px !important; }
+}
+
+/* ── Sélection : étiquette papier pleine (repère fort du header) ───────── */
+.header-sel-btn {
+  flex: 0 0 auto;
+  font-family: 'Compagnon', monospace;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--surface, #ffffff);
+  background: var(--text, var(--noir));
+  border: 1px solid var(--text, var(--noir));
+  padding: 5px 12px 6px;
+  transform: rotate(-2deg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .18s ease;
+}
+.header-sel-count {
+  display: inline-block;
+  margin-left: 6px;
+  opacity: .75;
+}
+@media (hover: hover) { .header-sel-btn:hover { transform: rotate(0deg) scale(1.04); } }
+/* Filtre Sélection actif : l'étiquette s'inverse (papier blanc) */
+.header-sel-btn.active {
+  background: var(--surface, #ffffff);
+  color: var(--text, var(--noir));
+}
+body.dark-mode .header-sel-btn {
+  background: var(--text, #F4F4F5);
+  border-color: var(--text, #F4F4F5);
+  color: var(--surface, #18181B);
+}
+body.dark-mode .header-sel-btn.active {
+  background: var(--surface, #18181B);
+  color: var(--text, #F4F4F5);
+}
+
+/* ── Vignettes PNG des objets épinglés : elles « s'ajoutent » à la file ── */
+.header-pins {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  /* fondu à droite quand il y en a plus que la place */
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+          mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+.header-pins:empty { display: none; }
+.header-pin-thumb {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-right: -4px;               /* légère superposition, comme une pile */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform .18s ease;
+}
+.header-pin-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.header-pin-thumb:nth-child(odd)  { transform: rotate(-4deg); }
+.header-pin-thumb:nth-child(even) { transform: rotate(3deg) translateY(1px); }
+@media (hover: hover) {
+  .header-pin-thumb:hover { transform: translateY(-3px) scale(1.15); position: relative; z-index: 2; }
 }
 /* Le titre sort du flux → les outils restent calés à droite */
 .global-header .header-outils { margin-left: auto !important; }
@@ -14766,7 +14774,7 @@ body[data-view="grid"] #inventaireDesc {
 
 /* Et on remet du vide en haut pour laisser respirer le menu éventail */
 body[data-view="grid"] #gridWrapper {
-  padding-top: 120px;
+  padding-top: 8px;   /* barre Tailles / Catégories / Rechercher collée sous le header */
 }
 
 /* ═════════════════════════════════════════════════════════════════════════════

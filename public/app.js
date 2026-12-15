@@ -1249,7 +1249,7 @@ function _buildIndexGroups() {
 function _buildFanIndex() {
   const box = document.getElementById('fanIndexFlyout');
   if (!box) return;
-  const selected = state.attrFilters?.subcat || [];
+  const selected = state.typoFilter ? [state.typoFilter] : [];
   const all = [];
   getVerbes().forEach(verbe => getTypologies(verbe).forEach(t => all.push(t)));
   const uniq = [...new Set(all)].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -1276,12 +1276,13 @@ function _setupFanFlyouts() {
     const a = e.target.closest('.fan-idx-typo');
     if (!a) return;
     const t = a.dataset.typo;
-    const already = state.attrFilters.subcat.length === 1 && state.attrFilters.subcat[0] === t;
+    const already = state.typoFilter === t;
     // Repart de l'Inventaire « propre » (même reset que le clic sur l'étiquette)
     document.getElementById('viewInventaire')?.click();
+    // Même filtre que le bouton « Toutes catégories » de la barre Inventaire
+    // (son libellé affiche alors la catégorie + bouton ← Retour).
     if (!already) {
-      state.attrFilters.subcat = [t];
-      buildIndexTrigger();
+      state.typoFilter = t;
       render();
     }
     _buildFanIndex();
@@ -1946,11 +1947,7 @@ function _applyGridCols() {
 
 function render() {
   _applyGridCols();
-  // V10 — Bouton Épinglés dans le header : compteur + état actif
-  const pinBtn = document.getElementById('headerPinBtn');
-  const pinCnt = document.getElementById('headerPinCount');
-  if (pinBtn) pinBtn.classList.toggle('active', !!state.bookmarkFilter);
-  if (pinCnt) pinCnt.textContent = String(state.collections.filter(c => c && c.bookmarked && c.type !== 'note' && c.type !== 'journal-photo').length);
+  _renderHeaderSelection();
   // Update category filter pills — typo sombre/saturée à l'actif (data-active set par buildCategoryFilterBar)
   document.querySelectorAll('#categoryFilterBar .sfb-pill').forEach(p => {
     const isActive = p.dataset.cat === state.categoryFilter;
@@ -12772,16 +12769,43 @@ function _bindBugReport() {
     else if (!document.getElementById('bugHistoryModal')?.hidden) closeBugHistory();
   });
 }
-// V10 — Bouton Épinglés dans le header : toggle le filtre bookmark
+// ── Header : Sélection (objets épinglés *) + leurs PNG en vignettes ─────────
+// Les vignettes « s'ajoutent » à côté du bouton à chaque objet épinglé ;
+// clic sur une vignette = fiche objet, clic sur Sélection = filtre Inventaire.
+let _headerPinsKey = '';
+function _renderHeaderSelection() {
+  const pinned = state.collections.filter(c => c && c.bookmarked && c.type !== 'note' && c.type !== 'journal-photo');
+  const btn = document.getElementById('headerSelBtn');
+  const cnt = document.getElementById('headerSelCount');
+  const box = document.getElementById('headerPins');
+  if (btn) btn.classList.toggle('active', !!state.bookmarkFilter);
+  if (cnt) cnt.textContent = String(pinned.length);
+  if (!box) return;
+  const key = pinned.map(c => c.id + ':' + (c.cutout || '')).join('|');
+  if (key === _headerPinsKey) return;          // pas de re-rendu inutile à chaque render()
+  _headerPinsKey = key;
+  box.innerHTML = pinned.map(c => {
+    const ref = c.cutout || _dioPhotoFor(c) || c.photos?.[0];
+    if (!ref) return '';
+    return `<button type="button" class="header-pin-thumb" data-id="${esc(c.id)}" title="${esc(c.name || 'Sans titre')}">
+      <img src="${esc(photoUrl(ref))}" alt="${esc(c.name || '')}" loading="lazy" draggable="false">
+    </button>`;
+  }).join('');
+}
 function _bindHeaderPin() {
-  const btn = document.getElementById('headerPinBtn');
+  const btn = document.getElementById('headerSelBtn');
   if (!btn || btn._bound) return;
   btn._bound = true;
   btn.addEventListener('click', e => {
     e.preventDefault();
     state.bookmarkFilter = !state.bookmarkFilter;
     if (state.bookmarkFilter) state.statusFilter = ''; // exclusif avec status
+    if (state.bookmarkFilter && state.view !== 'grid') setView('grid');
     render();
+  });
+  document.getElementById('headerPins')?.addEventListener('click', e => {
+    const t = e.target.closest('.header-pin-thumb');
+    if (t && typeof openDetail === 'function') openDetail(t.dataset.id);
   });
 }
 if (document.readyState === 'loading') {
