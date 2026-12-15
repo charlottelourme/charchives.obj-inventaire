@@ -13996,6 +13996,56 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   margin: 0;
 }
 
+/* V5 — Barre de filtres TAILLE en haut de la pluie */
+.rain-size-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 24px 20px;
+  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  pointer-events: auto;
+}
+.rain-size-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  color: var(--text-3, #52525B);
+  background: transparent;
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: color .15s, background .15s, border-color .15s;
+  white-space: nowrap;
+}
+.rain-size-pill:hover { color: var(--text, #1A1A1A); }
+.rain-size-pill.active {
+  background: var(--sp-bg, var(--surface, #ffffff));
+  color: var(--sp-color, var(--text, #1A1A1A));
+  border-color: var(--sp-color, var(--text, #1A1A1A));
+}
+.rain-size-pill.rain-size-all.active {
+  background: var(--surface, #ffffff);
+  color: var(--text, #1A1A1A);
+  border-color: var(--text, #1A1A1A);
+}
+.rain-size-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+body.dark-mode .rain-size-pill {
+  border-color: var(--border, #27272A);
+  color: var(--text-3, #A1A1AA);
+}
+body.dark-mode .rain-size-pill:hover { color: var(--text, #F4F4F5); }
+
 /* V4 — Widget zoom pluie en overlay bas-droite */
 .rain-zoom-widget {
   position: fixed;
