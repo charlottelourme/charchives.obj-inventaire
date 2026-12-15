@@ -12855,16 +12855,22 @@ function _renderHeaderSelection() {
   if (btn) btn.classList.toggle('active', !!state.bookmarkFilter);
   if (cnt) cnt.textContent = String(pinned.length);
   if (!box) return;
-  const key = pinned.map(c => c.id + ':' + (c.cutout || '')).join('|');
+  // Uniquement des PNG sans fond (cutout ou PNG dont la transparence est
+  // vérifiée) — jamais la photo d'origine avec son fond. Les PNG pas encore
+  // vérifiés le sont ici ; la vignette apparaît dès que c'est confirmé.
+  pinned.forEach(c => (c.photos || []).forEach(p => {
+    if (p && p.toLowerCase().endsWith('.png') && !_dioAlphaCache.has(p)) {
+      _dioCheckTransparent(p).then(() => _renderHeaderSelection());
+    }
+  }));
+  const shown = pinned.map(c => ({ c, ref: _dioPhotoFor(c) })).filter(x => x.ref).slice(0, 10); // 2 lignes × 5
+  const key = shown.map(x => x.c.id + ':' + x.ref).join('|');
   if (key === _headerPinsKey) return;          // pas de re-rendu inutile à chaque render()
   _headerPinsKey = key;
-  box.innerHTML = pinned.map(c => {
-    const ref = c.cutout || _dioPhotoFor(c) || c.photos?.[0];
-    if (!ref) return '';
-    return `<button type="button" class="header-pin-thumb" data-id="${esc(c.id)}" title="${esc(c.name || 'Sans titre')}">
+  box.innerHTML = shown.map(({ c, ref }) =>
+    `<button type="button" class="header-pin-thumb" data-id="${esc(c.id)}" title="${esc(c.name || 'Sans titre')}">
       <img src="${esc(photoUrl(ref))}" alt="${esc(c.name || '')}" loading="lazy" draggable="false">
-    </button>`;
-  }).join('');
+    </button>`).join('');
 }
 function _bindHeaderPin() {
   const btn = document.getElementById('headerSelBtn');

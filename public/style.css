@@ -14049,14 +14049,13 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 #gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
 #gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
 
-/* Sélection + vignettes des objets épinglés, à DROITE du header (avant les
-   icônes), le haut calé sur le haut du menu éventail de gauche.
-   max-width : ne jamais passer sous le titre centré (~100px de demi-largeur)
-   ni sous les icônes (~90px). Classe historique « -left » conservée. */
+/* Sélection à DROITE du header, sur la ligne des icônes (dark mode / bug) ;
+   les vignettes des objets épinglés passent en dessous (grille 5 × 2).
+   Classe historique « -left » conservée. */
 .header-actions-left {
   gap: 10px !important;
   margin-left: auto !important;
-  margin-right: 20px !important;
+  margin-right: 18px !important;
   max-width: calc(50% - 200px) !important;
   min-width: 0 !important;
   display: inline-flex !important;
@@ -14066,10 +14065,19 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 }
 .global-header .header-actions-left ~ .header-outils { margin-left: 0 !important; order: 4 !important; }
 @media (min-width: 521px) {
-  /* La ligne 1 est centrée sur la 1re étiquette ; on remonte la Sélection de
-   * la rotation de l'éventail (9px) pour que son haut = haut du menu.
-   * transform (et pas margin) : ne change pas la hauteur de la ligne. */
-  .header-actions-left { transform: translateY(-9px); }
+  /* Vignettes sous la ligne (Sélection + icônes), calées sur la marge droite */
+  .global-header .header-pins {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 46px);
+    grid-auto-rows: 46px;
+    gap: 6px 8px;
+    overflow: visible;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
 }
 /* Recherche inline à côté des 2 éventails */
 .rain-search-input {
@@ -14847,6 +14855,7 @@ body.dark-mode .fan-subtag {
 }
 /* Mobile : Sélection + vignettes sous le titre, à droite de l'éventail */
 @media (max-width: 520px) {
+  .global-header .header-pin-thumb { width: 36px; height: 36px; margin-right: -2px; }
   .global-header .header-actions-left {
     order: 3 !important;
     flex: 1 1 100% !important;
@@ -14908,10 +14917,9 @@ body.dark-mode .header-sel-btn.active {
 .header-pins:empty { display: none; }
 .header-pin-thumb {
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
+  width: 46px;
+  height: 46px;
   padding: 0;
-  margin-right: -4px;               /* légère superposition, comme une pile */
   background: transparent;
   border: none;
   cursor: pointer;
@@ -14987,6 +14995,17 @@ body[data-view="grid"] #inventaireDesc {
 /* Et on remet du vide en haut pour laisser respirer le menu éventail */
 body[data-view="grid"] #gridWrapper {
   padding-top: 8px;   /* barre Tailles / Catégories / Rechercher collée sous le header */
+}
+/* Desktop, avec vignettes épinglées en haut à droite : la barre se centre
+ * dans l'espace libre entre l'éventail (gauche) et la grille 5 × 2 (droite),
+ * pour que la 2e ligne de vignettes ne chevauche pas « Rechercher ». */
+@media (min-width: 521px) {
+  body:has(.header-pin-thumb) .rain-size-bar { padding-left: 140px; padding-right: 290px; }
+}
+@media (min-width: 521px) and (max-width: 1180px) {
+  body:has(.header-pin-thumb) .rain-size-bar { gap: 8px; padding-right: 280px; }
+  body:has(.header-pin-thumb) .rain-fan-toggle { min-width: 0; padding-left: 12px; padding-right: 12px; }
+  body:has(.header-pin-thumb) .rain-search-input { min-width: 0; width: 150px; }
 }
 /* Desktop : bas des boutons Tailles / Catégories / Rechercher = bas de
  * l'étiquette « Journal ». Bas de Journal ≈ marge + 121px ; bas des boutons (mesuré : +85px)
