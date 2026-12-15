@@ -13975,6 +13975,23 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  /* V8 — Flottement : chaque image dérive en sinus avec durée/délai individualisés */
+  animation: rainFloat var(--float-dur, 8s) ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+  will-change: transform;
+}
+@keyframes rainFloat {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-4px, -6px); }
+  50%  { transform: translate(5px, 3px); }
+  75%  { transform: translate(-3px, 5px); }
+  100% { transform: translate(0, 0); }
+}
+/* Pause le flottement quand une étiquette est ouverte sur cet item */
+.rain-item.rain-item-active img { animation-play-state: paused; }
+/* Respecte les préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .rain-item img { animation: none; }
 }
 .rain-item:hover {
   z-index: 5;
