@@ -86,9 +86,23 @@
 
   <!-- ══ LIGNE 2 — Menu éventail haut-gauche (3 étiquettes) ══ -->
   <nav class="fan-menu" aria-label="Navigation principale">
-    <a class="fan-tag fan-tag-1 active" id="viewInventaire" tabindex="0" role="button">Inventaire</a>
-    <a class="fan-tag fan-tag-2" id="viewDerive" tabindex="0" role="button">Journal</a>
-    <a class="fan-tag fan-tag-3" id="viewAtelier" tabindex="0" role="button">Triptyque</a>
+    <div class="fan-item fan-item-inv">
+      <a class="fan-tag fan-tag-1 active" id="viewInventaire" tabindex="0" role="button">Inventaire</a>
+      <!-- Survol : aperçu de l'index des typologies (rempli par JS, _buildFanIndex) -->
+      <div class="fan-flyout fan-flyout-index" id="fanIndexFlyout"></div>
+    </div>
+    <div class="fan-item fan-item-trios">
+      <a class="fan-tag fan-tag-2" id="viewAtelier" tabindex="0" role="button">Triptyque</a>
+      <!-- Survol : sous-étiquettes des onglets Triptyque -->
+      <div class="fan-flyout fan-flyout-trios">
+        <a class="fan-subtag fan-subtag-1" data-trios-tab="hasard" tabindex="0" role="button">Collisions</a>
+        <a class="fan-subtag fan-subtag-2" data-trios-tab="manuel" tabindex="0" role="button">Assemblage</a>
+        <a class="fan-subtag fan-subtag-3" data-trios-tab="oracle" tabindex="0" role="button">Oracle</a>
+      </div>
+    </div>
+    <div class="fan-item fan-item-journal">
+      <a class="fan-tag fan-tag-3" id="viewDerive" tabindex="0" role="button">Journal</a>
+    </div>
   </nav>
 </header>
 

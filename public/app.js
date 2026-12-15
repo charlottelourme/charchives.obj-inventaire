@@ -11573,6 +11573,7 @@ function bindEvents() {
     // Idempotent — n'effectue aucun refetch si déjà chargé.
     loadThesaurus();
   });
+  _setupFanFlyouts();
   on('viewDiorama', 'click', () => setView('diorama'));
   // Oracle — soumission par Entrée (l'input vit dans #triosPanelOracle)
   document.getElementById('oracleInput')?.addEventListener('keydown', e => {
