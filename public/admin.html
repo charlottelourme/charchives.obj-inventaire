@@ -33,17 +33,17 @@
   <div class="header-ligne-1">
     <h1 class="header-logo" id="siteTitle">Charchives . obj</h1>
     <div class="header-outils">
-      <div class="search-wrap" id="searchWrap">
-        <div class="search-bar" id="searchBar">
-          <div class="search-active-tags" id="searchActiveTags"></div>
-          <input class="search-input-inner" type="text" id="searchInput" placeholder="Rechercher" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="search-dropdown" id="searchDropdown">
-          <div class="search-dd-results" id="searchKwList"></div>
-          <div class="search-index-footer">
-            <button class="search-index-link" id="searchIndexLink">+ Parcourir les typologies</button>
-          </div>
-        </div>
+      <!-- V10 : recherche supprimée du header (remplacée par celle de la barre pluie).
+           Input gardé hidden pour la compat JS (getFiltered lit encore searchInput.value). -->
+      <input type="hidden" id="searchInput" value="">
+      <!-- Zone gauche : panier + épinglés, typo unifiée -->
+      <div class="header-actions header-actions-left">
+        <button class="btn btn-ghost header-pin-btn" id="headerPinBtn" type="button" title="Objets épinglés">
+          <span class="header-pin-plus">+</span> épinglés <span id="headerPinCount" class="header-pin-count">0</span>
+        </button>
+        <button class="btn btn-ghost header-cart-btn" id="cartBtn" type="button" title="Panier">
+          Panier <span id="cartCount" class="cart-count">0</span>
+        </button>
       </div>
       <div class="header-actions">
         <!-- Cadenas Back-Office : déverrouille les écritures (mot de passe → en-tête). -->
