@@ -6832,9 +6832,71 @@ function _bindCanvasItems() {
   if (!canvas) return;
   canvas.querySelectorAll('.trios-asm-canvas-item').forEach(el => {
     const i = +el.dataset.i;
-    // Déplacement pointer
+
+    // V16 — Croix de suppression
+    el.querySelector('[data-role="close"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      _triosAssemblyItems.splice(i, 1);
+      _saveAssembly();
+      _renderTriosAssemblyCanvas();
+    });
+
+    // V16 — Poignée de rotation (coin haut-droit) : angle au centre
+    el.querySelector('[data-role="rotate"]')?.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const handle = e.currentTarget;
+      handle.setPointerCapture(e.pointerId);
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const startAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+      const origRot = _triosAssemblyItems[i].r || 0;
+      const move = (ev) => {
+        const a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI;
+        _triosAssemblyItems[i].r = origRot + (a - startAngle);
+        el.style.setProperty('--rot', _triosAssemblyItems[i].r + 'deg');
+      };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        _saveAssembly();
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+    });
+
+    // V16 — Poignée de redim (coin bas-droit) : distance du centre pilote la largeur
+    el.querySelector('[data-role="resize"]')?.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const handle = e.currentTarget;
+      handle.setPointerCapture(e.pointerId);
+      const canvasRect = canvas.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const startDist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      const origW = _triosAssemblyItems[i].w || 22;
+      const move = (ev) => {
+        const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+        const ratio = d / (startDist || 1);
+        _triosAssemblyItems[i].w = Math.max(6, Math.min(90, origW * ratio));
+        el.style.width = _triosAssemblyItems[i].w + '%';
+      };
+      const up = () => {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', up);
+        _saveAssembly();
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', up);
+    });
+
+    // Déplacement — sur l'élément lui-même (pas sur les poignées)
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if (e.target.closest('.trios-asm-handle')) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
       const rect = canvas.getBoundingClientRect();
@@ -6855,21 +6917,6 @@ function _bindCanvasItems() {
       };
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerup', up);
-    });
-    // Molette = redimensionner
-    el.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 1.08 : 0.92;
-      _triosAssemblyItems[i].w = Math.max(6, Math.min(80, (_triosAssemblyItems[i].w || 22) * delta));
-      el.style.width = _triosAssemblyItems[i].w + '%';
-      _saveAssembly();
-    }, { passive: false });
-    // Double-clic = retirer
-    el.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-      _triosAssemblyItems.splice(i, 1);
-      _saveAssembly();
-      _renderTriosAssemblyCanvas();
     });
   });
 }
