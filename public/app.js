@@ -2278,27 +2278,31 @@ function _openRainLabel(itemEl, placement) {
   const c = placement.item;
   const cutout = placement.cutoutRef;
 
-  // V5 : couleur étiquette = couleur de TAILLE (plus l'intention).
+  // V15 — Retour aux cartes avec halo flou coloré + grain papier (fini la
+  // silhouette aplat dont les contours flous n'étaient pas beaux).
   const sizeCat = _sizeCategoryOf(c);
-  const bg = sizeCat.textColor;         // version foncée du duotone taille (silhouette marquée)
   const dotColor = sizeCat.textColor;
+  const haloColor = sizeCat.bgColor;      // version claire du duotone (halo doux)
 
   const desc = _firstSentences(c.description || '', 3);
   const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
   const sub = (c.subcategory && c.subcategory !== 'Autre' ? c.subcategory : c.subcategoryCustom) || '';
-
-  // V11 : étiquette plus grosse (640px) pour accueillir tout le pré-affichage lisiblement.
-  const LABEL_SIZE = 640;
-  const lum = typeof _luminance === 'function' ? _luminance(bg) : 0.6;
-  const rlFg = lum > 0.55 ? NOIR : '#F4F4F5';
-  const label = document.createElement('div');
-  label.className = 'rain-label';
-  label.style.setProperty('--rl-size', `${LABEL_SIZE}px`);
-  label.style.setProperty('--rl-fg', rlFg);
   const metaLine = [c.category, sub].filter(Boolean).join(' · ');
+
+  const LABEL_W = 420;
+  const LABEL_H = 560;
+  const label = document.createElement('div');
+  label.className = 'rain-label rain-label-card';
+  label.style.setProperty('--rl-w', `${LABEL_W}px`);
+  label.style.setProperty('--rl-h', `${LABEL_H}px`);
+  label.style.setProperty('--rl-halo', haloColor);
   label.innerHTML = `
-    <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
-    <div class="rain-label-inner">
+    <div class="rain-label-halo" aria-hidden="true"></div>
+    <div class="rain-label-grain" aria-hidden="true"></div>
+    <div class="rain-label-photo">
+      ${cutout ? `<img src="${photoUrl(cutout)}" alt="" draggable="false">` : ''}
+    </div>
+    <div class="rain-label-body">
       <div class="rain-label-dots">
         <span class="rain-dot" style="background:${dotColor}" title="${esc(sizeCat.label)}"></span>
         <span class="rain-dot rain-dot-${statusCls}" title="${esc(c.itemStatus || '')}"></span>
@@ -2309,6 +2313,7 @@ function _openRainLabel(itemEl, placement) {
       <button class="rain-label-more" type="button">Ouvrir la fiche</button>
     </div>
   `;
+  const LABEL_SIZE = LABEL_H; // garde la variable pour le clamp vertical plus bas
 
   // Positionnement : clamp pour garder l'étiquette dans la viewport.
   const rect = itemEl.getBoundingClientRect();
