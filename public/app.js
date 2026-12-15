@@ -7325,6 +7325,16 @@ function _sampleOracleWords() {
 // Comportement :
 //   - Clic sur un mot → append à l'input (avec espace si nécessaire) + focus
 //   - Bouton "Mélanger" → re-tire un nouvel échantillon de mots
+// V14 — Icône "mélanger" universelle (même picto partout : wordbox, re-piocher…)
+const SHUFFLE_ICON_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M16 3l5 5-5 5"/>
+  <path d="M3 8h4.5c1.6 0 3 .8 3.8 2.2"/>
+  <path d="M21 8h-5"/>
+  <path d="M16 21l5-5-5-5"/>
+  <path d="M21 16h-5c-1.6 0-3-.8-3.8-2.2"/>
+  <path d="M3 16h4.5"/>
+</svg>`;
+
 function _renderOracleWordBox() {
   const box = document.getElementById('oracleWordBox');
   if (!box) return;
@@ -7336,13 +7346,12 @@ function _renderOracleWordBox() {
   const wordsHTML = words.map(w =>
     `<button class="oracle-wordbox-word" data-word="${esc(w)}" type="button">${esc(w)}</button>`
   ).join('');
+  // V14 — plus de label "Inspirations" ; bouton "Mélanger" devient icône
   box.innerHTML = `
-    <div class="oracle-wordbox-label">
-      <span>Inspirations</span>
-      <span class="oracle-wordbox-sep">·</span>
-      <button class="oracle-wordbox-shuffle" id="oracleWordBoxShuffle" type="button">Mélanger</button>
-    </div>
     <div class="oracle-wordbox-words">${wordsHTML}</div>
+    <div class="oracle-wordbox-actions">
+      <button class="oracle-wordbox-shuffle" id="oracleWordBoxShuffle" type="button" title="Mélanger les mots" aria-label="Mélanger les mots">${SHUFFLE_ICON_SVG}</button>
+    </div>
   `;
   // Clic mot → append à l'input
   box.querySelectorAll('.oracle-wordbox-word').forEach(btn => {
@@ -7355,7 +7364,7 @@ function _renderOracleWordBox() {
       input.focus();
     });
   });
-  // Mélanger → nouveau tirage
+  // Icône mélanger → nouveau tirage
   document.getElementById('oracleWordBoxShuffle')?.addEventListener('click', _renderOracleWordBox);
 }
 
