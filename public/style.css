@@ -14051,6 +14051,9 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   font-family: 'Compagnon', monospace;
   font-size: 13px;
   font-style: italic;
+  font-weight: 400;
+  text-transform: none !important;    /* V10 — force casse normale (override .btn) */
+  letter-spacing: 0 !important;
   color: var(--text-2, #3F3F46);
   background: transparent;
   border: 1px solid var(--border-light, #E8E4DE);
