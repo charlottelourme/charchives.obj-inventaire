@@ -326,11 +326,14 @@
 
   <!-- ── Trios view ── -->
   <div id="triosView" style="display:none">
-    <!-- STRATE 3 : ToolBar universelle (onglets du Triptyque) -->
-    <div class="trios-tabs-nav toolbar-strate">
-      <button class="trios-tab-btn active" data-tab="hasard">Collisions</button>
-      <button class="trios-tab-btn" data-tab="manuel">Assemblage</button>
-      <button class="trios-tab-btn" data-tab="oracle">Oracle</button>
+    <!-- V12 : Les 3 modes en étiquettes éventail (style fan-menu), avec description au clic -->
+    <div class="trios-tabs-fan">
+      <div class="trios-fan-row">
+        <a class="trios-fan-tag active" data-tab="hasard"  tabindex="0" role="button">Collisions</a>
+        <a class="trios-fan-tag"        data-tab="manuel"  tabindex="0" role="button">Assemblage</a>
+        <a class="trios-fan-tag"        data-tab="oracle"  tabindex="0" role="button">Oracle</a>
+      </div>
+      <div class="trios-fan-desc" id="triosFanDesc"></div>
     </div>
     <div class="trios-view">
 
