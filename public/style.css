@@ -14018,20 +14018,41 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   margin: 0;
 }
 
-/* V7 — Barre de filtres : bouton retour + 2 menus éventail (Taille / Catégorie) */
+/* V8 — Barre de filtres remontée près du header : bouton retour + 2 menus éventail + recherche */
 .rain-size-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  padding: 18px 24px 24px;
+  padding: 4px 24px 14px;      /* remontée près du header */
   background: transparent;
   position: sticky;
   top: 0;
   z-index: 50;
   pointer-events: auto;
 }
+/* Recherche inline à côté des 2 éventails */
+.rain-search-input {
+  font-family: 'Compagnon', monospace;
+  font-size: 14px;
+  color: var(--text, #1A1A1A);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 8px 14px;
+  min-width: 200px;
+  font-style: italic;
+  outline: none;
+  transition: border-color .15s;
+}
+.rain-search-input:focus { border-color: var(--text, #1A1A1A); }
+.rain-search-input::placeholder { color: var(--text-3, #52525B); opacity: 0.7; }
+body.dark-mode .rain-search-input {
+  background: var(--surface, #18181B);
+  border-color: var(--border, #27272A);
+  color: var(--text, #F4F4F5);
+}
+body.dark-mode .rain-search-input:focus { border-color: var(--text, #F4F4F5); }
 .rain-back-btn {
   font-family: 'Compagnon', monospace;
   font-size: 12px;
