@@ -6378,9 +6378,9 @@ function _generateTrioByRule(rule, value, prevObjects, locked) {
     return { objects, linkTags: [key], ruleLabel: `${label} — ${key}`, _rule: rule, _ruleValue: key };
   };
   switch (rule) {
-    case 'monochrome': return _pick(_buildMap(c => c.attributes?.couleurs), 'Monochrome');
-    case 'epoque':     return _pick(_buildMap(c => c.attributes?.origine),  'Même Époque');
-    case 'matiere':    return _pick(_buildMap(c => c.attributes?.matieres), 'Même Matière');
+    case 'monochrome': return _pick(_buildMap(c => c.attributes?.couleurs), 'Couleur');
+    case 'epoque':     return _pick(_buildMap(c => c.attributes?.origine),  'Style');
+    case 'matiere':    return _pick(_buildMap(c => c.attributes?.matieres), 'Matière');
     default: return null;
   }
 }
