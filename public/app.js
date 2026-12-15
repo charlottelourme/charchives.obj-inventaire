@@ -2322,10 +2322,9 @@ function renderInventoryRain(items) {
     return true;
   });
 
-  // V8 : nb colonnes resserré pour avoir 4-5 objets/ligne au zoom défaut
-  // zoom 0.4 → 7, 0.7 → 5, 1.0 → 3-4, 1.5 → 2-3, 2.0 → 2
+  // V9 : minimum 4 colonnes, parfois 5. Objets plus gros (×2 vs V8).
   const zoom = _rainZoom();
-  const nCols = Math.max(2, Math.min(8, Math.round(3.5 / zoom)));
+  const nCols = Math.max(4, Math.min(6, Math.round(3.5 / zoom)));
 
   // Labels pour les boutons éventail
   const activeSizeLabel = state.sizeFilter
