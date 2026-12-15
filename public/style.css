@@ -14040,14 +14040,16 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 #gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
 #gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
 
-/* V10 — Boutons Panier + Épinglés tout à gauche du header (avant le logo) */
+/* V10 — Boutons Panier + Épinglés à gauche du header
+   Note : le nav éventail (position:fixed) occupe le coin haut-gauche (~200px),
+   donc on décale pour ne pas passer dessous. */
 .header-actions-left {
   gap: 10px !important;
-  margin-left: 16px !important;
+  margin-left: 210px !important;     /* évite la zone du fan-menu fixed */
   margin-right: 16px !important;
   display: inline-flex !important;
   align-items: center !important;
-  order: -1 !important;              /* force le placement à gauche du logo */
+  order: -1 !important;              /* avant le logo dans le flex space-between */
   flex-wrap: nowrap !important;
 }
 .header-pin-btn,
