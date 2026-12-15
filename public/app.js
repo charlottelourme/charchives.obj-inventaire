@@ -1943,6 +1943,11 @@ function _applyGridCols() {
 
 function render() {
   _applyGridCols();
+  // V10 — Bouton Épinglés dans le header : compteur + état actif
+  const pinBtn = document.getElementById('headerPinBtn');
+  const pinCnt = document.getElementById('headerPinCount');
+  if (pinBtn) pinBtn.classList.toggle('active', !!state.bookmarkFilter);
+  if (pinCnt) pinCnt.textContent = String(state.collections.filter(c => c && c.bookmarked && c.type !== 'note' && c.type !== 'journal-photo').length);
   // Update category filter pills — typo sombre/saturée à l'actif (data-active set par buildCategoryFilterBar)
   document.querySelectorAll('#categoryFilterBar .sfb-pill').forEach(p => {
     const isActive = p.dataset.cat === state.categoryFilter;
