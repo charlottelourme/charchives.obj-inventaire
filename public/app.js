@@ -2409,20 +2409,19 @@ function renderInventoryRain(items) {
   // Mémorise les placements pour _openRainLabel (index → item + cutout)
   _rainPlacements = sorted.map(c => ({ item: c, cutoutRef: c.cutout || _dioPhotoFor(c) }));
 
-  // Hauteur relative de chaque item en fonction de sa catégorie taille (en vh unités)
-  // Minimum 80px, maximum 320px — proportionnel à la taille réelle de l'objet
-  const sizeToPx = { miniature: 50, tres_petit: 80, petit: 120, moyen: 170, grand: 230, tres_grand: 300 };
-
+  // V9 — taille dérivée des DIMENSIONS RÉELLES (c.attributes.tailleReelle, en cm)
+  // avec mapping log pour que l'écart miniature↔grand reste lisible. Fallback
+  // sur la catégorie taille si tailleReelle vide/non parsable.
   const itemsHTML = _rainPlacements.map((p, i) => {
-    const key = _sizeCategoryKey(p.item);
-    const basePx = sizeToPx[key] || sizeToPx.moyen;
-    const px = Math.round(basePx * zoom);
-    // Flottement : durée et délai pseudo-aléatoires par item pour éviter
-    // les mouvements synchronisés (effet organique "pluie suspendue").
-    const dur = 6 + (i % 5) * 1.3;        // 6s → 11.2s
-    const delay = -((i * 0.47) % dur);    // négatif → démarrage décalé immédiat
+    const px = _itemSizePx(p.item, zoom);
+    const dur = 6 + (i % 5) * 1.3;
+    const delay = -((i * 0.47) % dur);
+    // Décalages aléatoires stables (seed = index) pour casser l'alignement rectiligne
+    const offY = Math.round(((i * 97) % 60) - 30);   // ±30 px vertical
+    const offX = Math.round(((i * 53) % 24) - 12);   // ±12 px horizontal
     return `
-      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="--item-px:${px}px; --float-dur:${dur}s; --float-delay:${delay}s">
+      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}"
+           style="--item-px:${px}px; --float-dur:${dur}s; --float-delay:${delay}s; --off-x:${offX}px; --off-y:${offY}px">
         <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
       </div>`;
   }).join('');
