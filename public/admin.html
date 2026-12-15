@@ -31,20 +31,18 @@
 <header class="global-header">
   <!-- ══ LIGNE 1 — Institution (logo gauche) + Outils (droite) ══ -->
   <div class="header-ligne-1">
+    <!-- V10 : panier + épinglés tout à gauche (avant le logo), typo unifiée -->
+    <div class="header-actions header-actions-left">
+      <button class="btn btn-ghost header-pin-btn" id="headerPinBtn" type="button" title="Objets épinglés">
+        <span class="header-pin-plus">+</span> épinglés <span id="headerPinCount" class="header-pin-count">0</span>
+      </button>
+      <button class="btn btn-ghost header-cart-btn" id="cartBtn" type="button" title="Panier">
+        Panier <span id="cartCount" class="cart-count">0</span>
+      </button>
+    </div>
     <h1 class="header-logo" id="siteTitle">Charchives . obj</h1>
     <div class="header-outils">
-      <!-- V10 : recherche supprimée du header (remplacée par celle de la barre pluie).
-           Input gardé hidden pour la compat JS (getFiltered lit encore searchInput.value). -->
       <input type="hidden" id="searchInput" value="">
-      <!-- Zone gauche : panier + épinglés, typo unifiée -->
-      <div class="header-actions header-actions-left">
-        <button class="btn btn-ghost header-pin-btn" id="headerPinBtn" type="button" title="Objets épinglés">
-          <span class="header-pin-plus">+</span> épinglés <span id="headerPinCount" class="header-pin-count">0</span>
-        </button>
-        <button class="btn btn-ghost header-cart-btn" id="cartBtn" type="button" title="Panier">
-          Panier <span id="cartCount" class="cart-count">0</span>
-        </button>
-      </div>
       <div class="header-actions">
         <!-- Cadenas Back-Office : déverrouille les écritures (mot de passe → en-tête). -->
         <button class="btn btn-ghost btn-icon-only" id="adminLockBtn" type="button" title="Déverrouiller l’édition (mot de passe)" aria-label="Déverrouiller l'édition">
