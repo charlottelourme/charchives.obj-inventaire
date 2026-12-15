@@ -14538,6 +14538,74 @@ body.dark-mode .fan-tag.active {
   color: var(--surface, #18181B);
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   V12 — Composition : les 3 modes en étiquettes éventail (même esthétique
+   que le menu principal), avec une ligne de description qui apparaît sous
+   l'étiquette au clic.
+   ───────────────────────────────────────────────────────────────────────── */
+.trios-tabs-fan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 24px 18px;
+}
+.trios-fan-row {
+  display: inline-flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.trios-fan-tag {
+  position: relative;
+  display: inline-block;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--text, var(--noir));
+  padding: 6px 18px 7px;
+  font-family: 'Compagnon', monospace;
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--text, var(--noir));
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .18s ease, background .15s, color .15s;
+  white-space: nowrap;
+}
+.trios-fan-tag[data-tab="hasard"] { transform: rotate(-3deg) translateX(0); }
+.trios-fan-tag[data-tab="manuel"] { transform: rotate(-1deg) translateX(0); z-index: 2; }
+.trios-fan-tag[data-tab="oracle"] { transform: rotate( 2deg) translateX(0); }
+@media (hover: hover) {
+  .trios-fan-tag[data-tab="hasard"]:hover { transform: rotate(-3deg) scale(1.03); }
+  .trios-fan-tag[data-tab="manuel"]:hover { transform: rotate(-1deg) scale(1.03); }
+  .trios-fan-tag[data-tab="oracle"]:hover { transform: rotate( 2deg) scale(1.03); }
+}
+.trios-fan-tag.active {
+  background: var(--text, var(--noir));
+  color: var(--surface, #ffffff);
+}
+body.dark-mode .trios-fan-tag {
+  background: var(--surface, #18181B);
+  border-color: var(--text, #F4F4F5);
+  color: var(--text, #F4F4F5);
+}
+body.dark-mode .trios-fan-tag.active {
+  background: var(--text, #F4F4F5);
+  color: var(--surface, #18181B);
+}
+.trios-fan-desc {
+  font-family: 'Compagnon', monospace;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2, #3F3F46);
+  max-width: 580px;
+  text-align: center;
+  margin: 0;
+  min-height: 1.4em;    /* réserve la place même quand vide */
+}
+body.dark-mode .trios-fan-desc { color: var(--text-2, #D4D4D8); }
+
 /* ── Panneaux au survol (desktop uniquement) ──────────────────────────────
  * Positionnés à droite de l'étiquette ; le padding-left sert de « pont »
  * pour que la souris passe de l'étiquette au panneau sans le refermer. */

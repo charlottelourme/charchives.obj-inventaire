@@ -1303,7 +1303,7 @@ function _setupFanFlyouts() {
   document.querySelectorAll('.fan-subtag').forEach(sub => {
     sub.addEventListener('click', () => {
       document.getElementById('viewAtelier')?.click();
-      document.querySelector(`.trios-tab-btn[data-tab="${sub.dataset.triosTab}"]`)?.click();
+      document.querySelector(`.trios-fan-tag[data-tab="${sub.dataset.triosTab}"]`)?.click();
       sub.blur();
     });
   });
@@ -6685,7 +6685,7 @@ function renderTrios() {
     const firstVisible = ['hasard', 'oracle'].find((t, i) => !isTriosTabHidden(i));
     if (firstVisible) {
       _triosActiveTab = firstVisible;
-      document.querySelectorAll('.trios-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === firstVisible));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b.dataset.tab === firstVisible));
       document.getElementById('triosPanelHashard').style.display = firstVisible === 'hasard' ? '' : 'none';
       document.getElementById('triosPanelOracle')?.style.setProperty('display', firstVisible === 'oracle' ? '' : 'none');
     }
@@ -7444,7 +7444,7 @@ function _renderSavedTrios() {
       const objects = trio.objectIds.map(id => state.collections.find(c => c.id === id)).filter(Boolean);
       _triosManualSlots = [objects[0]||null, objects[1]||null, objects[2]||null];
       _triosActiveTab = 'manuel';
-      document.querySelectorAll('.trios-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'manuel'));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b.dataset.tab === 'manuel'));
       document.querySelectorAll('.trios-tab-panel').forEach(p => p.style.display = p.id === 'triosPanelManuel' ? '' : 'none');
       _renderTriosManualState();
     });
@@ -9821,7 +9821,7 @@ const TRIOS_TAB_LABELS_BY_KEY = {
   oracle: 'Oracle'
 };
 function _syncTriosTabLabels() {
-  document.querySelectorAll('.trios-tab-btn').forEach((btn, i) => {
+  document.querySelectorAll('.trios-fan-tag').forEach((btn, i) => {
     const fixed = TRIOS_TAB_LABELS_BY_KEY[btn.dataset.tab];
     if (fixed) {
       btn.textContent = fixed;
