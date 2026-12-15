@@ -7268,20 +7268,20 @@ function renderOracle() {
   }
 
   // ── Bloc question d'archivage : 3 états possibles ──
-  //   null  → "Archiver cette lecture ? · Oui · Non"
-  //   true  → "✓ Lecture archivée"
+  //   null  → "Sauvegarder cette lecture ? · Oui · Non"   (V12 : vocabulaire unifié)
+  //   true  → "✓ Lecture sauvegardée"
   //   false → vide (silencieux après refus)
   let archiveBlock = '';
   if (_oracleCurrentArchived === null) {
     archiveBlock = `
       <div class="oracle-archive-q">
-        <span class="oracle-archive-q-label">Archiver cette lecture&nbsp;?</span>
+        <span class="oracle-archive-q-label">Sauvegarder cette lecture&nbsp;?</span>
         <button class="oracle-action oracle-action-archive" id="oracleArchiveYes" type="button">Oui</button>
         <span class="oracle-action-sep">·</span>
         <button class="oracle-action oracle-action-archive" id="oracleArchiveNo" type="button">Non</button>
       </div>`;
   } else if (_oracleCurrentArchived === true) {
-    archiveBlock = `<div class="oracle-archive-status">✓ Lecture archivée</div>`;
+    archiveBlock = `<div class="oracle-archive-status">✓ Lecture sauvegardée</div>`;
   }
 
   // Ordre visuel : actions + archive AU-DESSUS du triptyque (decision-first)
