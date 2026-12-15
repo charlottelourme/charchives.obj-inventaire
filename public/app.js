@@ -9,7 +9,8 @@
 const APP_ROLE = document.body.dataset.appRole || 'public';
 const IS_ADMIN = APP_ROLE === 'admin';
 // Noir unique du site — miroir JS de la variable CSS --noir (canvas, D3, styles inline).
-const NOIR = '#333336';
+const NOIR = '#3C3C3F';
+const NOIR_RGB = '60,60,63';
 const CAN_EDIT = IS_ADMIN;
 
 // addEventListener tolérant : no-op si l'élément n'existe pas sur cette porte.
@@ -203,7 +204,7 @@ function toAttrFamilies(groups) {
 const COLOR_MAP = {
   'transparent': 'rgba(200,200,200,0.15)',
   'blanc': '#ffffff', 'écru': '#f5f0e8', 'beige': '#d4bc94',
-  'doré': '#c9a227', 'argenté': '#b0b8c1', 'noir': '#1a1917',
+  'doré': '#c9a227', 'argenté': '#b0b8c1', 'noir': NOIR,
   'bleu': '#3b6fd4', 'vert': '#2d7d46', 'rouge': '#c0392b',
   'rose': '#e88fa0', 'violet': '#7b4ea8', 'jaune': '#d4a017',
   'orange': '#d4621a', 'brun': '#7c5c3b', 'gris': '#9ca3af',
@@ -613,7 +614,7 @@ function getVerbes() { return state.settings.verbes || state.settings.categories
 function getCategories() { return getVerbes(); } // alias rétrocompat
 function getVerbeBgColor(name) {
   const v = getVerbes().find(v => v.name === name);
-  return v?.bgColor || v?.color || '#2D2D2D';
+  return v?.bgColor || v?.color || NOIR;
 }
 function getVerbeTextColor(name) {
   const v = getVerbes().find(v => v.name === name);
@@ -826,7 +827,7 @@ function buildCategoryFilterBar() {
   verbes.forEach(v => {
     const btn = document.createElement('button');
     const isActive = state.categoryFilter === v.name;
-    const verbeColor  = v.bgColor || v.color || '#2D2D2D';
+    const verbeColor  = v.bgColor || v.color || NOIR;
     const activeColor = _verbeActiveColor(v); // version sombre/saturée du duotone
     btn.className = 'sfb-pill sfb-pill-verbe' + (isActive ? ' active' : '');
     btn.dataset.cat = v.name;
@@ -974,7 +975,7 @@ function buildIndexTrigger() {
   if (state.categoryFilter) {
     const verbe = getVerbes().find(v => v.name === state.categoryFilter);
     if (verbe) typologies = getTypologies(verbe).map(t => ({
-      name: t, color: verbe.bgColor || verbe.color || '#2D2D2D', fg: verbe.textColor || '#fff'
+      name: t, color: verbe.bgColor || verbe.color || NOIR, fg: verbe.textColor || '#fff'
     }));
     typologies.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   }
@@ -1109,7 +1110,7 @@ function buildIndexTrigger() {
   bar.querySelectorAll('.sfb-pill-typo').forEach(pill => {
     const t = pill.dataset.typo;
     const vParent = getVerbes().find(v => getTypologies(v).includes(t));
-    const col = vParent ? (vParent.bgColor || vParent.color || '#2D2D2D') : '#2D2D2D';
+    const col = vParent ? (vParent.bgColor || vParent.color || NOIR) : NOIR;
     const fg  = vParent?.textColor || '#fff';
     pill.addEventListener('mouseenter', () => {
       if (!pill.classList.contains('active')) {
@@ -1339,7 +1340,7 @@ function renderGravity(items) {
   const orbitR = Math.min(W, H) * 0.30;
 
   const verbe = getVerbes().find(v => v.name === state.categoryFilter);
-  const bgColor = verbe ? (verbe.bgColor || verbe.color || '#2D2D2D') : '#2D2D2D';
+  const bgColor = verbe ? (verbe.bgColor || verbe.color || NOIR) : NOIR;
 
   const svg = d3.select(pane).append('svg')
     .attr('viewBox', `0 0 ${W} ${H}`)
@@ -1838,7 +1839,7 @@ function _hexToRgb(hex) {
 }
 function _toRgbaStr(hex, alpha) {
   const c = _hexToRgb(hex);
-  if (!c) return `rgba(45,45,45,${alpha})`;
+  if (!c) return `rgba(${NOIR_RGB},${alpha})`;
   return `rgba(${c.r},${c.g},${c.b},${alpha})`;
 }
 
@@ -2014,7 +2015,7 @@ function _luminance(hex) {
 // Darken a hex color by scaling RGB channels — utilisé pour obtenir la version
 // saturée/sombre d'une couleur pastel (Intention active plus contrastée)
 function _darken(hex, factor = 0.5) {
-  if (!hex) return '#2D2D2D';
+  if (!hex) return NOIR;
   const h = hex.replace('#','');
   if (h.length < 6) return hex;
   const r = Math.round(parseInt(h.slice(0,2),16) * factor);
@@ -2025,11 +2026,11 @@ function _darken(hex, factor = 0.5) {
 // Retourne la couleur "TEXTE" définie dans Paramètres (la plus foncée du duotone
 // renseigné par l'utilisateur). Fallback : dérive une version sombre de bgColor.
 function _verbeActiveColor(verbe) {
-  if (!verbe) return '#2D2D2D';
+  if (!verbe) return NOIR;
   // Priorité absolue à textColor s'il est défini (c'est la couleur "TEXTE" des Paramètres)
   if (verbe.textColor) return verbe.textColor;
   const bg = verbe.bgColor || verbe.color;
-  if (!bg) return '#2D2D2D';
+  if (!bg) return NOIR;
   // Pas de textColor → dériver une version sombre/saturée de bgColor
   return _darken(bg, 0.48);
 }
@@ -2643,7 +2644,7 @@ function renderGrid(items) {
       const verbe = getVerbes().find(v => v.name === state.categoryFilter);
       if (verbe) {
         const typos = getTypologies(verbe);
-        const col         = verbe.bgColor || verbe.color || '#2D2D2D';
+        const col         = verbe.bgColor || verbe.color || NOIR;
         const fg          = verbe.textColor || '#fff';
         const activeColor = _verbeActiveColor(verbe);
         const pillsHTML = typos.map(t => {
@@ -2742,7 +2743,7 @@ function cardHTML(c) {
   // Sinon, fallback chaud neutre (évite un halo anthracite sur fond blanc).
   const verbeHasColor = c.category && getVerbes().some(v => v.name === c.category && (v.bgColor || v.color));
   const haloAccent = verbeHasColor ? bgColor : 'rgba(198,188,175,0.8)';
-  const haloColor = verbeHasColor ? bgColor + '55' : 'rgba(45,45,45,0.08)';
+  const haloColor = verbeHasColor ? bgColor + '55' : `rgba(${NOIR_RGB},0.08)`;
   // Duotone normalisé : --verbe-dark = la moins lumineuse, --verbe-light = la plus
   // lumineuse. Robuste quelle que soit la palette (light-on-dark ou dark-on-light).
   const _bgL = bgColor ? _luminance(bgColor) : 0;
@@ -2985,7 +2986,7 @@ function _noteColors() {
     { hex: '#F7EFE1', label: 'Safran' },
     { hex: '#E5E5E7', label: 'Ardoise' },
     { hex: '#E8E2E6', label: 'Améthyste' },
-    { hex: '#2D2D2D', label: 'Anthracite' },
+    { hex: NOIR, label: 'Anthracite' },
   ];
 }
 
@@ -5903,7 +5904,7 @@ function cataloguePrint() {
 
   const win=window.open('','_blank');
   win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Catalogue Brocante</title>
-    <style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1917;padding:24px;max-width:800px;margin:auto}@page{margin:1.5cm}</style>
+    <style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:${NOIR};padding:24px;max-width:800px;margin:auto}@page{margin:1.5cm}</style>
     </head><body>
     <h1 style="font-size:18px;margin-bottom:4px">Catalogue</h1>
     <p style="font-size:11px;color:#9e9b96;margin-bottom:24px">${new Date().toLocaleDateString('fr-FR')} · ${items.length} objet${items.length!==1?'s':''}</p>
@@ -6195,7 +6196,7 @@ function openDetail(id) {
       <div class="portrait-split" style="--portrait-verbe-accent:${portraitHaloColor}">
         <div class="portrait-halo"></div>
         <div class="portrait-photo-col" style="display:flex;align-items:center;justify-content:center;min-height:200px;padding:32px">
-          <p style="font-family:'Spectral',Georgia,serif;font-style:italic;font-size:20px;line-height:1.7;color:${lum > 0.35 ? '#1a1816' : '#f5f5f0'};text-align:center;max-width:360px">${esc(c.textContent||'')}</p>
+          <p style="font-family:'Spectral',Georgia,serif;font-style:italic;font-size:20px;line-height:1.7;color:${lum > 0.35 ? NOIR : '#f5f5f0'};text-align:center;max-width:360px">${esc(c.textContent||'')}</p>
         </div>
         <div class="portrait-info-col">
           ${(verbePill||typoPill) ? `<div class="portrait-pills-row">${verbePill}${typoPill}</div>` : ''}
@@ -7727,7 +7728,7 @@ function renderAttributeSection(key) {
       const active = Array.isArray(current) && current.includes(opt);
       const bgColor = COLOR_MAP[opt] || '#ccc';
       const needsBorder = (opt === 'blanc' || opt === 'transparent' || opt === 'écru' || opt === 'ivoire');
-      const borderColor = needsBorder ? 'rgba(45,45,45,.2)' : bgColor;
+      const borderColor = needsBorder ? `rgba(${NOIR_RGB},.2)` : bgColor;
       return `<button type="button"
         class="attr-chip color-swatch${active ? ' selected' : ''}"
         data-key="${key}" data-val="${esc(opt)}"
@@ -9540,7 +9541,7 @@ function hideKwPreview() { document.getElementById('kwFloatPreview').style.displ
 
 // ── Stats helpers ──────────────────────────────────────────────────────────────
 function _hexToRgbArr(hex) {
-  const h = (hex||'#2D2D2D').replace('#','');
+  const h = (hex||NOIR).replace('#','');
   const n = parseInt(h.length === 3 ? h.split('').map(x=>x+x).join('') : h, 16);
   return [(n>>16)&255, (n>>8)&255, n&255];
 }
@@ -9707,7 +9708,7 @@ function renderStats() {
   const verbeDist = getVerbes().map(v => ({
     name: v.name,
     count: cols.filter(c => c.category === v.name).length,
-    bg: v.bgColor || v.color || '#2D2D2D'
+    bg: v.bgColor || v.color || NOIR
   })).filter(v => v.count > 0).sort((a,b) => b.count - a.count);
   _renderStatsBubbles(verbeDist);
 
@@ -9732,7 +9733,7 @@ function renderStats() {
         data:topKws.map(([,v])=>v),
         backgroundColor:topKws.map((_,i)=>{
           const t=topKws.length>1?i/(topKws.length-1):0;
-          return `rgba(45,45,45,${Math.round((1-t*.62)*100)/100})`;
+          return `rgba(${NOIR_RGB},${Math.round((1-t*.62)*100)/100})`;
         }),
         borderRadius:0, borderSkipped:false
       }]
@@ -10091,7 +10092,7 @@ function smVerbesHTML(draft) {
   const blocks = verbes.map((v, i) => {
     const expanded = _smExpandedVerbes.has(i);
     const typos = getTypologies(v);
-    const bg = v.bgColor || v.color || '#2D2D2D';
+    const bg = v.bgColor || v.color || NOIR;
     const fg = v.textColor || '#F5F5F0';
     const typoPanel = expanded ? `
       <div class="sm-typos-panel">
@@ -10129,7 +10130,7 @@ function smVerbesHTML(draft) {
     <div class="sm-add-row">
       <input type="text" id="sm-new-verbe-name" placeholder="Nom du verbe…" style="flex:1;height:28px;padding:3px 8px;font-size:13px;border:1px solid var(--border-light);border-radius:0">
       <span class="sm-color-label">Fond</span>
-      <input type="color" id="sm-new-verbe-bg" value="#2D2D2D" class="sm-color-picker">
+      <input type="color" id="sm-new-verbe-bg" value="${NOIR}" class="sm-color-picker">
       <span class="sm-color-label">Texte</span>
       <input type="color" id="sm-new-verbe-fg" value="#ffffff" class="sm-color-picker">
       <button class="btn btn-ghost btn-sm" id="sm-add-verbe-btn">+ Ajouter</button>
@@ -10474,8 +10475,8 @@ function bindSmModal() {
     if (!nameInp?.value.trim()) return;
     draft.verbes.push({
       name: nameInp.value.trim(),
-      bgColor: body.querySelector('#sm-new-verbe-bg')?.value || '#2D2D2D',
-      color:   body.querySelector('#sm-new-verbe-bg')?.value || '#2D2D2D',
+      bgColor: body.querySelector('#sm-new-verbe-bg')?.value || NOIR,
+      color:   body.querySelector('#sm-new-verbe-bg')?.value || NOIR,
       textColor: body.querySelector('#sm-new-verbe-fg')?.value || '#F5F5F0',
       typologies: []
     });
@@ -10945,7 +10946,7 @@ function renderSettingsChips(elId, arr, type) {
     if (type === 'color') {
       const hex = getColorHex(item);
       const isDark = hex ? DARK_COLORS.has(item) || _isHexDark(hex) : false;
-      const textColor = isDark ? '#fff' : '#1a1917';
+      const textColor = isDark ? '#fff' : NOIR;
       const bgStyle = hex ? `background:${hex};color:${textColor};border-color:${hex === 'rgba(200,200,200,0.15)' ? 'var(--border)' : hex}` : '';
       return `<span class="settings-chip settings-chip-color" style="${bgStyle}" data-i="${i}">
         ${esc(item)}<button data-i="${i}" data-type="${type}" style="color:${isDark?'rgba(255,255,255,.6)':'var(--text-3)'}">✕</button>
