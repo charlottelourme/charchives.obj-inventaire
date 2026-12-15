@@ -12049,6 +12049,8 @@ function bindEvents() {
       _currentTrio = null;
       _resetTriosLocks();
       document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b === btn));
+      // V16 — indication visuelle sur les pins quand Collisions actif
+      document.body.classList.toggle('trios-collisions-active', _triosActiveTab === 'hasard');
       // V12 — description sous les étiquettes au clic
       const descEl = document.getElementById('triosFanDesc');
       if (descEl) descEl.textContent = TRIOS_DESCRIPTIONS[_triosActiveTab] || '';
