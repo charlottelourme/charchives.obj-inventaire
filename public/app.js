@@ -12763,6 +12763,24 @@ function _bindBugReport() {
     else if (!document.getElementById('bugHistoryModal')?.hidden) closeBugHistory();
   });
 }
+// V10 — Bouton Épinglés dans le header : toggle le filtre bookmark
+function _bindHeaderPin() {
+  const btn = document.getElementById('headerPinBtn');
+  if (!btn || btn._bound) return;
+  btn._bound = true;
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    state.bookmarkFilter = !state.bookmarkFilter;
+    if (state.bookmarkFilter) state.statusFilter = ''; // exclusif avec status
+    render();
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', _bindHeaderPin);
+} else {
+  _bindHeaderPin();
+}
+
 // Bind après que le DOM soit complètement parsé : les éléments bug-report
 // sont en fin de body, APRÈS la balise <script src="app.js"> du milieu de body.
 if (document.readyState === 'loading') {
