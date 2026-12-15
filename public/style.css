@@ -14883,15 +14883,16 @@ body.dark-mode .rain-item.rain-item-active img {
    V4 (ancien, gardé en fallback dans .portrait-main-wrap) : halo+outline
    centrés sur la photo. */
 
-/* Contour filaire au niveau de .portrait-split : englobe toute la fiche */
+/* V11 — Contour filaire comme "fenêtre" de la fiche : stretch à 100% pour que
+   la silhouette de l'objet devienne le cadre englobant la photo + le texte. */
 .portrait-sheet-outline {
   position: absolute;
-  inset: -4%;
+  inset: -2%;
   background: var(--co-color, var(--noir));
   -webkit-mask-image: var(--co-mask);
           mask-image: var(--co-mask);
-  -webkit-mask-size: contain;
-          mask-size: contain;
+  -webkit-mask-size: 100% 100%;    /* étire pour que le contour fasse la taille de la fiche */
+          mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
   -webkit-mask-position: center;
@@ -14899,21 +14900,27 @@ body.dark-mode .rain-item.rain-item-active img {
   -webkit-mask-mode: alpha;
           mask-mode: alpha;
   filter: url(#portraitOutlineFilter);
-  opacity: 0.35;              /* léger, décoratif */
-  z-index: -1;
+  opacity: 0.45;
+  z-index: 0;              /* au-dessus du fond blanc mais sous le contenu */
   pointer-events: none;
 }
-/* Halo doux pastel à l'intérieur de la fenêtre */
+/* Halo doux pastel à l'intérieur de la fenêtre filaire */
 .portrait-sheet-glow {
   position: absolute;
-  inset: 8%;
-  background: radial-gradient(ellipse at center, var(--cg-color, #E8E4DE) 0%, transparent 70%);
-  opacity: 0.15;
-  filter: blur(60px);
-  z-index: -2;
+  inset: 6%;
+  background: radial-gradient(ellipse at center, var(--cg-color, #E8E4DE) 0%, transparent 65%);
+  opacity: 0.22;
+  filter: blur(80px);
+  z-index: 0;
   pointer-events: none;
 }
-.portrait-sheet-mode { position: relative; isolation: isolate; }
+.portrait-sheet-mode {
+  position: relative;
+  isolation: isolate;
+}
+/* Les colonnes au-dessus du contour */
+.portrait-sheet-mode > .portrait-photo-col,
+.portrait-sheet-mode > .portrait-info-col { position: relative; z-index: 1; }
 
 /* Anciennes classes conservées (fallback) — gardent le même comportement */
 .portrait-cutout-halo {
