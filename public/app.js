@@ -2093,6 +2093,40 @@ function _rainSizeForItem(item) {
   }
 }
 
+// V9 — Parse les dimensions réelles d'un objet (champ attributes.tailleReelle)
+// Ex: "H: 24cm / L: 12cm" → 24 ; "8 cm" → 8 ; "" → null
+// On prend la dimension max (hauteur ou largeur) pour piloter la taille d'affichage.
+function _realSizeInCm(item) {
+  const tr = String(item?.attributes?.tailleReelle || '').trim();
+  if (!tr) return null;
+  const matches = tr.match(/(\d+(?:[,.]\d+)?)\s*cm/gi);
+  if (!matches || !matches.length) return null;
+  const nums = matches.map(m => parseFloat(m.replace(',', '.').replace(/\s*cm/i, '')));
+  const max = Math.max(...nums.filter(n => !isNaN(n) && n > 0));
+  return isFinite(max) && max > 0 ? max : null;
+}
+
+// V9 — Taille d'affichage réelle en px pour la grille pluie.
+// Dérive des cm réels si dispo, sinon fallback sur la catégorie de taille.
+// Mapping logarithmique : 1cm → 90px, 10cm → 240px, 100cm → 480px (au zoom 1).
+// Multiplié par le zoom et un facteur global (×2 vs V8 pour taille généreuse).
+function _itemSizePx(item, zoom) {
+  const SCALE = 2.0;  // facteur global d'agrandissement (V9)
+  const cm = _realSizeInCm(item);
+  let basePx;
+  if (cm) {
+    // 0.5cm → 60, 1cm → 90, 5cm → 180, 10cm → 240, 30cm → 330, 60cm → 400, 100cm → 480, 150cm → 525
+    basePx = 90 + Math.log10(Math.max(0.5, cm)) * 150;
+    basePx = Math.max(60, Math.min(560, basePx));
+  } else {
+    // Fallback catégorie
+    const key = _sizeCategoryKey(item);
+    const bykey = { miniature: 70, tres_petit: 110, petit: 160, moyen: 230, grand: 320, tres_grand: 440 };
+    basePx = bykey[key] || 230;
+  }
+  return Math.round(basePx * zoom * SCALE);
+}
+
 let _rainDriftRAF = null;
 let _rainPlacements = [];
 let _rainCurrentLabel = null;
