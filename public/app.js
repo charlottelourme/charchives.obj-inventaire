@@ -11732,19 +11732,27 @@ function bindEvents() {
   // Init thumb position once fonts are loaded (needs layout)
   requestAnimationFrame(() => requestAnimationFrame(_updateDeriveThumb));
 
-  // Trios — tab switching (3 onglets Phase 5 : Collisions / Assemblage / Oracle)
-  document.querySelectorAll('.trios-tab-btn').forEach(btn => {
+  // V12 — Composition : les 3 modes en étiquettes éventail + description au clic.
+  // Descriptions courtes montrées sous les étiquettes à chaque sélection.
+  const TRIOS_DESCRIPTIONS = {
+    hasard: 'Un collage à trois voix : trois objets tirés au hasard, aux échelles réelles. Filtrez par Couleur, Style ou Matière pour une pioche thématique.',
+    manuel: 'Votre sélection d\'objets épinglés, rassemblés ici. Épinglez plus d\'objets (★) pour nourrir votre atelier de compositions.',
+    oracle: 'Posez une pensée, l\'oracle répond en trois objets. La boîte à mots en bas inspire chaque nouveau tirage.'
+  };
+  document.querySelectorAll('.trios-fan-tag').forEach(btn => {
     btn.addEventListener('click', () => {
       _triosActiveTab = btn.dataset.tab;
       _currentTrio = null;
       _resetTriosLocks();
-      document.querySelectorAll('.trios-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b === btn));
+      // V12 — description sous les étiquettes au clic
+      const descEl = document.getElementById('triosFanDesc');
+      if (descEl) descEl.textContent = TRIOS_DESCRIPTIONS[_triosActiveTab] || '';
       document.getElementById('triosPanelHashard').style.display = _triosActiveTab === 'hasard' ? '' : 'none';
       const manuelPanel = document.getElementById('triosPanelManuel');
       if (manuelPanel) manuelPanel.style.display = _triosActiveTab === 'manuel' ? '' : 'none';
       const oraclePanel = document.getElementById('triosPanelOracle');
       if (oraclePanel) oraclePanel.style.display = _triosActiveTab === 'oracle' ? '' : 'none';
-      // Reset visuel des pills Affinités à chaque changement d'onglet
       document.querySelectorAll('.trios-rule-pill').forEach(p => p.classList.remove('active'));
       _closeTriosRuleDropdowns();
       _resetTriosRulePillLabels();
@@ -11752,10 +11760,12 @@ function bindEvents() {
       if (ruleDesc) ruleDesc.textContent = '';
       document.getElementById('triosResult').style.display = 'none';
       document.getElementById('triosLinkBar').innerHTML = '';
-      // Spécifique Oracle : revient toujours sur "Nouveau tirage" + focus + précharge thésaurus
+      // V12 — Oracle : régénère la boîte à mots à chaque clic sur l'étiquette "Oracle"
       if (_triosActiveTab === 'oracle') {
         _oracleMode = 'nouveau';
         loadThesaurus();
+        // Régénère la wordbox (fonction existante)
+        if (typeof _renderOracleWordBox === 'function') _renderOracleWordBox();
         setTimeout(() => document.getElementById('oracleInput')?.focus(), 80);
       }
       renderTrios();
