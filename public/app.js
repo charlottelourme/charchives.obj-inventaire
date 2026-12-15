@@ -2299,6 +2299,7 @@ function renderInventoryRain(items) {
     ? `<button type="button" class="rain-back-btn" id="rainBackBtn" title="Revenir à toute la pluie">← Retour</button>`
     : '';
 
+  const currentSearch = (document.getElementById('searchInput')?.value || '').trim();
   const barHTML = `
     <div class="rain-size-bar">
       ${backBtnHTML}
@@ -2320,6 +2321,8 @@ function renderInventoryRain(items) {
           ${typoFanItems}
         </div>
       </div>
+      <input type="search" class="rain-search-input" id="rainSearchInput"
+        placeholder="Rechercher" value="${esc(currentSearch)}" autocomplete="off">
     </div>`;
 
   // Message vide (plus de "pluie vide")
