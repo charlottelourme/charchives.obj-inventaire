@@ -14772,7 +14772,7 @@ body.dark-mode .trios-fan-desc { color: var(--text-2, #D4D4D8); }
   font-size: 24px;
 }
 
-/* Canvas de collage — ratio 2:3 (portrait) */
+/* Canvas de collage — ratio 2:3 (portrait) + fond papier léger (V16) */
 .trios-assembly-canvas-wrap {
   display: flex;
   justify-content: center;
@@ -14787,18 +14787,34 @@ body.dark-mode .trios-fan-desc { color: var(--text-2, #D4D4D8); }
   box-shadow: 0 2px 20px rgba(0,0,0,0.04);
   overflow: hidden;
   touch-action: none;
+  isolation: isolate;
+}
+/* V16 — grain papier sur le canvas (même traitement que la carte rain-label) */
+.trios-assembly-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  z-index: 0;
 }
 body.dark-mode .trios-assembly-canvas {
   background: var(--surface, #18181B);
   border-color: var(--border, #27272A);
 }
+body.dark-mode .trios-assembly-canvas::before { mix-blend-mode: overlay; opacity: 0.22; }
+
+/* Items dans le canvas — transform combine translate centrage + rotation utilisateur */
 .trios-asm-canvas-item {
   position: absolute;
-  transform: translate(-50%, -50%);  /* centre sur xy% */
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   cursor: grab;
   touch-action: none;
   user-select: none;
-  will-change: left, top, width;
+  will-change: left, top, width, transform;
+  z-index: 1;
 }
 .trios-asm-canvas-item:active { cursor: grabbing; }
 .trios-asm-canvas-item img {
@@ -14807,6 +14823,77 @@ body.dark-mode .trios-assembly-canvas {
   display: block;
   pointer-events: none;
   user-select: none;
+}
+
+/* V16 — Poignées visibles au survol / sélection */
+.trios-asm-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--text, #1A1A1A);
+  color: var(--text, #1A1A1A);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+  z-index: 2;
+  font-family: 'Compagnon', monospace;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+}
+.trios-asm-canvas-item:hover .trios-asm-handle { opacity: 1; }
+.trios-asm-handle-rotate {
+  top: -11px;
+  right: -11px;
+  cursor: grab;
+}
+.trios-asm-handle-resize {
+  bottom: -11px;
+  right: -11px;
+  cursor: nwse-resize;
+}
+.trios-asm-handle-close {
+  top: -11px;
+  left: -11px;
+  cursor: pointer;
+  font-size: 16px;
+}
+body.dark-mode .trios-asm-handle {
+  background: var(--surface, #18181B);
+  border-color: var(--text, #F4F4F5);
+  color: var(--text, #F4F4F5);
+}
+
+/* V16 — Indication visuelle quand Collisions est actif : les pins du header vibrent */
+.trios-tabs-fan[data-active="hasard"] ~ *,
+body.trios-collisions-active .header-pins {
+  position: relative;
+}
+body.trios-collisions-active .header-pins::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px dashed var(--text, #1A1A1A);
+  opacity: 0.4;
+  animation: pinsPulse 2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pinsPulse {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(1.015); }
+}
+
+/* V16 — Fondu entre modes Composition */
+.trios-tab-panel {
+  animation: panelFade .25s ease-out;
+}
+@keyframes panelFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* V12 — Bouton Re-piocher en icône */
