@@ -2436,6 +2436,19 @@ function _bindRainBar(items) {
   };
   setupFan('rainFanSize', 'rainFanSizeMenu', (it) => { state.sizeFilter = it.dataset.size || ''; });
   setupFan('rainFanTypo', 'rainFanTypoMenu', (it) => { state.typoFilter = it.dataset.typo || ''; });
+
+  // Recherche inline : synchronise avec le searchInput global + re-render à l'input
+  const rsi = document.getElementById('rainSearchInput');
+  const gsi = document.getElementById('searchInput');
+  if (rsi) {
+    rsi.addEventListener('input', e => {
+      if (gsi) gsi.value = e.target.value;
+      state.searchQuery = e.target.value;
+      clearTimeout(rsi._debounce);
+      rsi._debounce = setTimeout(() => render(), 150);
+    });
+    rsi.addEventListener('click', e => e.stopPropagation()); // ne pas fermer les menus
+  }
   // Clic ailleurs ferme les menus
   document.addEventListener('click', ev => {
     if (!ev.target.closest('.rain-fan')) {
