@@ -2313,9 +2313,7 @@ function _openRainLabel(itemEl, placement) {
       <button class="rain-label-more" type="button">Ouvrir la fiche</button>
     </div>
   `;
-  const LABEL_SIZE = LABEL_H; // garde la variable pour le clamp vertical plus bas
-
-  // Positionnement : clamp pour garder l'étiquette dans la viewport.
+  // Positionnement : clamp pour garder l'étiquette dans la viewport (V15 : W et H distincts)
   const rect = itemEl.getBoundingClientRect();
   const winW = window.innerWidth;
   const winH = window.innerHeight;
@@ -2323,12 +2321,9 @@ function _openRainLabel(itemEl, placement) {
   const MARGIN = 10;
   let left = rect.right + GAP;
   let top  = rect.top;
-  // Si elle dépasse à droite → à gauche de l'objet
-  if (left + LABEL_SIZE + MARGIN > winW) left = rect.left - LABEL_SIZE - GAP;
-  // Si elle dépasse à gauche → on la clampe à gauche
-  if (left < MARGIN) left = Math.max(MARGIN, (winW - LABEL_SIZE) / 2);
-  // Clamp vertical
-  if (top + LABEL_SIZE + MARGIN > winH) top = winH - LABEL_SIZE - MARGIN;
+  if (left + LABEL_W + MARGIN > winW) left = rect.left - LABEL_W - GAP;
+  if (left < MARGIN) left = Math.max(MARGIN, (winW - LABEL_W) / 2);
+  if (top + LABEL_H + MARGIN > winH) top = winH - LABEL_H - MARGIN;
   if (top < MARGIN) top = MARGIN;
 
   label.style.position = 'fixed';
