@@ -2202,9 +2202,12 @@ function renderInventoryRain(items) {
   });
 
   // Filtre : items avec PNG détouré (cutout prioritaire, fallback alpha-check)
+  // + filtre par taille si state.sizeFilter actif
   const rainItems = items.filter(c => {
     if (!c || c.type === 'note' || c.type === 'journal-photo') return false;
-    return !!(c.cutout || _dioPhotoFor(c));
+    if (!(c.cutout || _dioPhotoFor(c))) return false;
+    if (state.sizeFilter && _sizeCategoryKey(c) !== state.sizeFilter) return false;
+    return true;
   });
 
   const viewportW = el.clientWidth || window.innerWidth;
