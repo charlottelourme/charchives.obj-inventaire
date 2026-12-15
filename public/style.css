@@ -13948,11 +13948,11 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   background: transparent;
   min-height: 60vh;
 }
-/* V7 — Grille masonry (CSS columns) : planche scientifique */
+/* V9 — Grille masonry resserrée + décalage pour casser le rectiligne */
 .rain-world {
-  column-count: var(--rain-cols, 7);
-  column-gap: 22px;
-  padding: 10px 24px 60px;
+  column-count: var(--rain-cols, 5);
+  column-gap: 8px;
+  padding: 6px 14px 60px;
   background: transparent;
 }
 .rain-item {
@@ -13960,11 +13960,13 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   align-items: center;
   justify-content: center;
   break-inside: avoid;
-  margin-bottom: 22px;
+  margin-bottom: 6px;
   cursor: pointer;
   position: relative;
   transition: filter .3s ease;
-  min-height: var(--item-px, 170px);
+  min-height: var(--item-px, 240px);
+  /* Décalage visuel par item (cassé par rapport à la colonne, sans modifier le flux) */
+  transform: translate(var(--off-x, 0), var(--off-y, 0));
 }
 .rain-item img {
   display: block;
