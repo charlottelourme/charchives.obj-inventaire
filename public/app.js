@@ -1246,23 +1246,35 @@ function _buildIndexGroups() {
 // Inventaire → aperçu de l'index des typologies (A→Z), clic = filtre l'Inventaire
 // sur cette typologie. Triptyque → sous-étiquettes Collisions / Assemblage / Oracle.
 // L'ouverture est purement CSS (:hover / :focus-within) ; le JS remplit et câble.
+// ── Éventails par lettre (proposition B validée) ────────────────────────────
+// Affichage commun des catégories : une petite pile d'étiquettes papier par
+// lettre, comme le menu éventail haut-gauche. Utilisé par le survol
+// « Inventaire » (haut-gauche) ET le menu « Toutes catégories » de l'Inventaire.
+const _LFAN_POSE = [[-4, 0], [-1, 8], [2, 3], [-2, 6], [1.5, 1], [-3, 5], [1, 2]];
+function _letterFansHTML(names, activeName, itemClass) {
+  const uniq = [...new Set(names.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  if (!uniq.length) return '<p class="lfan-empty">index vide</p>';
+  const byLetter = {};
+  uniq.forEach(t => {
+    const l = t[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    (byLetter[l] = byLetter[l] || []).push(t);
+  });
+  return '<div class="lfan-grid">' + Object.entries(byLetter).map(([l, ts]) =>
+    `<div class="lfan"><span class="lfan-letter">${esc(l)}</span><div class="lfan-stack">${
+      ts.map((t, i) => {
+        const [rot, dx] = _LFAN_POSE[i % _LFAN_POSE.length];
+        return `<button type="button" class="lfan-tag ${itemClass}${t === activeName ? ' active' : ''}" data-typo="${esc(t)}"
+          style="--lf-rot:${rot}deg; --lf-dx:${dx}px; z-index:${ts.length - i}">${esc(t)}</button>`;
+      }).join('')
+    }</div></div>`).join('') + '</div>';
+}
+
 function _buildFanIndex() {
   const box = document.getElementById('fanIndexFlyout');
   if (!box) return;
-  const selected = state.typoFilter ? [state.typoFilter] : [];
   const all = [];
   getVerbes().forEach(verbe => getTypologies(verbe).forEach(t => all.push(t)));
-  const uniq = [...new Set(all)].sort((a, b) => a.localeCompare(b, 'fr'));
-  if (!uniq.length) { box.innerHTML = '<p class="fan-idx-empty">index vide</p>'; return; }
-  const byLetter = {};
-  uniq.forEach(t => {
-    const l = t[0].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    (byLetter[l] = byLetter[l] || []).push(t);
-  });
-  box.innerHTML = '<div class="fan-idx-cols">' + Object.entries(byLetter).map(([l, ts]) =>
-    `<div class="fan-idx-group"><span class="fan-idx-letter">${esc(l.toLowerCase())}</span>${
-      ts.map(t => `<a class="fan-idx-typo${selected.includes(t) ? ' active' : ''}" data-typo="${esc(t)}" tabindex="0" role="button">${esc(t)}</a>`).join('')
-    }</div>`).join('') + '</div>';
+  box.innerHTML = `<div class="fan-idx-panel">${_letterFansHTML(all, state.typoFilter, 'fan-idx-typo')}</div>`;
 }
 
 function _setupFanFlyouts() {
@@ -1298,7 +1310,7 @@ function _setupFanFlyouts() {
   // Après un clic dans un panneau : on le referme jusqu'à ce que la souris quitte l'étiquette
   document.querySelectorAll('.fan-item').forEach(item => {
     item.querySelector('.fan-flyout')?.addEventListener('click', e => {
-      if (e.target.closest('[role="button"]')) item.classList.add('fan-suppress');
+      if (e.target.closest('[role="button"], button')) item.classList.add('fan-suppress');
     });
     item.addEventListener('mouseleave', () => item.classList.remove('fan-suppress'));
   });
@@ -2388,13 +2400,7 @@ function renderInventoryRain(items) {
   const typos = (typeof getAllTypologies === 'function' ? getAllTypologies() : [])
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-  const typoFanItems = typos.map((t, i) => {
-    const rot = ((i % 7) - 3) * 0.8;
-    return `<button type="button" class="rain-fan-item${state.typoFilter === t.name ? ' active' : ''}"
-       data-typo="${esc(t.name)}" style="--fan-rot:${rot}deg">
-       ${esc(t.name)}
-     </button>`;
-  }).join('');
+  const typoFanItems = _letterFansHTML(typos.map(t => t.name), state.typoFilter, 'rain-fan-pick');
 
   // Bouton retour : visible dès qu'un filtre est actif
   const hasFilter = !!(state.sizeFilter || state.typoFilter);
@@ -2420,7 +2426,7 @@ function renderInventoryRain(items) {
           ${esc(activeTypoLabel)} ▾
         </button>
         <div class="rain-fan-menu rain-fan-menu-typo" id="rainFanTypoMenu" hidden>
-          <button type="button" class="rain-fan-item${!state.typoFilter ? ' active' : ''}" data-typo="">Toutes catégories</button>
+          <button type="button" class="lfan-all rain-fan-pick${!state.typoFilter ? ' active' : ''}" data-typo="">toutes les catégories</button>
           ${typoFanItems}
         </div>
       </div>
@@ -2527,7 +2533,7 @@ function _bindRainBar(items) {
       document.querySelectorAll('.rain-fan-menu').forEach(m => { if (m !== menu) m.hidden = true; });
       menu.hidden = !menu.hidden;
     });
-    menu.querySelectorAll('.rain-fan-item').forEach(it => {
+    menu.querySelectorAll('.rain-fan-item, .rain-fan-pick').forEach(it => {
       it.addEventListener('click', e => {
         e.stopPropagation();
         applyFn(it);
@@ -6225,8 +6231,8 @@ function openDetail(id) {
       </div>`;
   } else {
     body.innerHTML = `
-      <div class="portrait-split" style="--portrait-verbe-accent:${portraitHaloColor}">
-        <div class="portrait-halo"></div>
+      <div class="portrait-split portrait-sheet-mode" style="--portrait-verbe-accent:${portraitHaloColor}">
+        ${sheetOutlineHTML}
         <div class="portrait-photo-col">
           <div class="portrait-main-wrap">${mainPhotoHTML}</div>
           ${thumbsHTML}
