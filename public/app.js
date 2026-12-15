@@ -2004,18 +2004,20 @@ function _rainSizes() {
   const z = _rainZoom();
   return RAIN_SIZES_BASE.map(s => Math.round(s * z));
 }
-// Table taille réelle → taille pluie (si item.attributes.tailleReelle renseigné)
+// Table taille réelle → taille pluie (via _sizeCategoryKey pour cohérence)
 function _rainSizeForItem(item) {
   const SIZES = _rainSizes();
-  const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
-  if (!tr) {
+  if (!item?.attributes?.tailleReelle) {
     return SIZES[2 + Math.floor(Math.random() * 2)];
   }
-  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return SIZES[4];
-  if (tr.includes('grand') || tr.includes('60-120')) return SIZES[3];
-  if (tr.includes('moyen') || tr.includes('30-60'))  return SIZES[2];
-  if (tr.includes('petit') || tr.includes('0-10') || tr.includes('10-30')) return SIZES[1];
-  return _pickRainSize();
+  switch (_sizeCategoryKey(item)) {
+    case 'xl':        return SIZES[4];
+    case 'grand':     return SIZES[3];
+    case 'moyen':     return SIZES[2];
+    case 'petit':     return SIZES[1];
+    case 'minuscule': return SIZES[0];
+    default:          return _pickRainSize();
+  }
 }
 
 let _rainDriftRAF = null;
