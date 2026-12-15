@@ -1268,7 +1268,10 @@ function _buildFanIndex() {
 function _setupFanFlyouts() {
   const invItem = document.querySelector('.fan-item-inv');
   invItem?.addEventListener('mouseenter', _buildFanIndex);
-  invItem?.addEventListener('focusin', _buildFanIndex);
+  // Uniquement quand le focus arrive sur l'étiquette elle-même : reconstruire le
+  // panneau pendant un clic sur une typologie (qui prend le focus) détruisait
+  // l'élément cliqué avant le « click » → le filtre ne s'appliquait jamais.
+  invItem?.addEventListener('focusin', e => { if (e.target.id === 'viewInventaire') _buildFanIndex(); });
   document.getElementById('fanIndexFlyout')?.addEventListener('click', e => {
     const a = e.target.closest('.fan-idx-typo');
     if (!a) return;
