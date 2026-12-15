@@ -6217,8 +6217,8 @@ function openDetail(id) {
     const lum = _luminance(bg);
     const fg  = lum > 0.35 ? NOIR : '#f5f5f0';
     body.innerHTML = `
-      <div class="portrait-split" style="--portrait-verbe-accent:${portraitHaloColor}">
-        <div class="portrait-halo"></div>
+      <div class="portrait-split portrait-sheet-mode" style="--portrait-verbe-accent:${portraitHaloColor}">
+        ${sheetOutlineHTML}
         <div class="portrait-photo-col" style="display:flex;align-items:center;justify-content:center;min-height:200px;padding:32px">
           <p style="font-family:'Spectral',Georgia,serif;font-style:italic;font-size:20px;line-height:1.7;color:${lum > 0.35 ? NOIR : '#f5f5f0'};text-align:center;max-width:360px">${esc(c.textContent||'')}</p>
         </div>
