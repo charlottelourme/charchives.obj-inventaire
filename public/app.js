@@ -11165,6 +11165,8 @@ function setupSearch() {
   const dropdown=document.getElementById('searchDropdown');
   const toggleBtn=document.getElementById('searchToggleBtn');
   const closeBtn=document.getElementById('searchCloseBtn');
+  // V10 — la barre de recherche du header a été supprimée ; la pluie a la sienne.
+  if (!wrap || !bar || !dropdown) return;
   const open=()=>{ renderSearchDropdown(); dropdown.classList.add('open'); };
   const close=()=>dropdown.classList.remove('open');
   // ── Toggle barre entière : révélée/masquée au clic sur "Rechercher" ──
