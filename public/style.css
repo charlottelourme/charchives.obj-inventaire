@@ -14475,22 +14475,8 @@ body.dark-mode .rain-label-body { color: var(--text, #F4F4F5); }
 }
 /* V15 — ancienne silhouette aplat conservée au cas où mais plus utilisée */
 .rain-label-silhouette { display: none; }
-/* V4 : texte DIRECTEMENT sur la silhouette, sans cartouche blanc.
-   Lisibilité assurée par la variable --rl-fg (couleur contrastante calculée en JS)
-   et un léger text-shadow qui marge le texte quelle que soit la silhouette. */
-.rain-label-inner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  max-width: 78%;
-  text-align: center;
-  padding: 0;
-  font-family: 'Compagnon', monospace;
-  color: var(--rl-fg, var(--noir));
-  text-shadow: 0 1px 3px rgba(0,0,0,0.25), 0 0 2px rgba(255,255,255,0.35);
-}
+/* V15 — ancien .rain-label-inner supprimé (remplacé par .rain-label-body dans le flex) */
+.rain-label-inner { display: none; }
 .rain-label-dots {
   display: flex;
   gap: 6px;
