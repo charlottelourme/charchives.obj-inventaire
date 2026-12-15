@@ -2271,17 +2271,31 @@ function renderInventoryRain(items) {
     return;
   }
 
-  // Barre de filtres TAILLE (V5) — pills en haut de la pluie
+  // Barre de filtres TAILLE (V5) — pills + Index typologies (V6)
   const sizePillsHTML = SIZE_CATEGORIES.map(s =>
     `<button type="button" class="rain-size-pill${state.sizeFilter === s.key ? ' active' : ''}" data-size="${s.key}" style="--sp-color:${s.textColor}; --sp-bg:${s.bgColor}">
        <span class="rain-size-dot" style="background:${s.textColor}"></span>
-       ${esc(s.label)}
+       ${esc(s.label)} <span class="rain-size-range">${esc(s.range)}</span>
      </button>`
+  ).join('');
+  const typos = (typeof getAllTypologies === 'function' ? getAllTypologies() : [])
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const indexLabel = state.typoFilter || 'Index ▾';
+  const typoItemsHTML = typos.map(t =>
+    `<button type="button" class="rain-index-item${state.typoFilter === t.name ? ' active' : ''}" data-typo="${esc(t.name)}">${esc(t.name)}</button>`
   ).join('');
   const sizeBarHTML = `
     <div class="rain-size-bar">
-      <button type="button" class="rain-size-pill rain-size-all${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes</button>
+      <button type="button" class="rain-size-pill rain-size-all${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes tailles</button>
       ${sizePillsHTML}
+      <div class="rain-index-dropdown">
+        <button type="button" class="rain-index-toggle${state.typoFilter ? ' active' : ''}" id="rainIndexToggle">${esc(indexLabel)}</button>
+        <div class="rain-index-menu" id="rainIndexMenu" hidden>
+          <button type="button" class="rain-index-item${!state.typoFilter ? ' active' : ''}" data-typo="">Tous les objets</button>
+          ${typoItemsHTML}
+        </div>
+      </div>
     </div>`;
 
   el.innerHTML = `
