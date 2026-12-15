@@ -2242,11 +2242,15 @@ function renderInventoryRain(items) {
   });
 
   // Filtre : items avec PNG détouré (cutout prioritaire, fallback alpha-check)
-  // + filtre par taille si state.sizeFilter actif
+  // + filtre par taille (state.sizeFilter) + filtre par typologie (state.typoFilter)
   const rainItems = items.filter(c => {
     if (!c || c.type === 'note' || c.type === 'journal-photo') return false;
     if (!(c.cutout || _dioPhotoFor(c))) return false;
     if (state.sizeFilter && _sizeCategoryKey(c) !== state.sizeFilter) return false;
+    if (state.typoFilter) {
+      const sub = c.subcategory || c.subcategoryCustom || '';
+      if (sub !== state.typoFilter) return false;
+    }
     return true;
   });
 
