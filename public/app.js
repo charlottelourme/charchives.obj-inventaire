@@ -2120,9 +2120,11 @@ function _openRainLabel(itemEl, placement) {
   _closeRainLabel();
   const c = placement.item;
   const cutout = placement.cutoutRef;
-  const verbe = (state.settings?.verbes || []).find(v => v.name === c.category);
-  const bg = verbe?.bgColor || '#F4F4F5';
-  const dotColor = _verbeActiveColor(verbe);
+
+  // V5 : couleur étiquette = couleur de TAILLE (plus l'intention).
+  const sizeCat = _sizeCategoryOf(c);
+  const bg = sizeCat.textColor;         // version foncée du duotone taille (silhouette marquée)
+  const dotColor = sizeCat.textColor;
 
   const desc = _firstSentences(c.description || '', 2);
   const statusCls = (c.itemStatus || 'disponible').toLowerCase().replace(/[^a-z]/g, '');
@@ -2140,7 +2142,7 @@ function _openRainLabel(itemEl, placement) {
     <div class="rain-label-silhouette" style="--rl-color:${bg}; --rl-mask:url('${photoUrl(cutout)}')"></div>
     <div class="rain-label-inner">
       <div class="rain-label-dots">
-        ${c.category ? `<span class="rain-dot" style="background:${dotColor}" title="${esc(c.category)}"></span>` : ''}
+        <span class="rain-dot" style="background:${dotColor}" title="${esc(sizeCat.label)}"></span>
         <span class="rain-dot rain-dot-${statusCls}" title="${esc(c.itemStatus || '')}"></span>
       </div>
       <div class="rain-label-name">${esc(c.name || 'Sans titre')}</div>
