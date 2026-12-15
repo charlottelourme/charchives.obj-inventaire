@@ -221,6 +221,34 @@ const STATUS_COLORS = {
   'Brouillon':    '#d1d5db',
 };
 
+// ── Catégories par TAILLE (V5) ───────────────────────────────────────────────
+// Remplace l'usage visuel des intentions dans l'Inventaire (pluie, étiquette,
+// halos, filtres, Triptyque). L'intention reste stockée côté donnée pour l'édition.
+// 5 catégories = 5 couleurs, dérivées de attributes.tailleReelle.
+const SIZE_CATEGORIES = [
+  { key: 'minuscule', label: 'Minuscule',     bgColor: '#F5E6D3', textColor: '#B05B3F', range: '0-10cm' },
+  { key: 'petit',     label: 'Petit',         bgColor: '#E1E6EB', textColor: '#2A3F54', range: '10-30cm' },
+  { key: 'moyen',     label: 'Moyen',         bgColor: '#E3E8E3', textColor: '#556B58', range: '30-60cm' },
+  { key: 'grand',     label: 'Grand',         bgColor: '#F7EFE1', textColor: '#C49A52', range: '60-120cm' },
+  { key: 'xl',        label: 'Hors norme',    bgColor: '#E8E2E6', textColor: '#6B4C5A', range: '> 120cm' },
+];
+const SIZE_CATEGORY_BY_KEY = Object.fromEntries(SIZE_CATEGORIES.map(s => [s.key, s]));
+
+// Mappe attributes.tailleReelle → clé taille
+function _sizeCategoryKey(item) {
+  const tr = String(item?.attributes?.tailleReelle || '').toLowerCase();
+  if (!tr) return 'moyen'; // fallback neutre pour les items sans taille renseignée
+  if (tr.includes('xl') || tr.includes('hors norme') || tr.includes('120')) return 'xl';
+  if (tr.includes('grand') || tr.includes('60-120')) return 'grand';
+  if (tr.includes('moyen') || tr.includes('30-60'))  return 'moyen';
+  if (tr.includes('petit') || tr.includes('10-30'))  return 'petit';
+  if (tr.includes('minuscule') || tr.includes('0-10')) return 'minuscule';
+  return 'moyen';
+}
+function _sizeCategoryOf(item) { return SIZE_CATEGORY_BY_KEY[_sizeCategoryKey(item)]; }
+function getSizeBgColor(item)   { return _sizeCategoryOf(item).bgColor; }
+function getSizeTextColor(item) { return _sizeCategoryOf(item).textColor; }
+
 const MONTHS = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
 const MONTHS_FULL = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const DAYS_SHORT = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
