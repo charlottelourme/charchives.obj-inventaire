@@ -6441,11 +6441,11 @@ function _closeTriosRuleDropdowns() {
   document.querySelectorAll('.trios-rule-dropdown').forEach(d => { d.hidden = true; });
 }
 
-// Labels par défaut affichés sur chaque pill Affinités (référence pour restauration).
+// V12 — Labels unifiés : "Style" + "Matière" (ancien "Même Époque" / "Même Matière")
 const TRIOS_DEFAULT_RULE_LABELS = {
   monochrome: 'Couleur',
-  epoque: 'Même Époque',
-  matiere: 'Même Matière'
+  epoque: 'Style',
+  matiere: 'Matière'
 };
 
 // Affiche la valeur sélectionnée (ex: "Années 70") sur la pill ; vide → restaure le label par défaut.
