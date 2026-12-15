@@ -5848,7 +5848,9 @@ function openDetail(id) {
   const photoSequence = hasCutout
     ? [cutoutRef, ...photos.filter(p => p !== cutoutRef)]
     : photos.slice();
-  const haloColor = fgColor || bgColor || 'rgba(195,185,170,0.9)';
+  // V5 : couleur halo/outline = couleur TAILLE (plus l'intention).
+  const sizeCat = _sizeCategoryOf(c);
+  const haloColor = sizeCat.textColor;
   const haloHTML  = hasCutout
     ? `<div class="portrait-cutout-halo" aria-hidden="true" style="--ch-color:${haloColor}; --ch-mask:url('${photoUrl(cutoutRef)}')"></div>`
     : '';
