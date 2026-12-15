@@ -14042,11 +14042,13 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 
 /* V10 — Boutons Panier + Épinglés tout à gauche du header (avant le logo) */
 .header-actions-left {
-  gap: 10px;
-  margin-left: 16px;
-  margin-right: 16px;
-  display: inline-flex;
-  align-items: center;
+  gap: 10px !important;
+  margin-left: 16px !important;
+  margin-right: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  order: -1 !important;              /* force le placement à gauche du logo */
+  flex-wrap: nowrap !important;
 }
 .header-pin-btn,
 .header-cart-btn {
