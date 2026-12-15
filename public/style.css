@@ -14045,7 +14045,7 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
    donc on décale pour ne pas passer dessous. */
 .header-actions-left {
   gap: 10px !important;
-  margin-left: 210px !important;     /* évite la zone du fan-menu fixed */
+  margin-left: 152px !important;     /* juste après l'éventail fixed (~130px) + respiration */
   margin-right: 16px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -14674,6 +14674,26 @@ body.dark-mode .fan-idx-typo.active { color: var(--text); }
 
 /* ── Titre du site : centré, Compagnon Bold, légèrement plus grand ─────── */
 .global-header > .header-ligne-1 { position: relative !important; }
+/* ── Haut du site aligné sur une seule ligne ───────────────────────────
+ * La ligne 1 (Épingles / Panier, titre, icônes) est centrée verticalement sur
+ * la 1re étiquette de l'éventail : padding du header = top de l'éventail
+ * (marge + 9px de rotation) + demi-hauteur étiquette (~17px) − demi-ligne (15px). */
+@media (min-width: 521px) {
+  header.global-header {
+    padding-top: calc(env(safe-area-inset-top) + var(--grid-margin-x, 4vw) + 9px) !important;
+  }
+  .global-header > .header-ligne-1 { min-height: 30px !important; }
+}
+/* Écrans moyens : plus la place entre l'éventail et le titre centré →
+ * Épingles / Panier passent à droite, juste avant les icônes. */
+@media (min-width: 521px) and (max-width: 1099px) {
+  .global-header .header-actions-left {
+    order: 3 !important;
+    margin-left: auto !important;
+    margin-right: 16px !important;
+  }
+  .global-header .header-actions-left ~ .header-outils { margin-left: 0 !important; order: 4 !important; }
+}
 /* Le titre sort du flux → les outils restent calés à droite */
 .global-header .header-outils { margin-left: auto !important; }
 /* …et ne débordent jamais sur la moitié gauche (titre centré) */
@@ -14691,7 +14711,7 @@ body.dark-mode .fan-idx-typo.active { color: var(--text); }
   font-family: 'Compagnon', monospace !important;
   font-weight: 700 !important;
   font-style: normal !important;
-  font-size: 20px !important;
+  font-size: 23px !important;
   white-space: nowrap !important;
   text-align: center !important;
 }
@@ -14708,7 +14728,7 @@ body.dark-mode .fan-idx-typo.active { color: var(--text); }
   /* 375px : trop étroit pour centrer sur la page sans passer sous l'éventail →
    * centré dans l'espace libre entre l'éventail (~110px) et les icônes (~32px). */
   .global-header .header-logo#siteTitle {
-    font-size: 18px !important;
+    font-size: 20px !important;
     top: 20px !important;
     left: calc(50% + 39px) !important;
   }
