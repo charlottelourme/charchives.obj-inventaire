@@ -1241,6 +1241,61 @@ function _buildIndexGroups() {
   });
 }
 
+// ══ MENU ÉVENTAIL — panneaux au survol ═══════════════════════════════════════
+// Inventaire → aperçu de l'index des typologies (A→Z), clic = filtre l'Inventaire
+// sur cette typologie. Triptyque → sous-étiquettes Collisions / Assemblage / Oracle.
+// L'ouverture est purement CSS (:hover / :focus-within) ; le JS remplit et câble.
+function _buildFanIndex() {
+  const box = document.getElementById('fanIndexFlyout');
+  if (!box) return;
+  const selected = state.attrFilters?.subcat || [];
+  const all = [];
+  getVerbes().forEach(verbe => getTypologies(verbe).forEach(t => all.push(t)));
+  const uniq = [...new Set(all)].sort((a, b) => a.localeCompare(b, 'fr'));
+  if (!uniq.length) { box.innerHTML = '<p class="fan-idx-empty">index vide</p>'; return; }
+  const byLetter = {};
+  uniq.forEach(t => {
+    const l = t[0].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    (byLetter[l] = byLetter[l] || []).push(t);
+  });
+  box.innerHTML = '<div class="fan-idx-cols">' + Object.entries(byLetter).map(([l, ts]) =>
+    `<div class="fan-idx-group"><span class="fan-idx-letter">${esc(l.toLowerCase())}</span>${
+      ts.map(t => `<a class="fan-idx-typo${selected.includes(t) ? ' active' : ''}" data-typo="${esc(t)}" tabindex="0" role="button">${esc(t)}</a>`).join('')
+    }</div>`).join('') + '</div>';
+}
+
+function _setupFanFlyouts() {
+  const invItem = document.querySelector('.fan-item-inv');
+  invItem?.addEventListener('mouseenter', _buildFanIndex);
+  invItem?.addEventListener('focusin', _buildFanIndex);
+  document.getElementById('fanIndexFlyout')?.addEventListener('click', e => {
+    const a = e.target.closest('.fan-idx-typo');
+    if (!a) return;
+    const t = a.dataset.typo;
+    const already = state.attrFilters.subcat.length === 1 && state.attrFilters.subcat[0] === t;
+    // Repart de l'Inventaire « propre » (même reset que le clic sur l'étiquette)
+    document.getElementById('viewInventaire')?.click();
+    if (!already) {
+      state.attrFilters.subcat = [t];
+      buildIndexTrigger();
+      render();
+    }
+    _buildFanIndex();
+    document.activeElement?.blur?.();
+  });
+  document.querySelectorAll('.fan-subtag').forEach(sub => {
+    sub.addEventListener('click', () => {
+      document.getElementById('viewAtelier')?.click();
+      document.querySelector(`.trios-tab-btn[data-tab="${sub.dataset.triosTab}"]`)?.click();
+      sub.blur();
+    });
+  });
+  // Entrée au clavier sur les liens-boutons des panneaux
+  document.querySelectorAll('.fan-flyout').forEach(f => f.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  }));
+}
+
 // ══ MODE GRAVITÉ — canvas D3 orbital ═════════════════════════════════════════
 let _gravSim = null;
 
