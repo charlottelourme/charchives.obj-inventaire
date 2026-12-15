@@ -6647,16 +6647,15 @@ function _renderInventoryStrip() {
   });
 }
 
-// Lien narratif helper
+// V12 — "Triptyque lié par" supprimé : seule la règle (si une filtre est active)
+// reste comme sous-titre discret au-dessus des 3 objets.
 function _setTriosLinkBar(trio) {
   const bar = document.getElementById('triosLinkBar');
   if (!bar) return;
   if (trio?.ruleLabel) {
     bar.innerHTML = `<span class="trios-link-pre">${esc(trio.ruleLabel)}</span>`;
-  } else if (trio?.linkTags?.length) {
-    bar.innerHTML = `<span class="trios-link-pre">Triptyque lié par</span>${trio.linkTags.map(t=>`<span class="trios-link-tag">${esc(t)}</span>`).join('<span class="trios-link-amp"> &amp; </span>')}`;
   } else {
-    bar.innerHTML = `<span class="trios-link-pre">Triptyque aléatoire</span>`;
+    bar.innerHTML = '';
   }
 }
 
