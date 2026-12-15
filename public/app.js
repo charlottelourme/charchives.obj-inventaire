@@ -2327,6 +2327,28 @@ function renderInventoryRain(items) {
       render();
     });
   });
+  // Bind Index typologies : toggle dropdown + click items
+  const indexToggle = document.getElementById('rainIndexToggle');
+  const indexMenu   = document.getElementById('rainIndexMenu');
+  if (indexToggle && indexMenu) {
+    indexToggle.addEventListener('click', e => {
+      e.stopPropagation();
+      indexMenu.hidden = !indexMenu.hidden;
+    });
+    indexMenu.querySelectorAll('.rain-index-item').forEach(it => {
+      it.addEventListener('click', e => {
+        e.stopPropagation();
+        state.typoFilter = it.dataset.typo || '';
+        indexMenu.hidden = true;
+        render();
+      });
+    });
+    document.addEventListener('click', ev => {
+      if (!indexMenu.hidden && !indexMenu.contains(ev.target) && ev.target !== indexToggle) {
+        indexMenu.hidden = true;
+      }
+    }, { once: true });
+  }
 
   // Zoom : boutons, CTRL+molette desktop, pinch mobile
   const setZoom = (z) => {
