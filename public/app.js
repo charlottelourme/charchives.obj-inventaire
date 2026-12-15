@@ -6803,10 +6803,25 @@ function _renderTriosAssemblyCanvas() {
     if (!c) return '';
     const img = _assemblyCutoutFor(c);
     const url = img ? photoUrl(img) : '';
+    const rot = it.r || 0;
+    // V16 — Poignées visibles : coin bas-droit = redim, coin haut-droit = rotation
     return `<div class="trios-asm-canvas-item" data-i="${i}" data-id="${esc(it.id)}"
-       style="left:${it.x}%; top:${it.y}%; width:${it.w}%"
-       title="${esc(c.name || '')} (double-clic pour retirer)">
+       style="left:${it.x}%; top:${it.y}%; width:${it.w}%; --rot:${rot}deg"
+       title="${esc(c.name || '')}">
        <img src="${url}" alt="" draggable="false">
+       <span class="trios-asm-handle trios-asm-handle-rotate" data-role="rotate" aria-label="Pivoter" title="Pivoter">
+         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+           <path d="M4 12a8 8 0 1 0 2.3-5.7"/>
+           <path d="M4 4v4h4"/>
+         </svg>
+       </span>
+       <span class="trios-asm-handle trios-asm-handle-resize" data-role="resize" aria-label="Redimensionner" title="Redimensionner">
+         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+           <path d="M20 20L8 20L8 8"/>
+           <path d="M20 20L20 8L8 8"/>
+         </svg>
+       </span>
+       <button class="trios-asm-handle trios-asm-handle-close" data-role="close" type="button" aria-label="Retirer" title="Retirer">×</button>
      </div>`;
   }).join('');
   _bindCanvasItems();
