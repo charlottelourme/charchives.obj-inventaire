@@ -1290,6 +1290,13 @@ function _setupFanFlyouts() {
       sub.blur();
     });
   });
+  // Après un clic dans un panneau : on le referme jusqu'à ce que la souris quitte l'étiquette
+  document.querySelectorAll('.fan-item').forEach(item => {
+    item.querySelector('.fan-flyout')?.addEventListener('click', e => {
+      if (e.target.closest('[role="button"]')) item.classList.add('fan-suppress');
+    });
+    item.addEventListener('mouseleave', () => item.classList.remove('fan-suppress'));
+  });
   // Entrée au clavier sur les liens-boutons des panneaux
   document.querySelectorAll('.fan-flyout').forEach(f => f.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
