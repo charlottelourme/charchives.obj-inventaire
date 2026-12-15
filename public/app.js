@@ -6659,16 +6659,15 @@ function _setTriosLinkBar(trio) {
   }
 }
 
-// Re-render complet du mode manuel
+// V12 — Mode Assemblage : plus de limite 3. On visualise toute la sélection
+// (objets épinglés) directement, sans drop zones.
 function _renderTriosManualState() {
-  document.getElementById('triosResult').style.display = '';
-  _renderTriosCards(null);
+  // On cache la grille des 3 slots ; la bande d'inventaire montre tout
+  const resultEl = document.getElementById('triosResult');
+  if (resultEl) resultEl.style.display = 'none';
   _renderInventoryStrip();
-  const filled = _triosManualSlots.filter(Boolean);
   const bar = document.getElementById('triosLinkBar');
-  bar.innerHTML = filled.length === 3
-    ? `<span class="trios-link-pre">Composition manuelle</span>`
-    : `<span class="trios-link-pre" style="color:var(--text-3)">${filled.length}/3 objets placés</span>`;
+  if (bar) bar.innerHTML = '';
   _renderTriosActions();
 }
 
