@@ -14554,50 +14554,115 @@ body.dark-mode .fan-tag.active {
   .fan-item.fan-suppress > .fan-flyout { display: none; }
 }
 
-/* Inventaire → aperçu de l'index (A→Z) */
-.fan-flyout-index .fan-idx-cols {
+/* Inventaire → aperçu de l'index en éventails par lettre (cf. .lfan) */
+.fan-flyout-index .fan-idx-panel {
   background: var(--surface, #ffffff);
   border: 1px solid var(--text, var(--noir));
-  padding: 14px 18px 16px;
-  width: min(560px, calc(100vw - 220px));
-  max-height: 70vh;
+  padding: 16px 18px 18px;
+  width: min(640px, calc(100vw - 220px));
+  max-height: 72vh;
   overflow-y: auto;
-  column-count: 3;
-  column-gap: 24px;
 }
-.fan-idx-group {
-  break-inside: avoid;
+body.dark-mode .fan-flyout-index .fan-idx-panel {
+  background: var(--surface, #18181B);
+  border-color: var(--text, #F4F4F5);
+}
+
+/* ── Éventails par lettre (catégories) ─────────────────────────────────
+ * Une pile d'étiquettes papier par lettre, légèrement tournées et
+ * superposées comme le menu haut-gauche ; au survol de la pile, elle
+ * s'ouvre (les étiquettes s'écartent et se redressent un peu). */
+.lfan-grid {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
-  margin-bottom: 10px;
+  gap: 18px 26px;
 }
-.fan-idx-letter {
+.lfan { display: flex; flex-direction: column; align-items: flex-start; }
+.lfan-letter {
   font-family: 'Compagnon', monospace;
   font-style: italic;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3);
-  margin-bottom: 2px;
+  margin: 0 0 4px 2px;
 }
-.fan-idx-typo {
+.lfan-stack { display: flex; flex-direction: column; align-items: flex-start; }
+.lfan-tag {
+  position: relative;
+  display: inline-block;
   font-family: 'Compagnon', monospace;
   font-weight: 400;
+  font-style: normal;
   font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-3);
-  text-decoration: none;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text, var(--noir));
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--text, var(--noir));
+  padding: 3px 10px 4px;
+  margin: 0 0 -2px 0;
   cursor: pointer;
-  transition: color .15s;
+  transform: rotate(var(--lf-rot, 0deg)) translateX(var(--lf-dx, 0px));
+  transform-origin: left center;
+  transition: transform .2s ease, margin .2s ease;
 }
-.fan-idx-typo:hover { color: var(--text-2); }
-.fan-idx-typo.active,
-.fan-idx-typo:focus-visible { color: var(--text); }
-.fan-idx-empty {
+.lfan-tag:last-child { margin-bottom: 0; }
+.lfan-tag.active {
+  background: var(--text, var(--noir));
+  color: var(--surface, #ffffff);
+}
+@media (hover: hover) {
+  .lfan:hover .lfan-tag {
+    margin-bottom: 3px;
+    transform: rotate(calc(var(--lf-rot, 0deg) * .4)) translateX(var(--lf-dx, 0px));
+  }
+  .lfan:hover .lfan-tag:last-child { margin-bottom: 0; }
+  .lfan .lfan-tag:hover { transform: rotate(0deg) translateX(calc(var(--lf-dx, 0px) + 3px)); z-index: 20 !important; }
+}
+body.dark-mode .lfan-tag {
+  background: var(--surface, #18181B);
+  border-color: var(--text, #F4F4F5);
+  color: var(--text, #F4F4F5);
+}
+body.dark-mode .lfan-tag.active {
+  background: var(--text, #F4F4F5);
+  color: var(--surface, #18181B);
+}
+.lfan-empty {
   font-family: 'Compagnon', monospace;
   font-size: 13px;
   color: var(--text-3);
   margin: 0;
 }
+
+/* Menu « Toutes catégories » de l'Inventaire : même affichage, plus large */
+.rain-fan-menu.rain-fan-menu-typo {
+  display: block;
+  width: min(640px, calc(100vw - 32px));
+  min-width: 0;
+  max-width: none;
+  padding: 14px 18px 18px;
+  border-color: var(--text, var(--noir));
+  box-shadow: none;
+}
+.rain-fan-menu.rain-fan-menu-typo[hidden] { display: none; }
+body.dark-mode .rain-fan-menu.rain-fan-menu-typo { border-color: var(--text, #F4F4F5); }
+.lfan-all {
+  display: block;
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: 'Compagnon', monospace;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color .15s;
+}
+.lfan-all:hover { color: var(--text-2); }
+.lfan-all.active { color: var(--text); }
 
 /* Triptyque → 3 sous-étiquettes papier, en éventail horizontal */
 .fan-flyout-trios { white-space: nowrap; }
@@ -14620,15 +14685,11 @@ body.dark-mode .fan-tag.active {
 .fan-subtag-2 { transform: rotate( 2deg) translateY(3px); }
 .fan-subtag-3 { transform: rotate(-1deg); }
 .fan-subtag:hover { transform: rotate(0deg) translateY(-2px); position: relative; z-index: 2; }
-body.dark-mode .fan-flyout-index .fan-idx-cols,
 body.dark-mode .fan-subtag {
   background: var(--surface, #18181B);
   border-color: var(--text, #F4F4F5);
   color: var(--text, #F4F4F5);
 }
-body.dark-mode .fan-idx-typo { color: var(--text-3); }
-body.dark-mode .fan-idx-typo:hover { color: var(--text-2); }
-body.dark-mode .fan-idx-typo.active { color: var(--text); }
 
 /* ── Titre du site : centré, Compagnon Bold, légèrement plus grand ─────── */
 .global-header > .header-ligne-1 { position: relative !important; }
@@ -14815,36 +14876,17 @@ body.dark-mode .rain-item.rain-item-active img {
   body.dark-mode .rain-item.rain-item-active img { filter: grayscale(0%) !important; }
 }
 
-/* ── 3. Fiche objet V4 : halo flou + contour filaire autour du PNG ─────
-   Le PNG détouré (cutout) est la 1ère photo affichée. Derrière, un halo flou
-   coloré dans la forme de l'objet (mask-image sur un div flouté) et un contour
-   filaire fin autour (mask avec outline). Le halo rectangulaire du modal
-   (.portrait-halo) est conservé. */
-.portrait-cutout-halo {
+/* ── V11 — Fiche objet "fenêtre filaire" ─────────────────────────────────
+   La silhouette de l'objet (contour SVG filaire obtenu par feMorphology)
+   englobe TOUTE la fiche (photo + texte) comme un cadre. Pas d'aplat couleur.
+   Un halo doux pastel à l'intérieur donne la respiration.
+   V4 (ancien, gardé en fallback dans .portrait-main-wrap) : halo+outline
+   centrés sur la photo. */
+
+/* Contour filaire au niveau de .portrait-split : englobe toute la fiche */
+.portrait-sheet-outline {
   position: absolute;
-  top: -18%;
-  left: -18%;
-  width: 136%;
-  height: 136%;
-  background: var(--ch-color, rgba(195,185,170,0.9));
-  -webkit-mask-image: var(--ch-mask);
-          mask-image: var(--ch-mask);
-  -webkit-mask-size: contain;
-          mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-          mask-position: center;
-  -webkit-mask-mode: alpha;
-          mask-mode: alpha;
-  filter: blur(42px);
-  opacity: 0.85;
-  z-index: 0;
-  pointer-events: none;
-}
-.portrait-cutout-outline {
-  position: absolute;
-  inset: 0;
+  inset: -4%;
   background: var(--co-color, var(--noir));
   -webkit-mask-image: var(--co-mask);
           mask-image: var(--co-mask);
@@ -14856,11 +14898,47 @@ body.dark-mode .rain-item.rain-item-active img {
           mask-position: center;
   -webkit-mask-mode: alpha;
           mask-mode: alpha;
-  /* Edge-detection via SVG filter : voir définition plus bas */
+  filter: url(#portraitOutlineFilter);
+  opacity: 0.35;              /* léger, décoratif */
+  z-index: -1;
+  pointer-events: none;
+}
+/* Halo doux pastel à l'intérieur de la fenêtre */
+.portrait-sheet-glow {
+  position: absolute;
+  inset: 8%;
+  background: radial-gradient(ellipse at center, var(--cg-color, #E8E4DE) 0%, transparent 70%);
+  opacity: 0.15;
+  filter: blur(60px);
+  z-index: -2;
+  pointer-events: none;
+}
+.portrait-sheet-mode { position: relative; isolation: isolate; }
+
+/* Anciennes classes conservées (fallback) — gardent le même comportement */
+.portrait-cutout-halo {
+  position: absolute;
+  top: -18%; left: -18%; width: 136%; height: 136%;
+  background: var(--ch-color, rgba(195,185,170,0.9));
+  -webkit-mask-image: var(--ch-mask); mask-image: var(--ch-mask);
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-mode: alpha; mask-mode: alpha;
+  filter: blur(42px); opacity: 0.85;
+  z-index: 0; pointer-events: none;
+}
+.portrait-cutout-outline {
+  position: absolute; inset: 0;
+  background: var(--co-color, var(--noir));
+  -webkit-mask-image: var(--co-mask); mask-image: var(--co-mask);
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-mode: alpha; mask-mode: alpha;
   filter: url(#portraitOutlineFilter);
   opacity: 0.55;
-  z-index: 0;
-  pointer-events: none;
+  z-index: 0; pointer-events: none;
   mix-blend-mode: multiply;
 }
 /* Assurer que la photo principale reste au-dessus */

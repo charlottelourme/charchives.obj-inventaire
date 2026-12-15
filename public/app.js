@@ -1250,7 +1250,7 @@ function _buildIndexGroups() {
 // Affichage commun des catégories : une petite pile d'étiquettes papier par
 // lettre, comme le menu éventail haut-gauche. Utilisé par le survol
 // « Inventaire » (haut-gauche) ET le menu « Toutes catégories » de l'Inventaire.
-const _LFAN_POSE = [[-4, 0], [-1, 8], [2, 3], [-2, 6], [1.5, 1], [-3, 5], [1, 2]];
+const _LFAN_POSE = [[-2.5, 0], [-0.8, 7], [1.4, 3], [-1.6, 5], [1, 1], [-2, 4], [0.8, 2]];
 function _letterFansHTML(names, activeName, itemClass) {
   const uniq = [...new Set(names.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
   if (!uniq.length) return '<p class="lfan-empty">index vide</p>';
