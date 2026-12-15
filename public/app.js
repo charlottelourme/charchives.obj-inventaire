@@ -2260,9 +2260,10 @@ function renderInventoryRain(items) {
     return true;
   });
 
-  // Nb colonnes selon zoom (0.4 → 10 cols, 0.7 → 7, 1.0 → 5, 1.5 → 4, 2.0 → 3)
+  // V8 : nb colonnes resserré pour avoir 4-5 objets/ligne au zoom défaut
+  // zoom 0.4 → 7, 0.7 → 5, 1.0 → 3-4, 1.5 → 2-3, 2.0 → 2
   const zoom = _rainZoom();
-  const nCols = Math.max(3, Math.min(10, Math.round(7 / zoom)));
+  const nCols = Math.max(2, Math.min(8, Math.round(3.5 / zoom)));
 
   // Labels pour les boutons éventail
   const activeSizeLabel = state.sizeFilter
