@@ -6700,16 +6700,191 @@ function _setTriosLinkBar(trio) {
   }
 }
 
-// V12 — Mode Assemblage : plus de limite 3. On visualise toute la sélection
-// (objets épinglés) directement, sans drop zones.
+// V13 — Mode Assemblage : atelier de collage libre, espace 2:3.
+// - Bande des épinglés (PNG détourés) à gauche
+// - Canvas 2:3 à droite pour composer
+// - Drag depuis la bande vers le canvas → pose l'objet
+// - Clic-drag dans le canvas déplace ; molette redimensionne ; double-clic retire
+let _triosAssemblyItems = []; // [{id, x%, y%, w%}]
+let _triosAsmDragSrc = null;
+try { _triosAssemblyItems = JSON.parse(localStorage.getItem('charchives_assembly') || '[]'); } catch(e) {}
+
+function _saveAssembly() {
+  try { localStorage.setItem('charchives_assembly', JSON.stringify(_triosAssemblyItems)); } catch(e) {}
+}
+function _assemblyCutoutFor(c) {
+  if (!c) return null;
+  return c.cutout || (typeof _dioPhotoFor === 'function' ? _dioPhotoFor(c) : null) || c.photos?.[0];
+}
+
 function _renderTriosManualState() {
-  // On cache la grille des 3 slots ; la bande d'inventaire montre tout
+  const panel = document.getElementById('triosPanelManuel');
+  if (!panel) return;
+  // Masque les résidus de l'ancien mode slots
   const resultEl = document.getElementById('triosResult');
   if (resultEl) resultEl.style.display = 'none';
-  _renderInventoryStrip();
   const bar = document.getElementById('triosLinkBar');
   if (bar) bar.innerHTML = '';
+
+  // Injecte le layout assembly si absent (préserve état pendant renders)
+  if (!panel.querySelector('.trios-assembly-root')) {
+    panel.innerHTML = `
+      <div class="trios-manual-header">
+        <span class="trios-selection-info" id="triosSelectionInfo"></span>
+        <div class="trios-assembly-actions">
+          <button class="trios-assembly-clear" id="triosAssemblyClear" type="button">Vider le collage</button>
+        </div>
+      </div>
+      <div class="trios-assembly-root">
+        <div class="trios-assembly-strip" id="triosAssemblyStrip" aria-label="Objets épinglés (glisser-déposer)"></div>
+        <div class="trios-assembly-canvas-wrap">
+          <div class="trios-assembly-canvas" id="triosAssemblyCanvas" aria-label="Espace de collage 2:3"></div>
+        </div>
+      </div>
+      <div class="trios-empty-selection" id="triosEmptySelection" style="display:none">
+        <p>Aucun objet dans votre sélection.</p>
+        <p class="trios-empty-hint">Épinglez des objets depuis l'Inventaire (★).</p>
+      </div>
+    `;
+    _bindTriosAssembly();
+  }
+  _renderTriosAssemblyStrip();
+  _renderTriosAssemblyCanvas();
   _renderTriosActions();
+}
+
+function _renderTriosAssemblyStrip() {
+  const strip = document.getElementById('triosAssemblyStrip');
+  if (!strip) return;
+  const selected = state.collections.filter(c => c.bookmarked && c.type !== 'note' && c.type !== 'journal-photo');
+  const emptyEl = document.getElementById('triosEmptySelection');
+  const infoEl  = document.getElementById('triosSelectionInfo');
+  if (selected.length === 0) {
+    strip.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = '';
+    if (infoEl)  infoEl.textContent = '';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (infoEl)  infoEl.textContent = `${selected.length} objet${selected.length > 1 ? 's' : ''} épinglé${selected.length > 1 ? 's' : ''}`;
+  strip.innerHTML = selected.map(c => {
+    const img = _assemblyCutoutFor(c);
+    const url = img ? photoUrl(img) : null;
+    return `<div class="trios-asm-strip-item" draggable="true" data-id="${esc(c.id)}" title="${esc(c.name || '')}">
+      ${url ? `<img src="${url}" alt="" draggable="false">` : `<div class="trios-asm-strip-placeholder">◻</div>`}
+    </div>`;
+  }).join('');
+  strip.querySelectorAll('.trios-asm-strip-item').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      _triosAsmDragSrc = el.dataset.id;
+      e.dataTransfer.effectAllowed = 'copy';
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend', () => {
+      _triosAsmDragSrc = null;
+      el.classList.remove('dragging');
+    });
+    // Alt : clic ajoute au centre si pas drag
+    el.addEventListener('click', () => {
+      _addAssemblyItem(el.dataset.id, 50, 50);
+    });
+  });
+}
+
+function _addAssemblyItem(id, xPct, yPct) {
+  if (!id) return;
+  _triosAssemblyItems.push({ id, x: xPct, y: yPct, w: 22 });
+  _saveAssembly();
+  _renderTriosAssemblyCanvas();
+}
+
+function _renderTriosAssemblyCanvas() {
+  const canvas = document.getElementById('triosAssemblyCanvas');
+  if (!canvas) return;
+  canvas.innerHTML = _triosAssemblyItems.map((it, i) => {
+    const c = state.collections.find(x => x.id === it.id);
+    if (!c) return '';
+    const img = _assemblyCutoutFor(c);
+    const url = img ? photoUrl(img) : '';
+    return `<div class="trios-asm-canvas-item" data-i="${i}" data-id="${esc(it.id)}"
+       style="left:${it.x}%; top:${it.y}%; width:${it.w}%"
+       title="${esc(c.name || '')} (double-clic pour retirer)">
+       <img src="${url}" alt="" draggable="false">
+     </div>`;
+  }).join('');
+  _bindCanvasItems();
+}
+
+function _bindCanvasItems() {
+  const canvas = document.getElementById('triosAssemblyCanvas');
+  if (!canvas) return;
+  canvas.querySelectorAll('.trios-asm-canvas-item').forEach(el => {
+    const i = +el.dataset.i;
+    // Déplacement pointer
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const startX = e.clientX, startY = e.clientY;
+      const origX = _triosAssemblyItems[i].x, origY = _triosAssemblyItems[i].y;
+      const move = (ev) => {
+        const dxPct = ((ev.clientX - startX) / rect.width) * 100;
+        const dyPct = ((ev.clientY - startY) / rect.height) * 100;
+        _triosAssemblyItems[i].x = Math.max(0, Math.min(100, origX + dxPct));
+        _triosAssemblyItems[i].y = Math.max(0, Math.min(100, origY + dyPct));
+        el.style.left = _triosAssemblyItems[i].x + '%';
+        el.style.top  = _triosAssemblyItems[i].y + '%';
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        _saveAssembly();
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+    });
+    // Molette = redimensionner
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1.08 : 0.92;
+      _triosAssemblyItems[i].w = Math.max(6, Math.min(80, (_triosAssemblyItems[i].w || 22) * delta));
+      el.style.width = _triosAssemblyItems[i].w + '%';
+      _saveAssembly();
+    }, { passive: false });
+    // Double-clic = retirer
+    el.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      _triosAssemblyItems.splice(i, 1);
+      _saveAssembly();
+      _renderTriosAssemblyCanvas();
+    });
+  });
+}
+
+function _bindTriosAssembly() {
+  const canvas = document.getElementById('triosAssemblyCanvas');
+  if (!canvas) return;
+  canvas.addEventListener('dragover', e => {
+    if (!_triosAsmDragSrc) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  canvas.addEventListener('drop', e => {
+    if (!_triosAsmDragSrc) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top)  / rect.height) * 100;
+    _addAssemblyItem(_triosAsmDragSrc, xPct, yPct);
+    _triosAsmDragSrc = null;
+  });
+  // Bouton vider
+  document.getElementById('triosAssemblyClear')?.addEventListener('click', () => {
+    _triosAssemblyItems = [];
+    _saveAssembly();
+    _renderTriosAssemblyCanvas();
+  });
 }
 
 function renderTrios() {
