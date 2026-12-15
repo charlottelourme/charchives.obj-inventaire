@@ -2255,9 +2255,12 @@ function renderInventoryRain(items) {
   const avgArea = SIZES.reduce((s, sz, i) => s + sz*sz*RAIN_WEIGHTS[i], 0);
   const totalArea = Math.max(1, rainItems.length) * avgArea / RAIN_DENSITY;
   const minHeight = Math.max(window.innerHeight * 1.1, 800);
-  const worldHeight = Math.max(minHeight, totalArea / Math.max(1, viewportW));
+  const estHeight = Math.max(minHeight, totalArea / Math.max(1, viewportW));
 
-  _rainPlacements = _rainPack(rainItems, viewportW, worldHeight);
+  // V6 : _rainPack retourne un worldHeight (potentiellement étendu si strict-no-overlap)
+  const packResult = _rainPack(rainItems, viewportW, estHeight);
+  _rainPlacements = packResult.placements;
+  const worldHeight = packResult.worldH;
 
   if (!rainItems.length) {
     el.innerHTML = `
