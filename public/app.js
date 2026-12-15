@@ -6288,7 +6288,8 @@ function openDetail(id) {
     svg.innerHTML = `
       <defs>
         <filter id="portraitOutlineFilter" x="-20%" y="-20%" width="140%" height="140%">
-          <feMorphology in="SourceGraphic" operator="dilate" radius="1.5" result="dilated"/>
+          <!-- V11 : contour plus épais (3px) pour une fenêtre filaire marquée -->
+          <feMorphology in="SourceGraphic" operator="dilate" radius="3" result="dilated"/>
           <feComposite in="dilated" in2="SourceGraphic" operator="out"/>
         </filter>
       </defs>`;
