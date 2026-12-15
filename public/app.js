@@ -2223,6 +2223,10 @@ function _openRainLabel(itemEl, placement) {
   });
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// INVENTAIRE V7 — GRILLE MASONRY (fini la pluie random)
+// Vraie planche scientifique : colonnes régulières + échelle par catégorie.
+// ═══════════════════════════════════════════════════════════════════════════
 function renderInventoryRain(items) {
   const el = document.getElementById('gridView');
   if (!el) return;
@@ -2232,7 +2236,7 @@ function renderInventoryRain(items) {
   el.classList.remove('inv-constellation-mode', 'grid-css');
   el.classList.add('inv-rain-mode');
 
-  // Lance l'alpha-check sur les PNG candidats (populate _dioAlphaCache)
+  // Lance l'alpha-check sur les PNG candidats
   items.forEach(c => {
     (c.photos || []).forEach(p => {
       if (p && p.toLowerCase().endsWith('.png') && !_dioAlphaCache.has(p)) {
@@ -2241,8 +2245,7 @@ function renderInventoryRain(items) {
     });
   });
 
-  // Filtre : items avec PNG détouré (cutout prioritaire, fallback alpha-check)
-  // + filtre par taille (state.sizeFilter) + filtre par typologie (state.typoFilter)
+  // Filtre : items avec cutout + filtres taille + typologie
   const rainItems = items.filter(c => {
     if (!c || c.type === 'note' || c.type === 'journal-photo') return false;
     if (!(c.cutout || _dioPhotoFor(c))) return false;
@@ -2254,139 +2257,119 @@ function renderInventoryRain(items) {
     return true;
   });
 
-  const viewportW = el.clientWidth || window.innerWidth;
-  const SIZES = _rainSizes();
-  const avgArea = SIZES.reduce((s, sz, i) => s + sz*sz*RAIN_WEIGHTS[i], 0);
-  const totalArea = Math.max(1, rainItems.length) * avgArea / RAIN_DENSITY;
-  const minHeight = Math.max(window.innerHeight * 1.1, 800);
-  const estHeight = Math.max(minHeight, totalArea / Math.max(1, viewportW));
+  // Nb colonnes selon zoom (0.4 → 10 cols, 0.7 → 7, 1.0 → 5, 1.5 → 4, 2.0 → 3)
+  const zoom = _rainZoom();
+  const nCols = Math.max(3, Math.min(10, Math.round(7 / zoom)));
 
-  // V6 : _rainPack retourne un worldHeight (potentiellement étendu si strict-no-overlap)
-  const packResult = _rainPack(rainItems, viewportW, estHeight);
-  _rainPlacements = packResult.placements;
-  const worldHeight = packResult.worldH;
+  // Labels pour les boutons éventail
+  const activeSizeLabel = state.sizeFilter
+    ? (SIZE_CATEGORY_BY_KEY[state.sizeFilter]?.label || 'Toutes')
+    : 'Toutes tailles';
+  const activeTypoLabel = state.typoFilter || 'Toutes catégories';
 
-  if (!rainItems.length) {
-    el.innerHTML = `
-      <div class="rain-empty">
-        <p class="rain-empty-title">La pluie est vide</p>
-        <p class="rain-empty-sub">Aucun objet détouré ne correspond. ${IS_ADMIN ? 'Lance « Détourer la biblio » depuis le menu.' : ''}</p>
-      </div>`;
-    return;
-  }
+  // Menu éventail Taille
+  const sizeFanItems = SIZE_CATEGORIES.map((s, i) => {
+    const rot = (i - 2) * 1.5; // léger éventail (-3° à +4.5°)
+    return `<button type="button" class="rain-fan-item${state.sizeFilter === s.key ? ' active' : ''}"
+       data-size="${s.key}" style="--fan-rot:${rot}deg; --fan-color:${s.textColor}; --fan-bg:${s.bgColor}">
+       <span class="rain-fan-dot" style="background:${s.textColor}"></span>${esc(s.label)}
+       <span class="rain-fan-range">${esc(s.range)}</span>
+     </button>`;
+  }).join('');
 
-  // Barre de filtres TAILLE (V5) — pills + Index typologies (V6)
-  const sizePillsHTML = SIZE_CATEGORIES.map(s =>
-    `<button type="button" class="rain-size-pill${state.sizeFilter === s.key ? ' active' : ''}" data-size="${s.key}" style="--sp-color:${s.textColor}; --sp-bg:${s.bgColor}">
-       <span class="rain-size-dot" style="background:${s.textColor}"></span>
-       ${esc(s.label)} <span class="rain-size-range">${esc(s.range)}</span>
-     </button>`
-  ).join('');
+  // Menu éventail Catégorie
   const typos = (typeof getAllTypologies === 'function' ? getAllTypologies() : [])
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-  const indexLabel = state.typoFilter || 'Index ▾';
-  const typoItemsHTML = typos.map(t =>
-    `<button type="button" class="rain-index-item${state.typoFilter === t.name ? ' active' : ''}" data-typo="${esc(t.name)}">${esc(t.name)}</button>`
-  ).join('');
-  const sizeBarHTML = `
+  const typoFanItems = typos.map((t, i) => {
+    const rot = ((i % 7) - 3) * 0.8;
+    return `<button type="button" class="rain-fan-item${state.typoFilter === t.name ? ' active' : ''}"
+       data-typo="${esc(t.name)}" style="--fan-rot:${rot}deg">
+       ${esc(t.name)}
+     </button>`;
+  }).join('');
+
+  // Bouton retour : visible dès qu'un filtre est actif
+  const hasFilter = !!(state.sizeFilter || state.typoFilter);
+  const backBtnHTML = hasFilter
+    ? `<button type="button" class="rain-back-btn" id="rainBackBtn" title="Revenir à toute la pluie">← Retour</button>`
+    : '';
+
+  const barHTML = `
     <div class="rain-size-bar">
-      <button type="button" class="rain-size-pill rain-size-all${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes tailles</button>
-      ${sizePillsHTML}
-      <div class="rain-index-dropdown">
-        <button type="button" class="rain-index-toggle${state.typoFilter ? ' active' : ''}" id="rainIndexToggle">${esc(indexLabel)}</button>
-        <div class="rain-index-menu" id="rainIndexMenu" hidden>
-          <button type="button" class="rain-index-item${!state.typoFilter ? ' active' : ''}" data-typo="">Tous les objets</button>
-          ${typoItemsHTML}
+      ${backBtnHTML}
+      <div class="rain-fan" data-kind="size">
+        <button type="button" class="rain-fan-toggle${state.sizeFilter ? ' active' : ''}" id="rainFanSize">
+          ${esc(activeSizeLabel)} ▾
+        </button>
+        <div class="rain-fan-menu" id="rainFanSizeMenu" hidden>
+          <button type="button" class="rain-fan-item${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes tailles</button>
+          ${sizeFanItems}
+        </div>
+      </div>
+      <div class="rain-fan" data-kind="typo">
+        <button type="button" class="rain-fan-toggle${state.typoFilter ? ' active' : ''}" id="rainFanTypo">
+          ${esc(activeTypoLabel)} ▾
+        </button>
+        <div class="rain-fan-menu rain-fan-menu-typo" id="rainFanTypoMenu" hidden>
+          <button type="button" class="rain-fan-item${!state.typoFilter ? ' active' : ''}" data-typo="">Toutes catégories</button>
+          ${typoFanItems}
         </div>
       </div>
     </div>`;
 
+  // Message vide (plus de "pluie vide")
+  if (!rainItems.length) {
+    el.innerHTML = `
+      ${barHTML}
+      <div class="rain-empty">
+        <p class="rain-empty-title">aucun objet ici pour le moment</p>
+      </div>
+      <div class="rain-zoom-widget">
+        <button type="button" class="rain-zoom-btn" id="rainZoomOut">−</button>
+        <span class="rain-zoom-value" id="rainZoomValue">${Math.round(zoom*100)}%</span>
+        <button type="button" class="rain-zoom-btn" id="rainZoomIn">+</button>
+      </div>
+    `;
+    _bindRainBar(items);
+    return;
+  }
+
+  // Tri : conserve l'ordre de l'inventaire (par nom, ou date) pour stabilité
+  const sorted = rainItems.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
+
+  // Mémorise les placements pour _openRainLabel (index → item + cutout)
+  _rainPlacements = sorted.map(c => ({ item: c, cutoutRef: c.cutout || _dioPhotoFor(c) }));
+
+  // Hauteur relative de chaque item en fonction de sa catégorie taille (en vh unités)
+  // Minimum 80px, maximum 320px — proportionnel à la taille réelle de l'objet
+  const sizeToPx = { miniature: 50, tres_petit: 80, petit: 120, moyen: 170, grand: 230, tres_grand: 300 };
+
+  const itemsHTML = _rainPlacements.map((p, i) => {
+    const key = _sizeCategoryKey(p.item);
+    const basePx = sizeToPx[key] || sizeToPx.moyen;
+    const px = Math.round(basePx * zoom);
+    return `
+      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="--item-px:${px}px">
+        <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
+      </div>`;
+  }).join('');
+
   el.innerHTML = `
-    ${sizeBarHTML}
-    <div class="rain-world" id="rainWorld" style="height:${worldHeight}px">
-      ${_rainPlacements.map((p, i) => `
-        <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="left:${p.x}px; top:${p.y}px; width:${p.size}px; height:${p.size}px;">
-          <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
-          <div class="rain-grain" aria-hidden="true" style="--rg-mask:url('${photoUrl(p.cutoutRef)}')"></div>
-        </div>
-      `).join('')}
+    ${barHTML}
+    <div class="rain-world" id="rainWorld" style="--rain-cols:${nCols}">
+      ${itemsHTML}
     </div>
-    <div class="rain-zoom-widget" aria-label="Zoom pluie">
-      <button type="button" class="rain-zoom-btn" id="rainZoomOut" aria-label="Dézoomer">−</button>
-      <span class="rain-zoom-value" id="rainZoomValue">${Math.round(_rainZoom()*100)}%</span>
-      <button type="button" class="rain-zoom-btn" id="rainZoomIn" aria-label="Zoomer">+</button>
+    <div class="rain-zoom-widget">
+      <button type="button" class="rain-zoom-btn" id="rainZoomOut">−</button>
+      <span class="rain-zoom-value" id="rainZoomValue">${Math.round(zoom*100)}%</span>
+      <button type="button" class="rain-zoom-btn" id="rainZoomIn">+</button>
     </div>
   `;
 
-  // Bind pills taille
-  el.querySelectorAll('.rain-size-pill').forEach(pill => {
-    pill.addEventListener('click', e => {
-      e.stopPropagation();
-      state.sizeFilter = pill.dataset.size || '';
-      render();
-    });
-  });
-  // Bind Index typologies : toggle dropdown + click items
-  const indexToggle = document.getElementById('rainIndexToggle');
-  const indexMenu   = document.getElementById('rainIndexMenu');
-  if (indexToggle && indexMenu) {
-    indexToggle.addEventListener('click', e => {
-      e.stopPropagation();
-      indexMenu.hidden = !indexMenu.hidden;
-    });
-    indexMenu.querySelectorAll('.rain-index-item').forEach(it => {
-      it.addEventListener('click', e => {
-        e.stopPropagation();
-        state.typoFilter = it.dataset.typo || '';
-        indexMenu.hidden = true;
-        render();
-      });
-    });
-    document.addEventListener('click', ev => {
-      if (!indexMenu.hidden && !indexMenu.contains(ev.target) && ev.target !== indexToggle) {
-        indexMenu.hidden = true;
-      }
-    }, { once: true });
-  }
+  _bindRainBar(items);
 
-  // Zoom : boutons, CTRL+molette desktop, pinch mobile
-  const setZoom = (z) => {
-    state.rainZoom = Math.max(RAIN_ZOOM_MIN, Math.min(RAIN_ZOOM_MAX, z));
-    renderInventoryRain(items);
-  };
-  on('rainZoomIn',  'click', () => setZoom(_rainZoom() + 0.15));
-  on('rainZoomOut', 'click', () => setZoom(_rainZoom() - 0.15));
-  el.addEventListener('wheel', (e) => {
-    if (!e.ctrlKey && !e.metaKey) return;
-    e.preventDefault();
-    setZoom(_rainZoom() + (e.deltaY < 0 ? 0.1 : -0.1));
-  }, { passive: false });
-  // Pinch mobile
-  let _pinchDist0 = null;
-  let _pinchZoom0 = null;
-  el.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 2) {
-      _pinchDist0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      _pinchZoom0 = _rainZoom();
-    }
-  }, { passive: true });
-  el.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 2 && _pinchDist0) {
-      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      const ratio = d / _pinchDist0;
-      const z = _pinchZoom0 * ratio;
-      // Debounce léger via requestAnimationFrame
-      if (!el._pinchRAF) {
-        el._pinchRAF = requestAnimationFrame(() => {
-          el._pinchRAF = null;
-          setZoom(z);
-        });
-      }
-    }
-  }, { passive: true });
-  el.addEventListener('touchend', () => { _pinchDist0 = null; _pinchZoom0 = null; }, { passive: true });
-
+  // Clics objet → étiquette
   const world = document.getElementById('rainWorld');
   world?.addEventListener('click', e => {
     const item = e.target.closest('.rain-item');
@@ -2398,7 +2381,7 @@ function renderInventoryRain(items) {
     }
   });
 
-  // Ferme l'étiquette au scroll (celle-ci n'est pas re-positionnée en live).
+  // Ferme étiquette au scroll
   if (_rainScrollHandler) {
     document.removeEventListener('scroll', _rainScrollHandler, true);
     window.removeEventListener('scroll', _rainScrollHandler);
@@ -2406,8 +2389,64 @@ function renderInventoryRain(items) {
   _rainScrollHandler = () => _closeRainLabel();
   window.addEventListener('scroll', _rainScrollHandler, { passive: true });
   document.addEventListener('scroll', _rainScrollHandler, true);
+}
 
-  _startRainDrift();
+// Bindings de la barre (bouton retour, menus éventail, zoom) — factorisés pour
+// la vue pluie et la vue vide.
+function _bindRainBar(items) {
+  const el = document.getElementById('gridView');
+
+  // Bouton retour : reset tous les filtres
+  on('rainBackBtn', 'click', () => {
+    state.sizeFilter = '';
+    state.typoFilter = '';
+    render();
+  });
+
+  // Menus éventail : toggle + items
+  const setupFan = (toggleId, menuId, applyFn) => {
+    const toggle = document.getElementById(toggleId);
+    const menu   = document.getElementById(menuId);
+    if (!toggle || !menu) return;
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      // Ferme l'autre menu
+      document.querySelectorAll('.rain-fan-menu').forEach(m => { if (m !== menu) m.hidden = true; });
+      menu.hidden = !menu.hidden;
+    });
+    menu.querySelectorAll('.rain-fan-item').forEach(it => {
+      it.addEventListener('click', e => {
+        e.stopPropagation();
+        applyFn(it);
+        menu.hidden = true;
+        render();
+      });
+    });
+  };
+  setupFan('rainFanSize', 'rainFanSizeMenu', (it) => { state.sizeFilter = it.dataset.size || ''; });
+  setupFan('rainFanTypo', 'rainFanTypoMenu', (it) => { state.typoFilter = it.dataset.typo || ''; });
+  // Clic ailleurs ferme les menus
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.rain-fan')) {
+      document.querySelectorAll('.rain-fan-menu').forEach(m => m.hidden = true);
+    }
+  }, { once: true });
+
+  // Zoom
+  const setZoom = (z) => {
+    state.rainZoom = Math.max(RAIN_ZOOM_MIN, Math.min(RAIN_ZOOM_MAX, z));
+    renderInventoryRain(items);
+  };
+  on('rainZoomIn',  'click', () => setZoom(_rainZoom() + 0.15));
+  on('rainZoomOut', 'click', () => setZoom(_rainZoom() - 0.15));
+  if (el && !el._wheelZoomBound) {
+    el.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom(_rainZoom() + (e.deltaY < 0 ? 0.1 : -0.1));
+    }, { passive: false });
+    el._wheelZoomBound = true;
+  }
 }
 
 // ── Grid ───────────────────────────────────────────────────────────────────────
