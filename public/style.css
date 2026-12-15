@@ -14623,6 +14623,63 @@ body.dark-mode .trios-fan-tag.active {
 }
 body.dark-mode .trios-fan-desc { color: var(--text-2, #D4D4D8); }
 
+/* V12 — Bouton Re-piocher en icône */
+.trios-repick-icon {
+  background: transparent !important;
+  border: 1px solid var(--text, var(--noir)) !important;
+  color: var(--text, var(--noir)) !important;
+  padding: 8px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  text-transform: none !important;
+  font-size: 0 !important;
+}
+.trios-repick-icon:hover:not(:disabled) {
+  background: var(--text, var(--noir)) !important;
+  color: var(--surface, #ffffff) !important;
+}
+.trios-repick-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.trios-repick-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+body.dark-mode .trios-repick-icon {
+  border-color: var(--text, #F4F4F5) !important;
+  color: var(--text, #F4F4F5) !important;
+}
+
+/* V12 — Nuancier éventail au survol de la pill "Couleur" */
+.trios-rule-dropdown[data-rule="monochrome"] .trios-color-fan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+}
+.trios-color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light, #E8E4DE);
+  cursor: pointer;
+  transition: transform .15s;
+  position: relative;
+}
+.trios-color-swatch:hover,
+.trios-color-swatch.active {
+  transform: scale(1.15);
+  border-color: var(--text, var(--noir));
+  z-index: 2;
+}
+
 /* ── Panneaux au survol (desktop uniquement) ──────────────────────────────
  * Positionnés à droite de l'étiquette ; le padding-left sert de « pont »
  * pour que la souris passe de l'étiquette au panneau sans le refermer. */
