@@ -13947,26 +13947,30 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   background: transparent;
   min-height: 60vh;
 }
+/* V7 — Grille masonry (CSS columns) : planche scientifique */
 .rain-world {
-  position: relative;
-  width: 100%;
-  min-height: 100%;
+  column-count: var(--rain-cols, 7);
+  column-gap: 22px;
+  padding: 10px 24px 60px;
   background: transparent;
-  overflow: visible;
 }
 .rain-item {
-  position: absolute;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  break-inside: avoid;
+  margin-bottom: 22px;
   cursor: pointer;
-  will-change: transform;
-  transition: filter .3s ease, z-index 0s;
-  z-index: 1;
+  position: relative;
+  transition: filter .3s ease;
+  min-height: var(--item-px, 170px);
 }
 .rain-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   display: block;
+  max-width: 100%;
+  width: auto;
+  height: var(--item-px, 170px);
+  object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
