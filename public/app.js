@@ -11154,9 +11154,11 @@ document.addEventListener('keydown', e => {
 
 function renderSearchActiveTags() {
   const container=document.getElementById('searchActiveTags');
+  if (!container) return; // V10 — barre supprimée du header
   container.innerHTML=[...state.activeKeywordFilters].map(kw=>`<span class="search-filter-tag">${esc(kw)}<button data-kw="${esc(kw)}">✕</button></span>`).join('');
   container.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',e=>{ e.stopPropagation(); state.activeKeywordFilters.delete(btn.dataset.kw); renderSearchActiveTags(); renderSearchDropdown(); render(); }));
-  document.getElementById('searchInput').placeholder=state.activeKeywordFilters.size?'':'Rechercher';
+  const si=document.getElementById('searchInput');
+  if (si) si.placeholder=state.activeKeywordFilters.size?'':'Rechercher';
 }
 function setupSearch() {
   const wrap=document.getElementById('searchWrap');
