@@ -2228,7 +2228,21 @@ function renderInventoryRain(items) {
     return;
   }
 
+  // Barre de filtres TAILLE (V5) — pills en haut de la pluie
+  const sizePillsHTML = SIZE_CATEGORIES.map(s =>
+    `<button type="button" class="rain-size-pill${state.sizeFilter === s.key ? ' active' : ''}" data-size="${s.key}" style="--sp-color:${s.textColor}; --sp-bg:${s.bgColor}">
+       <span class="rain-size-dot" style="background:${s.textColor}"></span>
+       ${esc(s.label)}
+     </button>`
+  ).join('');
+  const sizeBarHTML = `
+    <div class="rain-size-bar">
+      <button type="button" class="rain-size-pill rain-size-all${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes</button>
+      ${sizePillsHTML}
+    </div>`;
+
   el.innerHTML = `
+    ${sizeBarHTML}
     <div class="rain-world" id="rainWorld" style="height:${worldHeight}px">
       ${_rainPlacements.map((p, i) => `
         <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}" style="left:${p.x}px; top:${p.y}px; width:${p.size}px; height:${p.size}px;">
@@ -2243,6 +2257,15 @@ function renderInventoryRain(items) {
       <button type="button" class="rain-zoom-btn" id="rainZoomIn" aria-label="Zoomer">+</button>
     </div>
   `;
+
+  // Bind pills taille
+  el.querySelectorAll('.rain-size-pill').forEach(pill => {
+    pill.addEventListener('click', e => {
+      e.stopPropagation();
+      state.sizeFilter = pill.dataset.size || '';
+      render();
+    });
+  });
 
   // Zoom : boutons, CTRL+molette desktop, pinch mobile
   const setZoom = (z) => {
