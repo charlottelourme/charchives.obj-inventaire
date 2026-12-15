@@ -34,37 +34,27 @@
   <div class="header-ligne-1">
     <h1 class="header-logo" id="siteTitle">Charchives . obj</h1>
     <div class="header-outils">
-      <div class="search-wrap" id="searchWrap">
-        <div class="search-bar" id="searchBar">
-          <div class="search-active-tags" id="searchActiveTags"></div>
-          <input class="search-input-inner" type="text" id="searchInput" placeholder="Rechercher" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="search-dropdown" id="searchDropdown">
-          <div class="search-dd-results" id="searchKwList"></div>
-          <div class="search-index-footer">
-            <button class="search-index-link" id="searchIndexLink">+ Parcourir les typologies</button>
-          </div>
-        </div>
+      <!-- V10 : recherche supprimée du header (remplacée par celle de la barre pluie).
+           Input gardé hidden pour la compat JS (getFiltered lit encore searchInput.value). -->
+      <input type="hidden" id="searchInput" value="">
+      <!-- Zone gauche (sous le logo) : panier + objets épinglés. Typo unifiée. -->
+      <div class="header-actions header-actions-left">
+        <button class="btn btn-ghost public-only header-pin-btn" id="headerPinBtn" type="button" title="Objets épinglés">
+          <span class="header-pin-plus">+</span> épinglés <span id="headerPinCount" class="header-pin-count">0</span>
+        </button>
+        <button class="btn btn-ghost public-only header-cart-btn" id="cartBtn" type="button" title="Panier">
+          Panier <span id="cartCount" class="cart-count">0</span>
+        </button>
       </div>
       <div class="header-actions">
         <button class="btn btn-ghost btn-icon-only" id="darkModeBtn" title="Mode sombre">◑</button>
-        <!-- Bug report : à droite du Dark Mode -->
         <button class="btn btn-ghost btn-icon-only" id="bugReportBtn" type="button" title="Signaler un bug" aria-label="Signaler un bug">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="8" y="6" width="8" height="14" rx="4"/>
-            <path d="M19 7l-3 2"/>
-            <path d="M5 7l3 2"/>
-            <path d="M19 13h-3"/>
-            <path d="M8 13H5"/>
-            <path d="M19 19l-3-2"/>
-            <path d="M5 19l3-2"/>
-            <path d="M12 6V4"/>
-            <path d="M9 4l3-2 3 2"/>
+            <path d="M19 7l-3 2"/><path d="M5 7l3 2"/><path d="M19 13h-3"/><path d="M8 13H5"/>
+            <path d="M19 19l-3-2"/><path d="M5 19l3-2"/><path d="M12 6V4"/><path d="M9 4l3-2 3 2"/>
           </svg>
         </button>
-        <!-- Panier (Front uniquement) — sélection côté visiteur, stockée en localStorage.
-             Handler à câbler à l'étape « Panier ». -->
-        <button class="btn btn-ghost public-only" id="cartBtn" type="button" title="Panier">Panier <span id="cartCount" class="cart-count">0</span></button>
       </div>
     </div>
   </div>
