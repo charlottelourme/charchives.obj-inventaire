@@ -14631,6 +14631,113 @@ body.dark-mode .trios-fan-tag.active {
 }
 body.dark-mode .trios-fan-desc { color: var(--text-2, #D4D4D8); }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   V13 — Mode Assemblage : atelier de collage avec canvas 2:3
+   ───────────────────────────────────────────────────────────────────────── */
+.trios-assembly-root {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  padding: 12px 24px 40px;
+  align-items: start;
+}
+.trios-manual-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px 8px;
+  gap: 16px;
+}
+.trios-assembly-actions {
+  display: flex;
+  gap: 8px;
+}
+.trios-assembly-clear {
+  font-family: 'Compagnon', monospace;
+  font-size: 13px;
+  font-style: italic;
+  background: transparent;
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 6px 14px;
+  cursor: pointer;
+  color: var(--text-2, #3F3F46);
+  transition: color .15s, border-color .15s;
+}
+.trios-assembly-clear:hover { color: var(--text, #1A1A1A); border-color: var(--text, #1A1A1A); }
+
+/* Bande des épinglés (PNG détourés) à gauche */
+.trios-assembly-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.trios-asm-strip-item {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 8px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  transition: border-color .15s, transform .15s;
+}
+.trios-asm-strip-item:hover {
+  border-color: var(--text, #1A1A1A);
+  transform: scale(1.03);
+}
+.trios-asm-strip-item.dragging { opacity: 0.4; }
+.trios-asm-strip-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.trios-asm-strip-placeholder {
+  color: var(--text-3, #52525B);
+  font-size: 24px;
+}
+
+/* Canvas de collage — ratio 2:3 (portrait) */
+.trios-assembly-canvas-wrap {
+  display: flex;
+  justify-content: center;
+}
+.trios-assembly-canvas {
+  position: relative;
+  width: 100%;
+  max-width: min(600px, 100%);
+  aspect-ratio: 2 / 3;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #C4C0B8);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  overflow: hidden;
+  touch-action: none;
+}
+body.dark-mode .trios-assembly-canvas {
+  background: var(--surface, #18181B);
+  border-color: var(--border, #27272A);
+}
+.trios-asm-canvas-item {
+  position: absolute;
+  transform: translate(-50%, -50%);  /* centre sur xy% */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: left, top, width;
+}
+.trios-asm-canvas-item:active { cursor: grabbing; }
+.trios-asm-canvas-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* V12 — Bouton Re-piocher en icône */
 .trios-repick-icon {
   background: transparent !important;
