@@ -2532,15 +2532,26 @@ function _bindRainBar(items) {
   setupFan('rainFanSize', 'rainFanSizeMenu', (it) => { state.sizeFilter = it.dataset.size || ''; });
   setupFan('rainFanTypo', 'rainFanTypoMenu', (it) => { state.typoFilter = it.dataset.typo || ''; });
 
-  // Recherche inline : synchronise avec le searchInput global + re-render à l'input
+  // V10 — Recherche inline : debounce 300ms + restauration focus/caret après render
+  // pour qu'on puisse taper un mot entier sans perdre le focus à chaque lettre.
   const rsi = document.getElementById('rainSearchInput');
   const gsi = document.getElementById('searchInput');
   if (rsi) {
     rsi.addEventListener('input', e => {
-      if (gsi) gsi.value = e.target.value;
-      state.searchQuery = e.target.value;
+      const v = e.target.value;
+      const pos = e.target.selectionStart;
+      if (gsi) gsi.value = v;
+      state.searchQuery = v;
       clearTimeout(rsi._debounce);
-      rsi._debounce = setTimeout(() => render(), 150);
+      rsi._debounce = setTimeout(() => {
+        render();
+        // Après render, retrouve le nouvel input et restaure focus + position du curseur
+        const newInput = document.getElementById('rainSearchInput');
+        if (newInput) {
+          newInput.focus();
+          try { newInput.setSelectionRange(pos, pos); } catch(_) {}
+        }
+      }, 300);
     });
     rsi.addEventListener('click', e => e.stopPropagation()); // ne pas fermer les menus
   }
