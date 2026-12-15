@@ -14021,19 +14021,80 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   margin: 0;
 }
 
-/* V8 — Barre de filtres remontée près du header : bouton retour + 2 menus éventail + recherche */
+/* V10 — Barre de filtres collée au header (pas d'espace vide) */
 .rain-size-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 12px;
-  padding: 4px 24px 14px;      /* remontée près du header */
+  padding: 0 24px 10px;        /* collée au header */
+  margin-top: -4px;            /* remonte encore un peu sous le bandeau nav */
   background: transparent;
   position: sticky;
   top: 0;
   z-index: 50;
   pointer-events: auto;
+}
+/* V10 — Supprime le padding-top du wrapper qui pousse la barre vers le bas */
+#gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
+#gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
+
+/* V10 — Boutons Panier + Épinglés en haut-gauche (sous le logo), typo unifiée */
+.header-actions-left {
+  gap: 10px;
+  margin-right: auto;        /* pousse les autres actions à droite */
+  margin-left: 16px;
+}
+.header-pin-btn,
+.header-cart-btn {
+  font-family: 'Compagnon', monospace;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-2, #3F3F46);
+  background: transparent;
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 6px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.header-pin-btn:hover,
+.header-cart-btn:hover {
+  color: var(--text, #1A1A1A);
+  border-color: var(--text, #1A1A1A);
+}
+.header-pin-btn.active {
+  background: var(--text, #1A1A1A);
+  color: var(--surface, #ffffff);
+  border-color: var(--text, #1A1A1A);
+}
+.header-pin-plus {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1;
+}
+.header-pin-count {
+  font-size: 11px;
+  opacity: 0.7;
+  min-width: 16px;
+  text-align: center;
+}
+body.dark-mode .header-pin-btn,
+body.dark-mode .header-cart-btn {
+  border-color: var(--border, #27272A);
+  color: var(--text-2, #D4D4D8);
+}
+body.dark-mode .header-pin-btn:hover,
+body.dark-mode .header-cart-btn:hover {
+  color: var(--text, #F4F4F5);
+  border-color: var(--text, #F4F4F5);
+}
+body.dark-mode .header-pin-btn.active {
+  background: var(--text, #F4F4F5);
+  color: var(--bg, #0a0a0a);
 }
 /* Recherche inline à côté des 2 éventails */
 .rain-search-input {
