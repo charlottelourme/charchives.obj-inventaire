@@ -14040,11 +14040,84 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   height: 8px;
   border-radius: 50%;
 }
+.rain-size-range {
+  opacity: 0.55;
+  font-size: 11px;
+  margin-left: 4px;
+}
 body.dark-mode .rain-size-pill {
   border-color: var(--border, #27272A);
   color: var(--text-3, #A1A1AA);
 }
 body.dark-mode .rain-size-pill:hover { color: var(--text, #F4F4F5); }
+
+/* V6 — Index typologies (dropdown) */
+.rain-index-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.rain-index-toggle {
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  color: var(--text-3, #52525B);
+  background: transparent;
+  border: 1px solid var(--border-light, #E8E4DE);
+  padding: 5px 12px;
+  cursor: pointer;
+  font-style: italic;
+  transition: color .15s, border-color .15s;
+}
+.rain-index-toggle:hover,
+.rain-index-toggle.active {
+  color: var(--text, #1A1A1A);
+  border-color: var(--text, #1A1A1A);
+}
+.rain-index-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 220px;
+  max-width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-light, #E8E4DE);
+  z-index: 60;
+  padding: 4px 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.rain-index-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: 'Compagnon', monospace;
+  font-size: 12px;
+  color: var(--text-2, #3F3F46);
+  background: transparent;
+  border: none;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background .1s, color .1s;
+}
+.rain-index-item:hover { background: var(--border-light, #E8E4DE); color: var(--text, #1A1A1A); }
+.rain-index-item.active { color: var(--text, #1A1A1A); font-weight: 400; background: var(--border-light, #E8E4DE); }
+
+body.dark-mode .rain-index-toggle {
+  border-color: var(--border, #27272A);
+  color: var(--text-3, #A1A1AA);
+}
+body.dark-mode .rain-index-toggle:hover,
+body.dark-mode .rain-index-toggle.active { color: var(--text, #F4F4F5); }
+body.dark-mode .rain-index-menu {
+  background: var(--surface, #18181B);
+  border-color: var(--border, #27272A);
+}
+body.dark-mode .rain-index-item { color: var(--text-2, #D4D4D8); }
+body.dark-mode .rain-index-item:hover,
+body.dark-mode .rain-index-item.active {
+  background: var(--border, #27272A);
+  color: var(--text, #F4F4F5);
+}
 
 /* V4 — Widget zoom pluie en overlay bas-droite */
 .rain-zoom-widget {
