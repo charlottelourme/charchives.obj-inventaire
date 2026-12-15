@@ -6957,9 +6957,13 @@ function renderTrios() {
 // Génère un trio aléatoire — pool large (tout l'inventaire hors notes/photos).
 // Calcule les tags communs aux 3 objets pour alimenter le lien narratif "Triptyque lié par xxx".
 function _generateAleatoireTrio(prevObjects, locked) {
-  const pool = state.collections.filter(c =>
+  // V14 — Collisions pioche désormais UNIQUEMENT dans les objets épinglés (★).
+  // Fallback sur toute la collection si moins de 3 épinglés.
+  const base = state.collections.filter(c =>
     c.type !== 'note' && c.type !== 'journal-photo'
   );
+  const pinned = base.filter(c => c.bookmarked);
+  const pool = pinned.length >= 3 ? pinned : base;
   if (pool.length < 3) return null;
   const objects = _fillTrioWithLocks(pool, prevObjects, locked);
   if (!objects) return null;
@@ -6969,7 +6973,7 @@ function _generateAleatoireTrio(prevObjects, locked) {
     objects,
     linkTags: common.slice(0, 3).map(_tagLabel).filter(Boolean),
     rule: 'aleatoire',
-    label: 'Composition aléatoire'
+    label: pinned.length >= 3 ? 'Collage parmi les épinglés' : 'Composition aléatoire'
   };
 }
 
