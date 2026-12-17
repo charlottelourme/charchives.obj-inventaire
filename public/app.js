@@ -148,16 +148,9 @@ const ATTRIBUTES_DEF = {
       'Rustique','Folk','Industriel','Populaire'
     ]
   },
-  // V19 — Nouvelle dimension : Tonalité (atmosphère de l'objet)
-  tonalite: {
-    label: 'Tonalité',
-    options: [
-      'Patiné','Brut','Délicat','Robuste','Candide','Cérémoniel',
-      'Tendre','Austère','Baroque','Mélancolique','Vif','Mystique',
-      'Scolaire','Domestique','Théâtral','Ludique','Fané','Noble',
-      'Grinçant','Oublié','Chuchotant','Spongieux'
-    ]
-  },
+  // V19 — « Tonalité » existe comme section dédiée (#universSection) qui stocke
+  //       les valeurs dans c.univers (compat historique). Pas d'entrée ici dans
+  //       ATTRIBUTES_DEF pour éviter le doublon d'affichage.
   motifs: {
     label: 'Motifs',
     options: [] // chargé depuis settings.motifs
