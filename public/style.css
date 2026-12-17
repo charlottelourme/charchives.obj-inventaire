@@ -8487,6 +8487,9 @@ h1, h2, h3, .modal-title, .card-name, .card-verbe-badge,
    titre jamais tronqué, prix + statut sur une ligne propre, attributs en
    liste claire, suppression du double bandeau de navigation.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* FAB + objet masqué quand la fiche détail est ouverte (évite de voir le
+   bouton flou derrière le halo de la modal). */
+body:has(#detailModal.modal-overlay:not([style*="display: none"])) .fab { display: none; }
 @media (max-width: 700px) {
   .portrait-split {
     grid-template-columns: 1fr;
