@@ -8481,31 +8481,183 @@ h1, h2, h3, .modal-title, .card-name, .card-verbe-badge,
   pointer-events: none;
   transition: opacity .5s ease;
 }
+/* ═══════════════════════════════════════════════════════════════════════════
+   V20 — Fiche produit MOBILE : refonte type e-commerce vintage/antiquaires.
+   Photo bord-à-bord en tête (ratio 4:5), thumbs en bande sous la photo,
+   titre jamais tronqué, prix + statut sur une ligne propre, attributs en
+   liste claire, suppression du double bandeau de navigation.
+   ═══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 700px) {
   .portrait-split {
     grid-template-columns: 1fr;
     min-height: unset;
+    display: block;        /* on empile naturellement */
   }
+
+  /* Colonne photo : prend toute la largeur de l'écran, ratio portrait 4:5,
+     fond transparent — la photo "flotte" sur le halo. */
   .portrait-photo-col {
-    position: static;    /* pas de sticky sur mobile */
-    max-height: 42vw;    /* ratio compact : ~40% de l'écran */
-    min-height: 180px;
+    position: static;
+    width: 100%;
+    max-height: none;
+    min-height: 0;
     border-right: none;
-    border-bottom: 1px solid rgba(var(--noir-rgb),.07);
+    border-bottom: none;
+    display: block;
   }
-  .portrait-photo-col::after { display: none; } /* pas de séparateur vertical sur mobile */
-  .portrait-main-wrap { padding: 14px; }
+  .portrait-photo-col::after { display: none; }
+  .portrait-main-wrap {
+    padding: 0;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+  .portrait-main-img {
+    max-width: 92%;
+    max-height: 92%;
+    object-fit: contain;
+  }
+  /* Bande thumbs directement sous la photo, scroll horizontal, gros format
+     tactile (56×56), active avec contour fin. */
+  .portrait-thumbs {
+    padding: 10px 14px 14px;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: none;
+    scroll-snap-type: x proximity;
+  }
+  .portrait-thumb {
+    width: 56px;
+    height: 56px;
+    scroll-snap-align: start;
+  }
+  .portrait-thumb.active {
+    outline: 1px solid var(--text-2);
+    outline-offset: 2px;
+  }
+
+  /* Colonne info : padding généreux, pas de max-height, scroll naturel. */
   .portrait-info-col {
-    padding: 20px 20px 32px;
+    padding: 18px 20px 96px;   /* 96px bas = marge pour le sticky footer */
     max-height: unset;
     overflow-y: visible;
   }
-  .portrait-title { font-size: 22px; }
-  .portrait-attrs { margin-top: 8px; }
-  .portrait-thumbs {
-    max-height: 52px;
+  /* Intention · typologie — ligne discrète */
+  .portrait-pills-row { margin-bottom: 10px; }
+  .portrait-verbe-pill { font-size: 13px; }
+  .portrait-typo-pill  { font-size: 12px; }
+
+  /* Titre : italic, 24px, word-wrap propre, JAMAIS tronqué */
+  .portrait-title {
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    letter-spacing: -.01em;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    max-width: 100%;
   }
-  .portrait-thumb { width: 52px; height: 52px; }
+  /* Ligne meta : statut aligné à gauche, prix aligné à droite, poids égal */
+  .portrait-meta {
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .portrait-status-dot { width: 8px; height: 8px; }
+  .portrait-status-text { font-size: 13px; }
+  .portrait-price {
+    font-size: 22px;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0;
+    margin-left: auto;
+  }
+
+  /* Description en italic plus grande, lisible */
+  .portrait-desc { font-size: 15px; line-height: 1.7; }
+  .portrait-sep  { margin: 18px 0; }
+
+  /* Bloc attributs : label gauche (text-3) | valeur droite, grille 100%.
+     Label fixe à ~90px pour alignement propre. */
+  .portrait-attrs { margin-top: 10px; gap: 12px; }
+  .portrait-attr-row { align-items: baseline; }
+  .portrait-attr-label {
+    font-size: 13px;
+    min-width: 88px;
+    padding-top: 2px;
+    letter-spacing: 0;
+    color: var(--text-3);
+  }
+  .portrait-attr-pill { font-size: 13px; }
+
+  /* Header modal : on masque la nav prev/next et le compteur sur mobile.
+     Seul reste le bouton de fermeture × flottant en haut à droite, discret. */
+  #detailModal .modal-header {
+    padding: calc(8px + env(safe-area-inset-top)) 12px 6px;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 0;
+    border-bottom: none;
+  }
+  #detailModal #detailPrev,
+  #detailModal #detailNext,
+  #detailModal .detail-nav-pos { display: none !important; }
+  #detailModal .modal-header .modal-close {
+    background: rgba(255,255,255,.72);
+    border-radius: 999px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  body.dark-mode #detailModal .modal-header .modal-close {
+    background: rgba(24,24,27,.72);
+  }
+
+  /* Footer sticky : simplement Modifier (admin) | Fermer. Italic 14px.
+     Pas d'ombre, bordure fine haute, respecte le safe-area-inset-bottom. */
+  #detailModal .modal-footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(250,249,246,.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 30;
+  }
+  body.dark-mode #detailModal .modal-footer {
+    background: rgba(24,24,27,.94);
+    border-top-color: var(--border);
+  }
+  #detailModal .modal-footer .btn {
+    font-family: 'Compagnon', monospace;
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    padding: 8px 2px;
+  }
+  #detailModal .modal-footer .btn:hover { color: var(--text); }
 }
 /* ── Colonne photo — fond transparent, séparateur gradient ── */
 .portrait-photo-col {
