@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Charchives — revue des tags Style & Tonalité</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Light.woff2')  format('woff2'); font-weight:300; font-style:normal;  font-display:swap; }
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Roman.woff2')  format('woff2'); font-weight:400; font-style:normal;  font-display:swap; }
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Italic.woff2') format('woff2'); font-weight:400; font-style:italic;  font-display:swap; }
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #ffffff;
+  --border: #C4C0B8;
+  --border-light: #E8E4DE;
+  --text:   #1A1A1A;
+  --text-2: #3F3F46;
+  --text-3: #8B8680;
+  --accent: #B05B3F;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; }
+body {
+  font-family: 'Compagnon', monospace;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px 20px 160px;
+  line-height: 1.5;
+  max-width: 100vw;
+}
+
+.head {
+  max-width: 1040px;
+  margin: 0 auto 28px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+.head h1 {
+  font-weight: 400; font-style: italic;
+  font-size: clamp(22px, 4.8vw + 10px, 32px);
+  line-height: 1.15; margin-bottom: 8px;
+}
+.head p {
+  font-weight: 400; font-style: italic;
+  font-size: clamp(13px, 1vw + 8px, 14px);
+  color: var(--text-3); max-width: 620px;
+}
+
+.sections {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+@media (min-width: 900px) {
+  .sections { grid-template-columns: 1fr 1fr; gap: 40px; }
+}
+
+.sec {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  padding: 20px 18px;
+}
+.sec-head {
+  display: flex; align-items: baseline;
+  justify-content: space-between;
+  gap: 12px; margin-bottom: 4px;
+}
+.sec-title {
+  font-weight: 400; font-style: normal;
+  font-size: clamp(18px, 3.2vw + 8px, 24px);
+}
+.sec-count {
+  font-size: 13px; color: var(--text-3);
+  font-style: italic;
+}
+.sec-info {
+  font-weight: 400; font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.tag-list { display: flex; flex-direction: column; gap: 10px; }
+.tag-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 10px 10px 8px;
+  border: 1px solid var(--border-light);
+  background: var(--bg);
+  transition: background .12s, border-color .12s;
+}
+.tag-row.active {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.tag-row.suggested {
+  border-style: dashed;
+}
+
+.tag-check {
+  width: 20px; height: 20px;
+  margin-top: 4px;
+  cursor: pointer;
+  accent-color: var(--text);
+  flex-shrink: 0;
+}
+
+.tag-fields { min-width: 0; }
+.tag-name {
+  width: 100%;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 4px 0;
+  outline: none;
+  transition: border-color .12s;
+}
+.tag-name:focus { border-bottom-color: var(--border); }
+.tag-desc {
+  width: 100%;
+  font-family: inherit;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  outline: none;
+  margin-top: 2px;
+}
+.tag-chip {
+  display: inline-block;
+  font-size: 10px;
+  font-style: italic;
+  color: var(--text-3);
+  border: 1px solid var(--border-light);
+  padding: 2px 6px;
+  margin-top: 4px;
+}
+
+.tag-del {
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+  align-self: start;
+  margin-top: 2px;
+  transition: color .12s;
+}
+.tag-del:hover { color: var(--accent); }
+
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  min-height: 42px;
+  font-family: inherit;
+  font-size: 13px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.add-btn:hover {
+  background: var(--surface);
+  border-color: var(--text-2);
+  color: var(--text);
+}
+
+/* Sous-groupe "mouvements / époques / vernaculaires" pour Style */
+.subgroup-label {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.subgroup-label:first-of-type { margin-top: 0; }
+
+/* Panel de récap en bas, sticky */
+.recap {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--text);
+  color: var(--bg);
+  padding: 16px 20px env(safe-area-inset-bottom, 16px);
+  z-index: 50;
+  border-top: 1px solid var(--border);
+}
+.recap-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recap-counts {
+  font-family: inherit;
+  font-size: 13px;
+  font-style: italic;
+  opacity: 0.8;
+}
+.recap-counts strong { font-style: normal; font-weight: 400; opacity: 1; }
+.recap-actions {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.recap-btn {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 18px;
+  min-height: 44px;
+  border: 1px solid var(--bg);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity .12s;
+}
+.recap-btn.ghost {
+  background: transparent;
+  color: var(--bg);
+}
+.recap-btn:hover { opacity: 0.85; }
+
+.copied-toast {
+  position: fixed;
+  top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-120%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 10px 18px;
+  font-size: 13px;
+  z-index: 100;
+  transition: transform .25s ease-out;
+  pointer-events: none;
+}
+.copied-toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Modal récap détaillé */
+.detail {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.detail.open { display: flex; }
+.detail-box {
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+  max-width: 580px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+}
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+.detail-head h2 {
+  font-weight: 400;
+  font-size: 20px;
+}
+.detail-close {
+  background: none; border: none;
+  font-family: inherit; font-size: 20px;
+  cursor: pointer; color: var(--text-2);
+}
+.detail-group { margin-bottom: 18px; }
+.detail-group h3 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.detail-group ul { list-style: none; padding: 0; }
+.detail-group li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 14px;
+}
+.detail-group li em { color: var(--text-3); font-size: 12px; margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<header class="head">
+  <h1>Revue des tags Style &amp; Tonalité</h1>
+  <p>Coche ce que tu gardes, décoche ce que tu vires, édite au clic, ajoute à la fin. Quand tu es prête, clique « Envoyer à Claude » et je prends la liste finale.</p>
+</header>
+
+<div class="sections">
+
+  <!-- ─── STYLE ─────────────────────────────── -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Style</div>
+      <div class="sec-count" id="styleCount">0 cochés</div>
+    </div>
+    <p class="sec-info">Un seul tag par objet. Mouvements artistiques, époques pures ou styles vernaculaires mélangés — tu choisis le plus parlant pour chaque pièce.</p>
+
+    <div class="subgroup-label">Mouvements</div>
+    <div class="tag-list" data-group="Style" data-subgroup="mouvements">
+      <!-- tags remplis par JS -->
+    </div>
+
+    <div class="subgroup-label">Époques</div>
+    <div class="tag-list" data-group="Style" data-subgroup="epoques"></div>
+
+    <div class="subgroup-label">Vernaculaires</div>
+    <div class="tag-list" data-group="Style" data-subgroup="vernaculaires"></div>
+
+    <button class="add-btn" data-add="Style">+ Ajouter un tag Style</button>
+  </section>
+
+  <!-- ─── TONALITÉ ─────────────────────────── -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Tonalité</div>
+      <div class="sec-count" id="tonCount">0 cochés</div>
+    </div>
+    <p class="sec-info">Une ou deux tonalités par objet. L'atmosphère que l'objet dégage — pas ce qu'il est, mais ce qu'il fait ressentir. Si tu hésites entre trois, laisse vide.</p>
+
+    <div class="tag-list" data-group="Tonalité"></div>
+
+    <button class="add-btn" data-add="Tonalité">+ Ajouter une tonalité</button>
+  </section>
+
+</div>
+
+<!-- Modal récap détaillé -->
+<div class="detail" id="detail">
+  <div class="detail-box">
+    <div class="detail-head">
+      <h2>Ta liste finale</h2>
+      <button class="detail-close" onclick="closeDetail()">×</button>
+    </div>
+    <div id="detailContent"></div>
+    <div style="display:flex; gap:10px; margin-top: 20px">
+      <button class="recap-btn" onclick="copyToClipboard()">Copier dans le presse-papier</button>
+      <button class="recap-btn ghost" style="color:var(--text); border-color:var(--border)" onclick="closeDetail()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">Copié. Colle-moi ça dans le chat.</div>
+
+<!-- Récap sticky -->
+<div class="recap">
+  <div class="recap-inner">
+    <div class="recap-counts" id="recapCounts">— aucun tag coché —</div>
+    <div class="recap-actions">
+      <button class="recap-btn" onclick="openDetail()">Voir le récap</button>
+      <button class="recap-btn ghost" onclick="exportJSON()">Envoyer à Claude</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Données initiales — modifiables par l'utilisatrice
+const DATA = {
+  Style: {
+    mouvements: [
+      { name: 'Art nouveau',   desc: '1890–1910, courbes végétales',      on: true },
+      { name: 'Art déco',      desc: '1920–1940, géométrie, luxe',         on: true },
+      { name: 'Mid-century',   desc: '1945–1970, lignes épurées',          on: true },
+      { name: 'Scandinave',    desc: 'bois clair, minimalisme nordique',   on: true },
+      { name: 'Bauhaus',       desc: 'fonctionnalisme, 1919–1933',         on: true },
+      { name: 'Shaker',        desc: 'communauté américaine, sobriété',    on: true },
+      { name: 'Brutaliste',    desc: 'béton apparent, 1960–1980',          on: true },
+      { name: 'Memphis',       desc: 'postmoderne 80s, couleurs vives',    on: true },
+      { name: 'Japoniste',     desc: 'influence japonaise fin XIXe',       on: true },
+      { name: 'Postmoderne',   desc: 'citations, décalages',               on: true },
+      { name: 'Pop 60s',       desc: 'pop culture, couleurs franches',     on: true },
+      { name: 'Minimaliste',   desc: 'formes épurées, peu d\'objets',      on: true }
+    ],
+    epoques: [
+      { name: 'XVIIIe siècle', desc: 'Lumières, Ancien Régime',            on: true },
+      { name: 'XIXe siècle',   desc: 'Révolution industrielle',            on: true },
+      { name: '1900',          desc: 'Belle Époque',                       on: true },
+      { name: 'Années 20',     desc: 'Entre-deux-guerres',                 on: true },
+      { name: 'Années 50',     desc: 'Reconstruction, Trente Glorieuses',  on: true },
+      { name: 'Années 70',     desc: 'Contre-culture, couleurs chaudes',   on: true },
+      { name: 'Années 80',     desc: 'Plastique, néons',                   on: true },
+      { name: 'Années 90',     desc: 'Minimalisme, mondialisation',        on: true }
+    ],
+    vernaculaires: [
+      { name: 'Rustique',          desc: 'campagne, bois massif',          on: true },
+      { name: 'Folk',              desc: 'artisanat populaire',            on: true },
+      { name: 'Industriel',        desc: 'usine, atelier, métal brut',     on: true },
+      { name: 'Brocante populaire', desc: 'sans école, de la vie courante', on: true },
+      { name: 'Objet de métier',   desc: 'outil, uniforme, instrument',    on: true }
+    ]
+  },
+  'Tonalité': [
+    // 18 initiaux — tous cochés par défaut
+    { name: 'Patiné',       desc: 'traces du temps assumées',       on: true,  suggested: false },
+    { name: 'Brut',         desc: 'non traité, direct',             on: true,  suggested: false },
+    { name: 'Délicat',      desc: 'fin, fragile',                   on: true,  suggested: false },
+    { name: 'Robuste',      desc: 'solide, sans chichi',            on: true,  suggested: false },
+    { name: 'Candide',      desc: 'naïf, enfantin',                 on: true,  suggested: false },
+    { name: 'Cérémoniel',   desc: 'apprêté, formel',                on: true,  suggested: false },
+    { name: 'Tendre',       desc: 'doux, familier',                 on: true,  suggested: false },
+    { name: 'Austère',      desc: 'sévère, dépouillé',              on: true,  suggested: false },
+    { name: 'Baroque',      desc: 'chargé, exubérant',              on: true,  suggested: false },
+    { name: 'Mélancolique', desc: 'nostalgique',                    on: true,  suggested: false },
+    { name: 'Vif',          desc: 'joyeux, coloré',                 on: true,  suggested: false },
+    { name: 'Mystique',     desc: 'étrange, chargé de sens',        on: true,  suggested: false },
+    { name: 'Scolaire',     desc: 'institutionnel, didactique',     on: true,  suggested: false },
+    { name: 'Domestique',   desc: 'du quotidien',                   on: true,  suggested: false },
+    { name: 'Théâtral',     desc: 'dramatique, posé pour être vu',  on: true,  suggested: false },
+    { name: 'Ludique',      desc: 'joueur',                         on: true,  suggested: false },
+    { name: 'Fané',         desc: 'défraîchi doucement',            on: true,  suggested: false },
+    { name: 'Noble',        desc: 'de prestige',                    on: true,  suggested: false },
+    // 4 suggestions décalées — cochés par défaut, marqués "suggestion"
+    { name: 'Grinçant',     desc: 'ironique, dissonant',            on: true,  suggested: true },
+    { name: 'Oublié',       desc: 'laissé pour compte',             on: true,  suggested: true },
+    { name: 'Chuchotant',   desc: 'discret, presque silencieux',    on: true,  suggested: true },
+    { name: 'Spongieux',    desc: 'poreux, absorbant — absurde ?',  on: true,  suggested: true }
+  ]
+};
+
+const LS_KEY = 'charchives_tags_review';
+
+// Restaurer depuis localStorage si présent
+try {
+  const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  if (saved && saved.Style && saved['Tonalité']) {
+    Object.assign(DATA, saved);
+  }
+} catch(_) {}
+
+function save() {
+  localStorage.setItem(LS_KEY, JSON.stringify(DATA));
+}
+
+function makeRow(tag, group, subgroup, idx) {
+  const row = document.createElement('div');
+  row.className = 'tag-row' + (tag.on ? ' active' : '') + (tag.suggested ? ' suggested' : '');
+  row.dataset.group = group;
+  if (subgroup) row.dataset.subgroup = subgroup;
+  row.dataset.idx = idx;
+
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.className = 'tag-check';
+  check.checked = tag.on;
+  check.setAttribute('aria-label', 'Garder ce tag');
+  check.addEventListener('change', () => {
+    tag.on = check.checked;
+    row.classList.toggle('active', tag.on);
+    save(); updateCounts();
+  });
+
+  const fields = document.createElement('div');
+  fields.className = 'tag-fields';
+  const nameInput = document.createElement('input');
+  nameInput.className = 'tag-name';
+  nameInput.value = tag.name;
+  nameInput.spellcheck = false;
+  nameInput.addEventListener('input', () => { tag.name = nameInput.value; save(); updateCounts(); });
+  const descInput = document.createElement('input');
+  descInput.className = 'tag-desc';
+  descInput.value = tag.desc || '';
+  descInput.placeholder = 'description courte (optionnelle)';
+  descInput.spellcheck = false;
+  descInput.addEventListener('input', () => { tag.desc = descInput.value; save(); });
+  fields.appendChild(nameInput);
+  fields.appendChild(descInput);
+  if (tag.suggested) {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.textContent = 'suggestion décalée';
+    fields.appendChild(chip);
+  }
+
+  const del = document.createElement('button');
+  del.className = 'tag-del';
+  del.innerHTML = '×';
+  del.title = 'Supprimer définitivement';
+  del.addEventListener('click', () => {
+    if (!confirm(`Supprimer « ${tag.name} » ?`)) return;
+    if (subgroup) {
+      DATA[group][subgroup].splice(idx, 1);
+    } else {
+      DATA[group].splice(idx, 1);
+    }
+    save(); renderAll();
+  });
+
+  row.appendChild(check);
+  row.appendChild(fields);
+  row.appendChild(del);
+  return row;
+}
+
+function renderGroup(group) {
+  if (group === 'Style') {
+    ['mouvements','epoques','vernaculaires'].forEach(sg => {
+      const container = document.querySelector(`[data-group="Style"][data-subgroup="${sg}"]`);
+      container.innerHTML = '';
+      DATA.Style[sg].forEach((tag, i) => container.appendChild(makeRow(tag, 'Style', sg, i)));
+    });
+  } else {
+    const container = document.querySelector('[data-group="Tonalité"]:not([data-subgroup])');
+    container.innerHTML = '';
+    DATA['Tonalité'].forEach((tag, i) => container.appendChild(makeRow(tag, 'Tonalité', null, i)));
+  }
+}
+
+function renderAll() {
+  renderGroup('Style');
+  renderGroup('Tonalité');
+  updateCounts();
+}
+
+function countKept() {
+  const styleAll = [...DATA.Style.mouvements, ...DATA.Style.epoques, ...DATA.Style.vernaculaires];
+  const sCount = styleAll.filter(t => t.on && t.name.trim()).length;
+  const tCount = DATA['Tonalité'].filter(t => t.on && t.name.trim()).length;
+  return { sCount, tCount, sTotal: styleAll.length, tTotal: DATA['Tonalité'].length };
+}
+
+function updateCounts() {
+  const { sCount, tCount, sTotal, tTotal } = countKept();
+  document.getElementById('styleCount').textContent = `${sCount}/${sTotal} cochés`;
+  document.getElementById('tonCount').textContent   = `${tCount}/${tTotal} cochés`;
+  const rc = document.getElementById('recapCounts');
+  if (!sCount && !tCount) {
+    rc.innerHTML = '— aucun tag coché —';
+  } else {
+    rc.innerHTML = `<strong>${sCount}</strong> Style · <strong>${tCount}</strong> Tonalité`;
+  }
+}
+
+// Ajouter un tag vierge
+document.querySelectorAll('.add-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.dataset.add;
+    const newTag = { name: 'nouveau tag', desc: '', on: true };
+    if (group === 'Style') {
+      // Ajout dans Mouvements par défaut
+      DATA.Style.mouvements.push(newTag);
+    } else {
+      DATA['Tonalité'].push(newTag);
+    }
+    save(); renderAll();
+    // focus sur le dernier ajouté
+    setTimeout(() => {
+      const list = group === 'Style'
+        ? document.querySelector('[data-group="Style"][data-subgroup="mouvements"]')
+        : document.querySelector('[data-group="Tonalité"]:not([data-subgroup])');
+      const last = list.querySelector('.tag-row:last-child .tag-name');
+      last?.focus(); last?.select();
+    }, 50);
+  });
+});
+
+function buildFinal() {
+  const styleFinal = {
+    mouvements:    DATA.Style.mouvements.filter(t => t.on && t.name.trim()).map(t => t.name.trim()),
+    epoques:       DATA.Style.epoques.filter(t => t.on && t.name.trim()).map(t => t.name.trim()),
+    vernaculaires: DATA.Style.vernaculaires.filter(t => t.on && t.name.trim()).map(t => t.name.trim())
+  };
+  const toneFinal = DATA['Tonalité']
+    .filter(t => t.on && t.name.trim())
+    .map(t => ({ name: t.name.trim(), desc: (t.desc||'').trim() }));
+  return { style: styleFinal, tonalite: toneFinal };
+}
+
+function openDetail() {
+  const data = buildFinal();
+  const html = `
+    <div class="detail-group">
+      <h3>Style — Mouvements (${data.style.mouvements.length})</h3>
+      <ul>${data.style.mouvements.map(n => `<li>${escapeHTML(n)}</li>`).join('') || '<li><em>vide</em></li>'}</ul>
+    </div>
+    <div class="detail-group">
+      <h3>Style — Époques (${data.style.epoques.length})</h3>
+      <ul>${data.style.epoques.map(n => `<li>${escapeHTML(n)}</li>`).join('') || '<li><em>vide</em></li>'}</ul>
+    </div>
+    <div class="detail-group">
+      <h3>Style — Vernaculaires (${data.style.vernaculaires.length})</h3>
+      <ul>${data.style.vernaculaires.map(n => `<li>${escapeHTML(n)}</li>`).join('') || '<li><em>vide</em></li>'}</ul>
+    </div>
+    <div class="detail-group">
+      <h3>Tonalité (${data.tonalite.length})</h3>
+      <ul>${data.tonalite.map(t => `<li>${escapeHTML(t.name)}${t.desc ? ` <em>${escapeHTML(t.desc)}</em>` : ''}</li>`).join('') || '<li><em>vide</em></li>'}</ul>
+    </div>
+  `;
+  document.getElementById('detailContent').innerHTML = html;
+  document.getElementById('detail').classList.add('open');
+}
+function closeDetail() { document.getElementById('detail').classList.remove('open'); }
+
+function copyToClipboard() {
+  const data = buildFinal();
+  const txt = `TAGS CHARCHIVES — validés par Charlotte
+
+STYLE
+  Mouvements    : ${data.style.mouvements.join(', ') || '(vide)'}
+  Époques       : ${data.style.epoques.join(', ') || '(vide)'}
+  Vernaculaires : ${data.style.vernaculaires.join(', ') || '(vide)'}
+
+TONALITÉ (${data.tonalite.length})
+${data.tonalite.map(t => `  - ${t.name}${t.desc ? ' — ' + t.desc : ''}`).join('\n') || '  (vide)'}
+`;
+  navigator.clipboard.writeText(txt).then(() => showToast('Copié. Colle-moi ça dans le chat.'));
+}
+
+function exportJSON() {
+  copyToClipboard();
+  openDetail();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escapeHTML(s) {
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Init
+renderAll();
+</script>
+
+</body>
+</html>
