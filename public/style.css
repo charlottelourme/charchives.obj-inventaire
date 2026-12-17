@@ -15420,16 +15420,53 @@ body.dark-mode .fan-subtag {
   }
   .global-header > .header-ligne-1 { min-height: 30px !important; }
 }
-/* Mobile : Sélection + vignettes sous le titre, à droite de l'éventail */
+/* ═════════════════════════════════════════════════════════════════════════════
+   V20 — Sélection mobile : bande scrollable pleine largeur sous le titre,
+   bouton "Sélection · N" à gauche en petit, vignettes 48px à la file, pas
+   de rotation (plus propre et lisible que la version desktop en papier).
+   ═════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 520px) {
-  .global-header .header-pin-thumb { width: 36px; height: 36px; margin-right: -2px; }
   .global-header .header-actions-left {
     order: 3 !important;
     flex: 1 1 100% !important;
-    max-width: calc(100% - 112px) !important;
+    max-width: 100% !important;
     justify-content: flex-start !important;
-    margin: 0 0 0 112px !important;
+    margin: 6px 0 0 !important;
+    padding: 0 14px;
     gap: 10px !important;
+    align-items: center !important;
+  }
+  /* Bouton Sélection : tape plus discrète sur mobile, pas de rotation. */
+  .global-header .header-sel-btn {
+    flex: 0 0 auto;
+    font-size: 13px;
+    padding: 4px 10px 5px;
+    transform: none;
+  }
+  /* Bande horizontale scrollable, bord-à-bord, pas de mask. */
+  .global-header .header-pins {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;             /* Firefox */
+    padding: 2px 0;
+    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent);
+            mask-image: linear-gradient(to right, #000 92%, transparent);
+  }
+  .global-header .header-pins::-webkit-scrollbar { display: none; }
+  .global-header .header-pin-thumb {
+    width: 48px;
+    height: 48px;
+    margin-right: 0;
+    flex-shrink: 0;
+  }
+  /* Plus de rotation alternée sur mobile : alignement propre. */
+  .global-header .header-pin-thumb:nth-child(odd),
+  .global-header .header-pin-thumb:nth-child(even) {
+    transform: none;
   }
 }
 
