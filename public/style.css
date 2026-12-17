@@ -15502,29 +15502,40 @@ body.dark-mode .fan-subtag {
   .global-header > .header-ligne-1 { min-height: 30px !important; }
 }
 /* ═════════════════════════════════════════════════════════════════════════════
-   V20 — Sélection mobile : bande scrollable pleine largeur sous le titre,
-   bouton "Sélection · N" à gauche en petit, vignettes 48px à la file, pas
-   de rotation (plus propre et lisible que la version desktop en papier).
+   V20 — Sélection mobile : bande scrollable pleine largeur, DÉTACHÉE de la
+   ligne 1 du header (où l'éventail Catalogue/Composition/Journal/Archives
+   prend déjà toute la place à gauche). On la bascule en 2e ligne pleine
+   largeur, et on la masque quand il n'y a rien d'épinglé (évite l'étiquette
+   "Sélection 0" fantôme sur une petite largeur).
    ═════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 520px) {
   .global-header .header-actions-left {
-    order: 3 !important;
+    order: 99 !important;
     flex: 1 1 100% !important;
+    width: 100% !important;
     max-width: 100% !important;
     justify-content: flex-start !important;
-    margin: 6px 0 0 !important;
+    margin: 128px 0 0 !important;    /* passe sous l'éventail (4 étiquettes) */
     padding: 0 14px;
     gap: 10px !important;
     align-items: center !important;
   }
-  /* Bouton Sélection : tape plus discrète sur mobile, pas de rotation. */
+  /* Bouton Sélection : discret, pas de rotation. Masqué quand la bande est vide. */
   .global-header .header-sel-btn {
     flex: 0 0 auto;
     font-size: 13px;
     padding: 4px 10px 5px;
     transform: none;
   }
-  /* Bande horizontale scrollable, bord-à-bord, pas de mask. */
+  /* Masque tout le bloc quand il n'y a aucun épinglé (évite l'étiquette seule). */
+  .global-header .header-actions-left:has(.header-pins:empty) .header-sel-btn {
+    display: none;
+  }
+  .global-header .header-actions-left:has(.header-pins:empty) {
+    margin-top: 0 !important;
+    display: none;
+  }
+  /* Bande horizontale scrollable, bord-à-bord, mask doux à droite. */
   .global-header .header-pins {
     flex: 1 1 auto;
     display: flex;
@@ -15532,7 +15543,7 @@ body.dark-mode .fan-subtag {
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;             /* Firefox */
+    scrollbar-width: none;
     padding: 2px 0;
     -webkit-mask-image: linear-gradient(to right, #000 92%, transparent);
             mask-image: linear-gradient(to right, #000 92%, transparent);
@@ -15544,7 +15555,6 @@ body.dark-mode .fan-subtag {
     margin-right: 0;
     flex-shrink: 0;
   }
-  /* Plus de rotation alternée sur mobile : alignement propre. */
   .global-header .header-pin-thumb:nth-child(odd),
   .global-header .header-pin-thumb:nth-child(even) {
     transform: none;
