@@ -12875,7 +12875,7 @@ function _bugSave(list) {
 function _bugDetectContext() {
   const v = state.view || 'grid';
   const labels = {
-    grid: 'Inventaire', derive: 'Journal', trios: 'Triptyque',
+    grid: 'Catalogue', archives: 'Archives', derive: 'Journal', trios: 'Triptyque',
     diorama: 'Diorama', calendar: 'Calendrier', catalogue: 'Catalogue', stats: 'Stats'
   };
   let pageLabel = labels[v] || v;
