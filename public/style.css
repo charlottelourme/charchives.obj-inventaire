@@ -14689,9 +14689,10 @@ body.dark-mode .rain-item-active {
   pointer-events: auto;
 }
 .fan-item:not(:last-child) { margin-bottom: -4px; }
-.fan-item-inv     { z-index: 3; }
-.fan-item-trios   { z-index: 2; }
-.fan-item-journal { z-index: 1; }
+.fan-item-inv      { z-index: 4; }
+.fan-item-trios    { z-index: 3; }
+.fan-item-journal  { z-index: 2; }
+.fan-item-archives { z-index: 1; }
 .fan-item:hover,
 .fan-item:focus-within { z-index: 20; }
 
