@@ -2956,34 +2956,60 @@ body.dark-mode .modal::before {
 }
 
 .modal-body { padding: 28px 28px 32px; }
-.field { margin-bottom: 16px; }
+.field { margin-bottom: 18px; }
+/* V17 — Rôle "label" : Roman 13px, couleur text-3, PAS de majuscule */
 .field label {
   display: block;
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--text-2);
+  font-family: 'Compagnon', monospace;
+  font-weight: var(--type-label-weight);
+  font-style: var(--type-label-style);
+  font-size: var(--type-label-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-3);
   margin-bottom: 6px;
 }
+/* V17 — Rôle "body" : Light 15px, 16px sur mobile (anti-zoom iOS) */
 .field input[type=text],
 .field textarea,
 .field select {
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius);
-  padding: 7px 10px;
-  font-size: 13px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font-family: inherit;
+  font-weight: var(--type-body-weight);
+  font-style: var(--type-body-style);
+  font-size: 16px;                                  /* iOS : jamais sous 16px */
+  line-height: 1.5;
   color: var(--text);
   background: var(--surface);
   outline: none;
   transition: border-color .15s;
-  font-family: inherit;
+}
+@media (min-width: 720px) {
+  .field input[type=text],
+  .field textarea,
+  .field select { font-size: var(--type-body-size); }
 }
 .field input[type=text]:focus,
 .field textarea:focus,
 .field select:focus { border-color: var(--border-strong); }
-.field textarea { resize: vertical; min-height: 80px; }
+.field textarea { resize: vertical; min-height: 96px; }
+/* V17 — Helper text sous un champ : rôle "meta" (Italic 12px) */
+.field .helper,
+.field .field-helper {
+  display: block;
+  font-family: 'Compagnon', monospace;
+  font-weight: var(--type-meta-weight);
+  font-style: var(--type-meta-style);
+  font-size: var(--type-meta-size);
+  line-height: 1.4;
+  color: var(--text-3);
+  margin-top: 6px;
+}
 
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
