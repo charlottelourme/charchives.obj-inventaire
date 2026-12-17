@@ -3031,19 +3031,26 @@ body.dark-mode .form-intent-band {
 /* Date picker */
 .date-picker-wrap { position: relative; }
 .date-display {
+  /* V17 — aligné sur rôle "body", min-height tactile */
   width: 100%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius);
-  padding: 7px 10px;
-  font-size: 13px;
+  padding: 10px 12px;
+  min-height: 44px;
+  font-family: 'Compagnon', monospace;
+  font-weight: var(--type-body-weight);
+  font-size: 16px;
+  color: var(--text);
   cursor: pointer;
   background: var(--surface);
-  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: space-between;
   user-select: none;
   transition: border-color .15s;
+}
+@media (min-width: 720px) {
+  .date-display { font-size: var(--type-body-size); }
 }
 .date-display:hover { border-color: var(--border-strong); }
 .date-picker {
