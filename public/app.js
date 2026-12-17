@@ -132,14 +132,30 @@ const ATTRIBUTES_DEF = {
       { label: null, items: ['textile','cuir','papier'] }
     ]
   },
+  // V19 — « Style » = ex-« Identité » (origine). Mouvements + Époques + Vernaculaires
+  //        mélangés dans UNE seule liste : l'utilisatrice choisit le plus parlant
+  //        pour chaque objet.
   origine: {
-    label: 'Identité',
+    label: 'Style',
     options: [
-      'Moyen Âge','Renaissance','XVIIe siècle','XVIIIe siècle','XIXe siècle',
-      'Empire','Napoléon III','Belle Époque','Art nouveau','Art déco','Bauhaus',
-      'Mid-century','Années 50','Années 60','Années 70','Années 80','Contemporain',
-      'gothique','baroque','rocaille','troubadour','romantique',
-      'art populaire','naïf','minimaliste','géométrique','organique'
+      // Mouvements (10)
+      'Art nouveau','Art déco','Mid-century','Scandinave','Memphis',
+      'Japoniste','Postmoderne','Pop 60s','Minimaliste','Contemporain',
+      // Époques pures (8)
+      'XVIIIe siècle','XIXe siècle','1900',
+      'Années 20','Années 50','Années 70','Années 80','Années 90',
+      // Vernaculaires (4)
+      'Rustique','Folk','Industriel','Populaire'
+    ]
+  },
+  // V19 — Nouvelle dimension : Tonalité (atmosphère de l'objet)
+  tonalite: {
+    label: 'Tonalité',
+    options: [
+      'Patiné','Brut','Délicat','Robuste','Candide','Cérémoniel',
+      'Tendre','Austère','Baroque','Mélancolique','Vif','Mystique',
+      'Scolaire','Domestique','Théâtral','Ludique','Fané','Noble',
+      'Grinçant','Oublié','Chuchotant','Spongieux'
     ]
   },
   motifs: {
