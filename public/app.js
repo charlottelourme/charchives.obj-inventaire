@@ -2302,6 +2302,14 @@ function _openRainLabel(itemEl, placement) {
   const c = placement.item;
   const cutout = placement.cutoutRef;
 
+  // V20 — Mobile : plus d'étape intermédiaire. Un tap sur un objet ouvre
+  //       directement la fiche produit (openDetail). L'étiquette-miroir reste
+  //       sur desktop pour l'effet poétique de survol.
+  if (window.innerWidth <= 520 && typeof openDetail === 'function') {
+    openDetail(c.id);
+    return;
+  }
+
   // V15 — Retour aux cartes avec halo flou coloré + grain papier (fini la
   // silhouette aplat dont les contours flous n'étaient pas beaux).
   const sizeCat = _sizeCategoryOf(c);
