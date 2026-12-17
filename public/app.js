@@ -1573,7 +1573,7 @@ document.addEventListener('click', e => {
 
 // ── View switching ─────────────────────────────────────────────────────────────
 const VIEW_LABELS = {
-  grid: 'Inventaire', derive: 'Journal',
+  grid: 'Catalogue', archives: 'Archives', derive: 'Journal',
   trios: 'Triptyque',  diorama: 'Diorama',
   calendar: 'Calendrier', catalogue: 'Catalogue', stats: 'Stats'
 };
