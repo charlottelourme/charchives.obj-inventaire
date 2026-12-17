@@ -8181,9 +8181,15 @@ function _buildAttrSectionHTML(key, half = false) {
       <input type="text" id="fTailleReelle" placeholder="ex. H: 24cm / L: 12cm">
     </div>`;
   }
+  // V19 — Label effectif : les settings peuvent le surcharger, SAUF pour
+  //       origine (qui a été renommé "Style" et dont les anciens settings
+  //       portaient encore "Identité") — on force la nouvelle valeur.
+  const effectiveLabel = (key === 'origine')
+    ? 'Style'
+    : (state.settings.attributeLabels?.[key] || def.label);
   return `<div class="attr-section${half ? ' attr-section-half' : ''}">
     <div class="attr-section-header" data-section="${key}">
-      <span>${def.label}</span><span class="attr-toggle">${isOpen ? '▾' : '›'}</span>
+      <span>${effectiveLabel}</span><span class="attr-toggle">${isOpen ? '▾' : '›'}</span>
     </div>
     <div class="attr-section-body" id="attrBody_${key}"${isOpen ? '' : ' style="display:none"'}>
       <div class="${chipsClass}" id="attrChips_${key}"></div>
