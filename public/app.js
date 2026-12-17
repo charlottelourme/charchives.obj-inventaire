@@ -6473,7 +6473,8 @@ function _closeTriosRuleDropdowns() {
 const TRIOS_DEFAULT_RULE_LABELS = {
   monochrome: 'Couleur',
   epoque: 'Style',
-  matiere: 'Matière'
+  matiere: 'Matière',
+  tonalite: 'Tonalité'   // V19 — 5e règle : trio par atmosphère commune
 };
 
 // Affiche la valeur sélectionnée (ex: "Années 70") sur la pill ; vide → restaure le label par défaut.
