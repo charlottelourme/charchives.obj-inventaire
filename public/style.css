@@ -2920,9 +2920,12 @@ body.dark-mode .modal::before {
   z-index: 1;
 }
 .modal-title {
+  /* V17 — Rôle "title" : Roman 24px */
   font-family: 'Compagnon', monospace;
-  font-size: 18px;
-  font-weight: 400;
+  font-weight: var(--type-title-weight);
+  font-style: var(--type-title-style);
+  font-size: var(--type-title-size);
+  line-height: 1.25;
 }
 .modal-close {
   background: none;
