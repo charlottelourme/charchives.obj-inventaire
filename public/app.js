@@ -8305,8 +8305,9 @@ function renderAllAttributes() {
     else renderAttributeSection(entry);
   });
 
-  // ── Atmosphère section — construite entièrement en JS, jamais dupliquée ──
-  const atmosLabel = (state.settings.attributeLabels?.univers) || 'Atmosphère';
+  // V19 — « Tonalité » (ex-Atmosphère). Le label peut être surchargé dans
+  // Paramètres mais par défaut on affiche désormais "Tonalité".
+  const atmosLabel = (state.settings.attributeLabels?.univers) || 'Tonalité';
   const atmosSection = document.createElement('div');
   atmosSection.className = 'attr-section';
   atmosSection.id = 'universSection';
