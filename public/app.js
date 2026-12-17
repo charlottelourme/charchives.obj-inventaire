@@ -7917,8 +7917,14 @@ function populateLocationDropdown() {
 function renderUniversChips() {
   const container = document.getElementById('universChips');
   if (!container) return;
-  // Fusionner custom + EMOTION_OPTIONS sans doublons
-  const merged = [...new Set([...(state.settings.univers || []), ...EMOTION_OPTIONS])];
+  // V19 — Tonalité : nouvelle liste officielle + custom paramétrés + valeurs
+  //       historiques déjà portées par l'objet (jamais effacées, même si
+  //       l'ancienne liste "atmosphère" ne les propose plus).
+  const merged = [...new Set([
+    ...EMOTION_OPTIONS,
+    ...(state.settings.univers || []),
+    ...(state.editUnivers || [])
+  ])];
   container.innerHTML = merged.map(u => {
     const active = state.editUnivers.includes(u);
     return `<button type="button" class="attr-chip${active?' selected':''}" data-univers="${esc(u)}">${esc(u)}</button>`;
