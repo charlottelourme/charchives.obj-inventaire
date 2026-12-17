@@ -147,6 +147,18 @@ body[data-app-role="admin"]  .public-only { display: none !important; }
   :root { --header-h: calc(132px + env(safe-area-inset-top)); }
 }
 
+/* ══ CLASSES UTILITAIRES — 8 rôles typo ═════════════════════════════════════
+   À appliquer sur tout nouveau composant. Les classes CSS héritées garderont
+   leur typo tant qu'elles existent, mais toute refonte pioche ici. */
+.t-display   { font-weight: var(--type-display-weight);   font-style: var(--type-display-style);   font-size: var(--type-display-size);   line-height: 1.2; }
+.t-title     { font-weight: var(--type-title-weight);     font-style: var(--type-title-style);     font-size: var(--type-title-size);     line-height: 1.25; }
+.t-section   { font-weight: var(--type-section-weight);   font-style: var(--type-section-style);   font-size: var(--type-section-size);   line-height: 1.3; }
+.t-object    { font-weight: var(--type-object-weight);    font-style: var(--type-object-style);    font-size: var(--type-object-size);    line-height: 1.3; }
+.t-body      { font-weight: var(--type-body-weight);      font-style: var(--type-body-style);      font-size: var(--type-body-size);      line-height: var(--type-body-line); }
+.t-voice     { font-weight: var(--type-voice-weight);     font-style: var(--type-voice-style);     font-size: var(--type-voice-size);     line-height: 1.5; }
+.t-label     { font-weight: var(--type-label-weight);     font-style: var(--type-label-style);     font-size: var(--type-label-size);     line-height: 1.4; }
+.t-meta      { font-weight: var(--type-meta-weight);      font-style: var(--type-meta-style);      font-size: var(--type-meta-size);      line-height: 1.4; color: var(--text-3); }
+
 body {
   background: var(--bg);
   color: var(--text);
