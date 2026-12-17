@@ -8182,9 +8182,12 @@ function renderAllAttributes() {
   const existingAtmos = document.getElementById('universSection');
   if (existingAtmos) existingAtmos.remove();
 
-  const order = (state.settings.attributeSectionsOrder && state.settings.attributeSectionsOrder.length)
-    ? state.settings.attributeSectionsOrder
-    : ['matieres', 'origine', ['etat_traces','taille'], ['usage', 'motifs'], 'couleurs'];
+  // V19 — Nouveau modèle simplifié à 3 attributs structurels dans la fiche :
+  //   Matière · Style · Tonalité (+ Taille/dimensions optionnelle)
+  // On ignore délibérément settings.attributeSectionsOrder (qui porte encore
+  // l'ancienne structure avec motifs/couleurs/usage/etat_traces) : la fiche
+  // d'ajout a sa propre liste figée pour pousser la simplification.
+  const order = ['matieres', 'origine', 'tonalite', 'taille'];
 
   accordion.innerHTML = order.map(entry => {
     // Group-marker: {"group": "NOM"}
