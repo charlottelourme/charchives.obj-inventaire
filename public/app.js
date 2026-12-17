@@ -6172,10 +6172,12 @@ function openDetail(id) {
         `<img src="${photoUrl(p)}" alt="" data-idx="${i}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
     : '';
 
-  // ── Attributes — respect attributeSectionsOrder ──
-  const order = (state.settings.attributeSectionsOrder?.length)
-    ? state.settings.attributeSectionsOrder
-    : ['origine', ['etat_traces','taille'], 'usage', {group:'Matière & Apparence'}, 'matieres', ['couleurs','motifs']];
+  // ── Attributes — V19 : affichage réduit aux 3 attributs vivants
+  //    (Matière · Style · Tonalité), plus Taille au besoin pour la carte
+  //    produit. Les anciens attributs (motifs/couleurs/usage/etat_traces/
+  //    role/identite/ambiance) ne sont plus affichés mais leurs valeurs
+  //    restent en base — rien n'est effacé.
+  const order = ['matieres', 'origine', 'tonalite', 'taille'];
   const attrKeys = [];
   order.forEach(entry => {
     if (entry && typeof entry === 'object' && !Array.isArray(entry) && entry.group) return;
