@@ -6193,10 +6193,24 @@ function openDetail(id) {
     else attrKeys.push(entry);
   });
   const attrs = c.attributes || {};
-  const attrRowsHTML = attrKeys.map(k => {
+  // V20 — on affiche TOUS les attributs présents (y compris les clés legacy comme
+  //       "ambiance" en base) mais avec un label propre (jamais en MAJUSCULES, jamais
+  //       "AMBIANCE"). Overrides V19 pour "origine" → "Style".
+  const _attrLabel = (k) => {
+    if (k === 'origine')  return 'Style';
+    if (k === 'tonalite') return 'Tonalité';
+    const raw = ATTRIBUTES_DEF[k]?.label || k;
+    // Normalise : 1ère lettre en haut, reste en bas (évite "AMBIANCE" en dur)
+    return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  };
+  // On liste d'abord les clés de `order` (ordre voulu), puis toutes les clés
+  // restantes de `attrs` (legacy), pour ne jamais perdre une info stockée.
+  const seen = new Set(attrKeys);
+  const legacyKeys = Object.keys(attrs).filter(k => !seen.has(k));
+  const attrRowsHTML = [...attrKeys, ...legacyKeys].map(k => {
     const vals = attrs[k];
     if (!vals || (Array.isArray(vals) ? vals.length === 0 : !vals)) return '';
-    const label = ATTRIBUTES_DEF[k]?.label || k;
+    const label = _attrLabel(k);
     const arr = Array.isArray(vals) ? vals : [vals];
     return `<div class="portrait-attr-row">
       <span class="portrait-attr-label">${esc(label)}</span>
