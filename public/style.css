@@ -15340,6 +15340,7 @@ body.dark-mode .header-sel-btn.active {
   .fan-tag { font-size: 13px; padding: 4px 11px 5px; }
   .fan-tag-2 { transform: rotate(-1deg) translateX(6px); }
   .fan-tag-3 { transform: rotate( 2deg) translateX(2px); }
+  .fan-tag-4 { transform: rotate( 4deg) translateX(0px); }
 }
 @media (max-width: 520px) {
   .fan-menu { top: calc(15px + 7px + env(safe-area-inset-top)); left: 15px; } /* haut visible = gauche (+7px rotation) */
