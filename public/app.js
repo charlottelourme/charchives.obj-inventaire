@@ -6204,7 +6204,7 @@ function openDetail(id) {
   }).filter(Boolean).join('');
 
   // Label dynamique depuis Paramètres (tombe sur "Atmosphère" par défaut si non défini)
-  const universLabel = state.settings.attributeLabels?.univers || 'Tonalité';
+  const universLabel = 'Tonalité';  // V19 — force la nouvelle valeur
   const universHTML = (c.univers||[]).length
     ? `<div class="portrait-attr-row"><span class="portrait-attr-label">${esc(universLabel)}</span>
         <div class="portrait-attr-pills">${(c.univers||[]).map(u=>`<span class="portrait-attr-pill portrait-pill-univers">${esc(u)}</span>`).join('')}</div>
