@@ -1760,8 +1760,16 @@ function getFiltered() {
   const activeKws = [...state.activeKeywordFilters];
 
   const filtered = state.collections.filter(c => {
-    // Les notes et photos de Journal n'appartiennent pas à l'Inventaire
+    // Les notes et photos de Journal n'appartiennent pas au Catalogue
     if (c.type === 'note' || c.type === 'journal-photo') return false;
+    // ── V20 — Catalogue vs Archives : partition par statut ─────────────────
+    //   state.view === 'archives' : uniquement les pièces vendues
+    //   state.view === 'grid'     : tout SAUF les pièces vendues (vivant)
+    if (state.view === 'archives') {
+      if (c.itemStatus !== 'Vendu') return false;
+    } else if (state.view === 'grid') {
+      if (c.itemStatus === 'Vendu') return false;
+    }
     // ── Filtre primaire : Typologie sélectionnée dans la barre Typologies ──
     if (state.typoFilter) {
       const objTypos = [
