@@ -1,5 +1,5 @@
 // CHARCHIVES — Minimal Service Worker for PWA installability
-const CACHE_NAME = 'charchives-v514';
+const CACHE_NAME = 'charchives-v515';
 const PRECACHE = [
   '/',
   '/style.css',
