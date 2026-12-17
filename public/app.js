@@ -230,8 +230,15 @@ const COLOR_MAP = {
 
 const DARK_COLORS = new Set(['noir','bleu','vert','rouge','violet','brun','marine','bordeaux']);
 
-const EMOTION_OPTIONS = ['poétique','mélancolie','nostalgie','étrange','mystérieux',
-  'fragile','précieux','désuet','silencieux','intime','chargé'];
+// V19 — « Tonalité » remplace « Atmosphère/Univers ». 22 tags validés par Charlotte.
+// Les anciennes émotions (poétique, mélancolie…) ne sont plus proposées MAIS les
+// objets qui en portent gardent leurs valeurs — rien n'est perdu.
+const EMOTION_OPTIONS = [
+  'Patiné','Brut','Délicat','Robuste','Candide','Cérémoniel',
+  'Tendre','Austère','Baroque','Mélancolique','Vif','Mystique',
+  'Scolaire','Domestique','Théâtral','Ludique','Fané','Noble',
+  'Grinçant','Oublié','Chuchotant','Spongieux'
+];
 
 const STATUS_COLORS = {
   'Disponible':   '#22c55e',
