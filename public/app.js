@@ -2024,11 +2024,10 @@ function render() {
   const invDesc = document.getElementById('inventaireDesc');
   if (invDesc && !invDesc.textContent) invDesc.textContent = PAGE_DESCRIPTIONS.inventaire;
 
-  if (state.view==='grid') {
+  if (state.view==='grid' || state.view==='archives') {
     exitGravityMode();
-    // Phase 2 : Inventaire-pluie (collage flottant de PNG détourés).
-    // L'alternance grid/constellation est retirée ; l'ancien code reste pour
-    // backward-compat tant que la refonte n'est pas stabilisée.
+    // V20 — Catalogue (grid) et Archives partagent le même rendu (pluie de PNG
+    //       détourés). La partition par statut est déjà faite dans getFiltered().
     renderInventoryRain(filtered);
   } else if (state.view==='derive') {
     // Journal : masonry statique de photos + notes (plus de Nuée/Constellation)
