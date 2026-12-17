@@ -14530,6 +14530,87 @@ body.dark-mode .rain-fan-menu {
 }
 body.dark-mode .rain-fan-item { color: var(--text-2, #D4D4D8); }
 body.dark-mode .rain-fan-item:hover { background: var(--border, #27272A); color: var(--text, #F4F4F5); }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   V20 — Index catégories mobile en bottom sheet plein écran.
+   Le menu .rain-fan-menu-typo (ouvert depuis la barre "Toutes catégories ▾")
+   bascule en feuille modale qui monte depuis le bas, avec un overlay sombre
+   et une liste alphabétique 1 colonne confortable au tactile.
+   ═════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 520px) {
+  .rain-fan-menu-typo {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: none !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100%;
+    max-height: 82vh;
+    padding: 20px 18px calc(28px + env(safe-area-inset-bottom));
+    border: none;
+    border-top: 1px solid var(--border-light);
+    box-shadow: 0 -20px 40px rgba(0,0,0,.18);
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    animation: v20SheetUp .24s cubic-bezier(.2,.8,.2,1);
+  }
+  /* Petit "handle" en haut (grip de bottom sheet) */
+  .rain-fan-menu-typo::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    margin: 0 auto 14px;
+    flex-shrink: 0;
+  }
+  /* Items occupent toute la largeur, 44px tactile, pas de rotation. */
+  .rain-fan-menu-typo .rain-fan-pick,
+  .rain-fan-menu-typo .lfan-all,
+  .rain-fan-menu-typo .lfan-tag {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px !important;
+    text-align: left;
+    font-size: 15px;
+    transform: none !important;
+    letter-spacing: 0;
+    border: none;
+    border-bottom: 1px solid var(--border-light);
+    background: transparent !important;
+  }
+  /* Lettre séparatrice : grand Compagnon italic */
+  .rain-fan-menu-typo .lfan-letter {
+    font-family: 'Compagnon', monospace;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--text-3);
+    margin: 18px 0 6px;
+    padding: 0 4px;
+  }
+  /* La grille éventail devient une pile 1 colonne */
+  .rain-fan-menu-typo .lfan-grid {
+    display: block;
+  }
+  .rain-fan-menu-typo .lfan,
+  .rain-fan-menu-typo .lfan-stack {
+    display: block;
+    width: 100%;
+  }
+}
+@keyframes v20SheetUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
 .rain-size-pill {
   display: inline-flex;
   align-items: center;
