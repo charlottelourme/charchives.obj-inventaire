@@ -13206,7 +13206,10 @@ function _renderHeaderSelection() {
       _dioCheckTransparent(p).then(() => _renderHeaderSelection());
     }
   }));
-  const shown = pinned.map(c => ({ c, ref: _dioPhotoFor(c) })).filter(x => x.ref).slice(0, 10); // 2 lignes × 5
+  // V20 — desktop : 2 lignes × 5 = 10 (inchangé). Mobile : bande scrollable,
+  //       on en montre jusqu'à 30 (le scroll horizontal gère le reste).
+  const _mobile = window.innerWidth <= 520;
+  const shown = pinned.map(c => ({ c, ref: _dioPhotoFor(c) })).filter(x => x.ref).slice(0, _mobile ? 30 : 10);
   const key = shown.map(x => x.c.id + ':' + x.ref).join('|');
   if (key === _headerPinsKey) return;          // pas de re-rendu inutile à chaque render()
   _headerPinsKey = key;
