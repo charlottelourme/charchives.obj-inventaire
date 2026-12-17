@@ -1609,7 +1609,8 @@ function setView(v, _silent = false) {
   // Une vue peut avoir plusieurs boutons miroirs (header desktop + footer mobile).
   // Tous reçoivent .active simultanément.
   const tabs = {
-    grid:      ['viewInventaire'],
+    grid:      ['viewInventaire'],      // Catalogue (vivant)
+    archives:  ['viewArchives'],        // V20 — Archives (vendus)
     derive:    ['viewDerive'],
     trios:     ['viewAtelier'],
     diorama:   ['viewDiorama'],
