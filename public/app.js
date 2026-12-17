@@ -11646,6 +11646,28 @@ function _setupInvPillars() {
       setTimeout(closeAll, 180);
     }
   });
+
+  // ── Fermeture auto quand la souris quitte la zone ──────────────────────────
+  // Souris précise uniquement (sur tactile, mouseleave ne doit pas fermer la
+  // feuille). On tolère une traversée courte entre pilier et dropdown (300 ms)
+  // pour que l'utilisateur puisse descendre dans le panneau sans le perdre.
+  const hasFineHover = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+  if (hasFineHover) {
+    let closeTimer = null;
+    const scheduleClose = () => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        // Ne ferme que si un dropdown est effectivement ouvert
+        if (!ddIntention?.hidden || !ddObjet?.hidden) closeAll();
+      }, 300);
+    };
+    const cancelClose = () => { clearTimeout(closeTimer); closeTimer = null; };
+    // Enter annule tout timer en cours (sur pilier ou dropdown)
+    [pillarIntention, pillarObjet, ddIntention, ddObjet].forEach(el => {
+      el?.addEventListener('mouseenter', cancelClose);
+      el?.addEventListener('mouseleave', scheduleClose);
+    });
+  }
 }
 
 // ── Events ─────────────────────────────────────────────────────────────────────
