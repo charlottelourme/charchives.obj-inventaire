@@ -3011,7 +3011,11 @@ body.dark-mode .modal::before {
   margin-top: 6px;
 }
 
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* V17 — mobile d'abord : 1 colonne, puis 2 colonnes à partir de 720px */
+.field-row { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 720px) {
+  .field-row { grid-template-columns: 1fr 1fr; gap: 16px; }
+}
 
 .form-intent-band {
   background: var(--tag-bg);
