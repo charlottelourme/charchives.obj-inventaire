@@ -5697,16 +5697,16 @@ body.dark-mode #deriveView .gallery-scroll { background: transparent; }
   height: 1px;
   background: var(--border);
 }
-/* V17 — rôle "section" (Italic 18px) — plus de bold caps 9px */
+/* V18 — titres de rubriques alignés sur .field label : Roman 13px couleur text-3 */
 .attr-group-header span {
   font-family: 'Compagnon', monospace;
-  font-weight: var(--type-section-weight);
-  font-style: var(--type-section-style);
-  font-size: var(--type-section-size);
-  line-height: 1.3;
+  font-weight: var(--type-label-weight);
+  font-style: var(--type-label-style);
+  font-size: var(--type-label-size);
+  line-height: 1.4;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text);
+  color: var(--text-3);
   white-space: nowrap;
 }
 
