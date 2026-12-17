@@ -10210,8 +10210,7 @@ body {
 .tfb-pill          { font-size: 11px; }  /* Cutive Mono compact — pas d'agrandissement */
 .attr-chip         { font-size: 11px; }
 
-/* Boutons */
-.btn               { font-size: 12px; letter-spacing: .06em; }
+/* V17 — Boutons : utilisent la variable --type-label-size directement (plus d'override 12px) */
 /* Pas d'écrasement — tailles définies dans les blocs principaux ci-dessus */
 
 /* Métadonnées carte (verbe + typo) */
