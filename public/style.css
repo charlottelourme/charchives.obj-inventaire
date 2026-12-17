@@ -1233,22 +1233,27 @@ body.dark-mode header h1 { color: #F4F4F5 !important; }
 .search-index-link:hover { color: var(--text); }
 
 .btn {
+  /* V17 — rôle "label" : Roman 13px, casse normale, min-height tactile 44 */
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 10px 18px;
+  min-height: 44px;
   border-radius: 0;
   font-family: 'Compagnon', monospace;
-  font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--type-label-weight);
+  font-style: var(--type-label-style);
+  font-size: var(--type-label-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
-  border: 1px solid var(--border);  /* --border est maintenant warm gray */
+  border: 1px solid var(--border);
   transition: all .12s;
   white-space: nowrap;
   background: none;
   color: var(--text-2);
-  text-transform: uppercase;
-  letter-spacing: .05em;
 }
 .btn:hover { color: var(--text); }
 .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
