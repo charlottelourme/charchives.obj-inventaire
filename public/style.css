@@ -14717,6 +14717,7 @@ body.dark-mode .rain-item-active {
 .fan-tag-1 { transform: rotate(-4deg) translateX(0px); }
 .fan-tag-2 { transform: rotate(-1deg) translateX(10px); }
 .fan-tag-3 { transform: rotate( 2deg) translateX(4px); }
+.fan-tag-4 { transform: rotate( 4deg) translateX(0px); }   /* V20 — Archives */
 
 /* Hover : léger soulèvement seulement — le fond foncé est réservé à l'étiquette
  * de la vue active. Gated (hover: hover) pour éviter le hover collant sur mobile. */
@@ -14724,6 +14725,7 @@ body.dark-mode .rain-item-active {
   .fan-item:hover .fan-tag-1 { transform: rotate(-4deg) translateX(0px) scale(1.03); }
   .fan-item:hover .fan-tag-2 { transform: rotate(-1deg) translateX(10px) scale(1.03); }
   .fan-item:hover .fan-tag-3 { transform: rotate( 2deg) translateX(4px) scale(1.03); }
+  .fan-item:hover .fan-tag-4 { transform: rotate( 4deg) translateX(0px) scale(1.03); }
 }
 
 .fan-tag.active {
