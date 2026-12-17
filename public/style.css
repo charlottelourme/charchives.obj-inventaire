@@ -80,6 +80,45 @@ body[data-app-role="admin"]  .public-only { display: none !important; }
   --shadow: none;
   --shadow-lg: none;  /* flat design global — pas d'ombre sur les fenêtres */
   font-size: 14px;
+
+  /* ══ SYSTÈME TYPOGRAPHIQUE — 8 rôles nommés ═════════════════════════════════
+     Compagnon uniquement. Roman (400), Light (300), Italic (400 italic).
+     Medium (500) à la marge, jamais dans l'UI courante.
+     Tailles fluides : clamp(mobile, viewport, desktop) pour grossir en continu.
+     Toute règle typo du site DOIT piocher dans ces 8 rôles — jamais un
+     font-size libre dans une classe. */
+  --type-display-size:   clamp(22px, 4.8vw + 10px, 32px);
+  --type-display-weight: 400;
+  --type-display-style:  italic;
+
+  --type-title-size:     clamp(18px, 3.2vw + 8px, 24px);
+  --type-title-weight:   400;
+  --type-title-style:    normal;
+
+  --type-section-size:   clamp(16px, 2vw + 8px, 18px);
+  --type-section-weight: 400;
+  --type-section-style:  italic;
+
+  --type-object-size:    clamp(17px, 2vw + 8px, 20px);
+  --type-object-weight:  400;
+  --type-object-style:   normal;
+
+  --type-body-size:      clamp(14px, 1vw + 10px, 15px);
+  --type-body-weight:    300;
+  --type-body-style:     normal;
+  --type-body-line:      1.6;
+
+  --type-voice-size:     clamp(13px, 1vw + 8px, 14px);
+  --type-voice-weight:   400;
+  --type-voice-style:    italic;
+
+  --type-label-size:     13px;
+  --type-label-weight:   400;
+  --type-label-style:    normal;
+
+  --type-meta-size:      12px;
+  --type-meta-weight:    400;
+  --type-meta-style:     italic;
   /* ── Zoom masonry — modifié par le slider JS ── */
   --grid-cols: 4;
   /* ── Grille des filtres — alignement vertical strict ── */
