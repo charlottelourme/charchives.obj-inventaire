@@ -6406,6 +6406,9 @@ function _generateTrioByRule(rule, value, prevObjects, locked) {
     case 'monochrome': return _pick(_buildMap(c => c.attributes?.couleurs), 'Couleur');
     case 'epoque':     return _pick(_buildMap(c => c.attributes?.origine),  'Style');
     case 'matiere':    return _pick(_buildMap(c => c.attributes?.matieres), 'Matière');
+    // V19 — « Tonalité » lit d'abord c.univers (ancienne clé Atmosphère toujours
+    //       utilisée en stockage), puis c.attributes?.tonalite en secours.
+    case 'tonalite':   return _pick(_buildMap(c => (c.univers && c.univers.length) ? c.univers : (c.attributes?.tonalite || [])), 'Tonalité');
     default: return null;
   }
 }
