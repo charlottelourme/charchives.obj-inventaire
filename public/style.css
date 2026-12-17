@@ -14293,6 +14293,43 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   z-index: 10;
   filter: drop-shadow(0 8px 32px rgba(0,0,0,.22));
 }
+/* ═══════════════════════════════════════════════════════════════════════════
+   V20 — Pluie mobile : grille 2 colonnes serrée, pas de jitter vertical,
+   halo plus discret, items cappés pour garantir le pavage dense.
+   Garde l'esprit collage via micro-rotation stable par item + légère
+   variation d'échelle.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 520px) {
+  .rain-world {
+    column-count: 2 !important;
+    column-gap: 6px;
+    padding: 4px 8px 80px;
+  }
+  .rain-item {
+    margin-bottom: 4px;
+    /* Pas de décalage vertical sur mobile : seul un micro-tilt stable, calculé
+       en CSS à partir de --off-x pour garder une variation par item. */
+    transform: rotate(calc(var(--off-x, 0px) * 0.18deg));
+    min-height: 0;             /* la hauteur est dictée par l'image */
+  }
+  .rain-item img {
+    /* Capé à 70% de la largeur de colonne pour éviter les items géants
+       qui créent des vides énormes sur une seule colonne. */
+    max-width: 100%;
+    height: auto;
+    max-height: min(var(--item-px, 170px), 46vw);
+    width: auto;
+    margin: 0 auto;
+  }
+  /* Amplitude de flottement réduite sur mobile (dérive moins marquée) */
+  @keyframes rainFloatMobile {
+    0%   { transform: translate(0, 0); }
+    50%  { transform: translate(2px, 1px); }
+    100% { transform: translate(0, 0); }
+  }
+  .rain-item img { animation-name: rainFloatMobile; }
+}
+
 .rain-empty {
   padding: 60px 24px;
   text-align: center;
