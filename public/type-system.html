@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Charchives — système typographique</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+/* Compagnon self-hosted */
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Light.woff2')  format('woff2'); font-weight:300; font-style:normal;  font-display:swap; }
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Roman.woff2')  format('woff2'); font-weight:400; font-style:normal;  font-display:swap; }
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Italic.woff2') format('woff2'); font-weight:400; font-style:italic;  font-display:swap; }
+@font-face { font-family:'Compagnon'; src:url('fonts/Compagnon-Medium.woff2') format('woff2'); font-weight:500; font-style:normal;  font-display:swap; }
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #ffffff;
+  --border: #C4C0B8;
+  --border-light: #E8E4DE;
+  --text:   #1A1A1A;
+  --text-2: #3F3F46;
+  --text-3: #8B8680;
+
+  /* 8 rôles typo — tailles fluides : clamp(mobile, viewport-based, desktop) */
+  --type-display-size: clamp(22px, 4.8vw + 10px, 32px);
+  --type-title-size:   clamp(18px, 3.2vw + 8px,  24px);
+  --type-section-size: clamp(16px, 2vw + 8px,    18px);
+  --type-object-size:  clamp(17px, 2vw + 8px,    20px);
+  --type-body-size:    clamp(14px, 1vw + 10px,   15px);
+  --type-voice-size:   clamp(13px, 1vw + 8px,    14px);
+  --type-label-size:   clamp(13px, 0.5vw + 10px, 13px);
+  --type-meta-size:    clamp(12px, 0.5vw + 9px,  12px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; }
+body {
+  font-family: 'Compagnon', monospace;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px 20px 72px;
+  line-height: 1.5;
+  max-width: 100vw;
+}
+
+/* ─── En-tête ─────────────────────────────────────── */
+.page-head {
+  max-width: 980px;
+  margin: 0 auto 32px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+.page-head h1 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: var(--type-display-size);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.page-head p {
+  font-weight: 400;
+  font-style: italic;
+  font-size: var(--type-voice-size);
+  color: var(--text-3);
+  line-height: 1.5;
+  max-width: 620px;
+}
+
+/* ─── Tableau synthétique (vue d'ensemble) ──────── */
+.recap {
+  max-width: 980px;
+  margin: 0 auto 32px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  padding: 16px;
+}
+.recap-title {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+.recap-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 60px;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-light);
+  font-size: 13px;
+}
+.recap-row:first-of-type { border-top: none; padding-top: 0; }
+.recap-name { color: var(--text); }
+.recap-var  { color: var(--text-2); font-style: italic; }
+.recap-size { color: var(--text-3); text-align: right; }
+
+/* ─── Rôles : empilés verticalement, pas de grille ─ */
+.typo-stack {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.typo-card {
+  border-top: 1px solid var(--border-light);
+  padding: 20px 0 24px;
+}
+.typo-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.typo-card-num {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+}
+.typo-card-name {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--text);
+}
+.typo-card-chip {
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-left: auto;
+}
+.typo-card-info {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin-bottom: 14px;
+  max-width: 620px;
+}
+.typo-card-sample {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  padding: 20px 18px;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ─── Les 8 rôles ──────────────────────────────── */
+.t-display { font-weight:400; font-style:italic; font-size: var(--type-display-size); line-height: 1.2; }
+.t-title   { font-weight:400; font-style:normal; font-size: var(--type-title-size);   line-height: 1.25; }
+.t-section { font-weight:400; font-style:italic; font-size: var(--type-section-size); line-height: 1.3; }
+.t-object  { font-weight:400; font-style:normal; font-size: var(--type-object-size);  line-height: 1.3; }
+.t-body    { font-weight:300; font-style:normal; font-size: var(--type-body-size);    line-height: 1.6; }
+.t-voice   { font-weight:400; font-style:italic; font-size: var(--type-voice-size);   line-height: 1.5; color: var(--text-2); }
+.t-label   { font-weight:400; font-style:normal; font-size: var(--type-label-size);   line-height: 1.4; }
+.t-meta    { font-weight:400; font-style:italic; font-size: var(--type-meta-size);    line-height: 1.4; color: var(--text-3); }
+
+/* Composants dans les exemples */
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 13px;
+  font-family: inherit;
+  background: transparent;
+}
+.pill-active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;          /* tactile iOS */
+  padding: 10px 20px;
+  border: 1px solid var(--text);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn.primary { background: var(--text); color: var(--bg); }
+
+/* ─── Démo fiche d'ajout ───────────────────────── */
+.demo-fiche {
+  max-width: 980px;
+  margin: 48px auto 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.demo-eyebrow {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+.demo-title {
+  font-weight: 400;
+  font-size: var(--type-title-size);
+  line-height: 1.25;
+  margin-bottom: 28px;
+}
+.demo-section { margin-top: 28px; }
+.demo-section-label {
+  font-weight: 400;
+  font-style: italic;
+  font-size: var(--type-section-size);
+  color: var(--text);
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+}
+.demo-fields {
+  display: grid;
+  grid-template-columns: 1fr;       /* mobile d'abord */
+  gap: 16px;
+}
+.field-group { min-width: 0; }
+.field-label {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+.field-input {
+  width: 100%;
+  font-family: inherit;
+  font-weight: 300;
+  font-size: 16px;                  /* 16px min = anti-zoom iOS */
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  padding: 12px 14px;
+  min-height: 44px;
+}
+textarea.field-input { min-height: 96px; resize: vertical; }
+.field-helper {
+  font-style: italic;
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.demo-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ─── Bouton bascule dark ─────────────────────── */
+.toggle-dark {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  padding: 8px 14px;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  font-style: italic;
+  z-index: 10;
+}
+
+/* ─── Mode sombre ─────────────────────────────── */
+body.dark {
+  --bg: #0a0a0a;
+  --surface: #18181B;
+  --border: #27272A;
+  --border-light: #27272A;
+  --text: #F4F4F5;
+  --text-2: #D4D4D8;
+  --text-3: #A1A1AA;
+}
+
+/* ─── Desktop seulement : grille + côte à côte ─── */
+@media (min-width: 720px) {
+  body { padding: 40px 48px 80px; }
+
+  .typo-card {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+    align-items: start;
+    padding: 24px 0;
+  }
+  .typo-card-head { flex-direction: column; align-items: flex-start; margin: 0 0 6px; }
+  .typo-card-chip { margin: 2px 0 0; }
+  .typo-card-sample { padding: 24px; }
+
+  .demo-fields { grid-template-columns: 1fr 1fr; gap: 20px 32px; }
+}
+
+@media (min-width: 720px) {
+  .recap { padding: 20px 24px; }
+}
+</style>
+</head>
+<body>
+
+<button class="toggle-dark" onclick="document.body.classList.toggle('dark')">clair / sombre</button>
+
+<header class="page-head">
+  <h1>Système typographique Charchives</h1>
+  <p>Huit rôles nommés. Compagnon uniquement. Roman, Light et Italic — Medium à la marge.</p>
+</header>
+
+<!-- Vue d'ensemble (utile sur mobile pour embrasser la grille) -->
+<div class="recap">
+  <div class="recap-title">vue d'ensemble</div>
+  <div class="recap-row"><span class="recap-name">01 display</span>    <span class="recap-var">Italic</span> <span class="recap-size">32</span></div>
+  <div class="recap-row"><span class="recap-name">02 title</span>      <span class="recap-var">Roman</span>  <span class="recap-size">24</span></div>
+  <div class="recap-row"><span class="recap-name">03 section</span>    <span class="recap-var">Italic</span> <span class="recap-size">18</span></div>
+  <div class="recap-row"><span class="recap-name">04 object-name</span><span class="recap-var">Roman</span>  <span class="recap-size">20</span></div>
+  <div class="recap-row"><span class="recap-name">05 body</span>       <span class="recap-var">Light</span>  <span class="recap-size">15</span></div>
+  <div class="recap-row"><span class="recap-name">06 voice</span>      <span class="recap-var">Italic</span> <span class="recap-size">14</span></div>
+  <div class="recap-row"><span class="recap-name">07 label</span>      <span class="recap-var">Roman</span>  <span class="recap-size">13</span></div>
+  <div class="recap-row"><span class="recap-name">08 meta</span>       <span class="recap-var">Italic</span> <span class="recap-size">12</span></div>
+</div>
+
+<div class="typo-stack">
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">01</span>
+        <span class="typo-card-name">display</span>
+        <span class="typo-card-chip">Italic · 32 px</span>
+      </div>
+      <p class="typo-card-info">Titres de page éditoriaux, intertitres de couverture. Un ou deux par vue, pas plus.</p>
+    </div>
+    <div class="typo-card-sample"><div class="t-display">Charchives . obj</div></div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">02</span>
+        <span class="typo-card-name">title</span>
+        <span class="typo-card-chip">Roman · 24 px</span>
+      </div>
+      <p class="typo-card-info">Onglets Composition, en-têtes de modale, titres de sections majeurs.</p>
+    </div>
+    <div class="typo-card-sample"><div class="t-title">Collisions&nbsp;&nbsp;Assemblage&nbsp;&nbsp;Oracle</div></div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">03</span>
+        <span class="typo-card-name">section</span>
+        <span class="typo-card-chip">Italic · 18 px</span>
+      </div>
+      <p class="typo-card-info">Intitulés de section dans la fiche objet (Identité, Matière, Récit…).</p>
+    </div>
+    <div class="typo-card-sample"><div class="t-section">Identité &nbsp;·&nbsp; Matière &nbsp;·&nbsp; Récit</div></div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">04</span>
+        <span class="typo-card-name">object-name</span>
+        <span class="typo-card-chip">Roman · 20 px</span>
+      </div>
+      <p class="typo-card-info">Nom principal d'un objet, dans une carte, dans l'étiquette, dans la fiche.</p>
+    </div>
+    <div class="typo-card-sample"><div class="t-object">Vase ancien émaillé, Vosges</div></div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">05</span>
+        <span class="typo-card-name">body</span>
+        <span class="typo-card-chip">Light · 15 px</span>
+      </div>
+      <p class="typo-card-info">Paragraphes de description longs, textes en flux. Jamais pour des éléments d'UI.</p>
+    </div>
+    <div class="typo-card-sample"><p class="t-body">Trouvé sur les quais, un matin d'hiver 2023. La céramique est fine, l'émail craquelé — probablement une fabrication des Vosges, autour de 1920. Il tient debout seul sur une étagère et attend qu'on y pose trois branches sèches.</p></div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">06</span>
+        <span class="typo-card-name">voice</span>
+        <span class="typo-card-chip">Italic · 14 px</span>
+      </div>
+      <p class="typo-card-info">Poèmes, descriptions brèves, méta narratif « catégorie · typologie », liens narratifs.</p>
+    </div>
+    <div class="typo-card-sample">
+      <div class="t-voice">Habiter · Vase</div>
+      <div class="t-voice" style="margin-top:4px">Trois objets épinglés, en collage automatique.</div>
+    </div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">07</span>
+        <span class="typo-card-name">label</span>
+        <span class="typo-card-chip">Roman · 13 px</span>
+      </div>
+      <p class="typo-card-info">Pills, boutons, dots, filtres, labels de champs dans la fiche d'ajout.</p>
+    </div>
+    <div class="typo-card-sample">
+      <div class="pill-row">
+        <span class="pill pill-active">Toutes tailles</span>
+        <span class="pill">Disponible</span>
+        <span class="pill">Habiter</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary">Enregistrer</button>
+        <button class="btn">Annuler</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="typo-card">
+    <div>
+      <div class="typo-card-head">
+        <span class="typo-card-num">08</span>
+        <span class="typo-card-name">meta</span>
+        <span class="typo-card-chip">Italic · 12 px</span>
+      </div>
+      <p class="typo-card-info">Métadonnées fines, dates, dimensions, helper texts sous les champs.</p>
+    </div>
+    <div class="typo-card-sample"><div class="t-meta">H : 28 cm · L : 14 cm · ajouté le 12.11.2026</div></div>
+  </article>
+
+</div>
+
+<!-- ─── Démonstration : fiche d'ajout dans ce système ─── -->
+<section class="demo-fiche">
+  <div class="demo-eyebrow">nouvelle entrée</div>
+  <div class="demo-title">Vase ancien émaillé, Vosges</div>
+
+  <div class="demo-section">
+    <div class="demo-section-label">Identité</div>
+    <div class="demo-fields">
+      <div class="field-group">
+        <label class="field-label">Nom</label>
+        <input class="field-input" value="Vase ancien émaillé, Vosges">
+        <div class="field-helper">Un titre court, poétique si possible.</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Catégorie</label>
+        <input class="field-input" value="Habiter">
+        <div class="field-helper">Une seule parmi les sept intentions.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <div class="demo-section-label">Récit</div>
+    <div class="demo-fields">
+      <div class="field-group">
+        <label class="field-label">Poème</label>
+        <textarea class="field-input">Trouvé sur les quais, un matin d'hiver 2023. Céramique fine, émail craquelé.</textarea>
+        <div class="field-helper">Trois phrases maximum. Pas de majuscule forcée.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <div class="demo-section-label">Matière, couleur, dimension</div>
+    <div class="demo-fields">
+      <div class="field-group">
+        <label class="field-label">Matière</label>
+        <div class="pill-row" style="margin-top:4px">
+          <span class="pill pill-active">Céramique</span>
+          <span class="pill">Verre</span>
+          <span class="pill">Bois</span>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Dimensions</label>
+        <input class="field-input" value="H 28 cm · L 14 cm">
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-actions">
+    <button class="btn primary">Enregistrer</button>
+    <button class="btn">Brouillon</button>
+    <button class="btn">Annuler</button>
+  </div>
+</section>
+
+</body>
+</html>
