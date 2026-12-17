@@ -12060,6 +12060,19 @@ function bindEvents() {
     setView('grid');
   });
   on('viewDerive', 'click', () => setView('derive'));
+  // V20 — onglet Archives : vue grille, filtrée côté getFiltered() sur Vendu.
+  on('viewArchives', 'click', () => {
+    state.categoryFilter        = '';
+    state.typoFilter            = '';
+    state.statusFilter          = '';
+    state.bookmarkFilter        = false;
+    state.attrFilters           = { subcat: [], matieres: [], origine: [], etat_traces: [], couleurs: [], motifs: [], usage: [], role: [] };
+    state.searchQuery           = '';
+    state.activeKeywordFilters  = new Set();
+    const si = document.getElementById('searchInput');
+    if (si) si.value = '';
+    setView('archives');
+  });
   on('viewAtelier', 'click', () => {
     _currentTrio = null;
     setView('trios');
