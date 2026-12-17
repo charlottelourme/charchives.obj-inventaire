@@ -8315,9 +8315,9 @@ function renderAllAttributes() {
     else renderAttributeSection(entry);
   });
 
-  // V19 — « Tonalité » (ex-Atmosphère). Le label peut être surchargé dans
-  // Paramètres mais par défaut on affiche désormais "Tonalité".
-  const atmosLabel = (state.settings.attributeLabels?.univers) || 'Tonalité';
+  // V19 — « Tonalité » (ex-Atmosphère/Ambiance/Univers). On force la nouvelle
+  //       valeur même si les anciens settings portent "AMBIANCE" ou "Atmosphère".
+  const atmosLabel = 'Tonalité';
   const atmosSection = document.createElement('div');
   atmosSection.className = 'attr-section';
   atmosSection.id = 'universSection';
