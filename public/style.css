@@ -5658,6 +5658,7 @@ body.dark-mode #deriveView .gallery-scroll { background: transparent; }
 .attr-section:first-of-type { border-top: none; }
 .attr-section:last-child { margin-bottom: 0; }
 .attr-section-half { margin-bottom: 0; }
+/* V19 — titres de rubriques alignés sur .field label (Roman 13px, pas de majuscules) */
 .attr-section-header {
   display: flex;
   align-items: center;
@@ -5665,10 +5666,13 @@ body.dark-mode #deriveView .gallery-scroll { background: transparent; }
   padding: 11px 0 5px;
   background: none;
   cursor: pointer;
-  font-size: 8px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .2em;
+  font-family: 'Compagnon', monospace;
+  font-weight: var(--type-label-weight);
+  font-style: var(--type-label-style);
+  font-size: var(--type-label-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-3);
   user-select: none;
   transition: color .12s;
