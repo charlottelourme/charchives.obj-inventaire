@@ -35,7 +35,21 @@ function promptAdminUnlock() {
   const t = window.prompt('Mot de passe administrateur pour débloquer l’édition :', '');
   if (t === null) return false;               // annulé
   setAdminToken(t.trim());
+  // Les fiches chargées avant le déverrouillage n'ont pas leur partie privée :
+  // on la récupère maintenant.
+  setTimeout(_refreshPrivateData, 0);
   return true;
+}
+async function _refreshPrivateData() {
+  if (!IS_ADMIN || !getAdminToken()) return;
+  try {
+    const fresh = await api.get('/api/collections');
+    const byId = new Map((fresh || []).map(c => [c.id, c]));
+    (state.collections || []).forEach(c => {
+      const f = byId.get(c.id);
+      if (f && f.private) c.private = f.private;
+    });
+  } catch (e) { /* pas grave : réessayé au prochain chargement */ }
 }
 function _syncAdminLockUI() {
   const btn = document.getElementById('adminLockBtn');
@@ -578,7 +592,9 @@ let _conPanier = []; // IDs des objets mis de côté dans la constellation
 async function _apiFetch(url, opts = {}, _retried = false) {
   // Injecte le secret admin sur les écritures (Back-Office déverrouillé).
   const method = (opts.method || 'GET').toUpperCase();
-  if (method !== 'GET' && IS_ADMIN) {
+  // (aussi sur les lectures : le serveur ne renvoie la partie privée des fiches
+  // qu'à l'atelier déverrouillé)
+  if (IS_ADMIN) {
     const tok = getAdminToken();
     if (tok) opts.headers = { ...(opts.headers || {}), 'X-Admin-Password': tok };
   }
@@ -745,7 +761,9 @@ async function init(attempt = 0) {
     const { collections, keywords, settings, expositions } = await _loadAppData();
 
     hideStartingBanner();
-    state.collections = collections;
+    // Vitrine publique : les brouillons (ex. objets ajoutés en lot, à compléter)
+    // restent invisibles — seul l'atelier (admin) les voit.
+    state.collections = IS_ADMIN ? collections : collections.filter(c => c.itemStatus !== 'Brouillon');
     state.keywords    = keywords;
     state.settings    = settings;
     state.expositions = expositions || [];
@@ -761,7 +779,7 @@ async function init(attempt = 0) {
     Object.entries(_initCustomColors).forEach(([name, hex]) => { COLOR_MAP[name] = hex; });
 
     // Apply site title
-    document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'Charchives . obj';
+    document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'chacharlatan';
 
     // Load Diorama state from localStorage
     _dioLoad();
@@ -8562,6 +8580,16 @@ async function saveCollection(asDraft = false) {
       }
     };
 
+    // Fiche ouverte sans sa partie privée (atelier pas encore déverrouillé au
+    // chargement) : si rien n'a été saisi dans « Privé », on ne l'envoie pas,
+    // pour ne pas effacer les données privées enregistrées.
+    if (state.editId) {
+      const orig = state.collections.find(c => c.id === state.editId);
+      const p = body.private;
+      const privEmpty = !p.photos.length && p.prixAchat == null && !p.dateAchat && !p.lieuAchat && !p.location && !p.notes;
+      if (orig && !('private' in orig) && privEmpty) delete body.private;
+    }
+
     if (state.editId) {
       const updated = await api.put(`/api/collections/${state.editId}`, body);
       const idx = state.collections.findIndex(c=>c.id===state.editId);
@@ -9523,7 +9551,8 @@ function _cutoutCardHTML() {
   const busy   = state._detouringCutout;
   const engineLabel = (!cutout || busy) ? ''
                     : state.editCutoutEngine === 'cloudinary' ? ' · IA Cloudinary'
-                    : state.editCutoutEngine === 'navigateur' ? ' · navigateur' : '';
+                    : state.editCutoutEngine === 'navigateur' ? ' · navigateur'
+                    : state.editCutoutEngine === 'lasso' ? ' · lasso' : '';
   let thumb, actions;
   if (busy) {
     thumb = `<div class="photo-skeleton"><div class="photo-skeleton-spinner"></div><div class="photo-skeleton-label">Détourage<br>en cours…</div></div>`;
@@ -9533,10 +9562,12 @@ function _cutoutCardHTML() {
     actions = `
       <button class="photo-btn cutout-refine" title="Corriger le détourage à la gomme / restaurer"><span class="photo-btn-label">Retoucher</span></button>
       <button class="photo-btn cutout-redo" title="Relancer le détourage IA depuis la photo principale"><span class="photo-btn-label">Re-détourer</span></button>
+      <button class="photo-btn cutout-lasso" title="Entourer l'objet au doigt ou à la souris"><span class="photo-btn-label">Lasso</span></button>
       <button class="photo-btn cutout-clear" title="Supprimer le PNG détouré"><span class="photo-btn-label">Retirer</span></button>`;
   } else {
     thumb = `<div class="cutout-card-empty">${esc(state._cutoutError || 'Pas encore détouré')}</div>`;
-    actions = `<button class="photo-btn cutout-redo" title="Détourer la photo principale"><span class="photo-btn-label">Détourer</span></button>`;
+    actions = `<button class="photo-btn cutout-redo" title="Détourer la photo principale"><span class="photo-btn-label">Détourer</span></button>
+      <button class="photo-btn cutout-lasso" title="Entourer l'objet au doigt ou à la souris"><span class="photo-btn-label">Lasso</span></button>`;
   }
   return `
     <div class="cutout-card">
@@ -9563,6 +9594,44 @@ function _bindCutoutCard(root) {
     state.editCutoutEngine = '';
     renderPhotos();
     if (old) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+  });
+  // Lasso (lasso.js) : sur la photo d'origine de préférence (la nappe blanche
+  // retouchée peut avoir modifié le cadrage).
+  card.querySelector('.cutout-lasso')?.addEventListener('click', e => {
+    e.stopPropagation();
+    if (typeof window.openLasso !== 'function') return;
+    const isNappe = ref => /nappe/i.test(String(ref || ''));
+    const photos = state.editPhotos.slice();
+    if (!photos.length) { alert('Ajoutez d\'abord une photo.'); return; }
+    // photo proposée d'abord : celle du dernier détourage, sinon la première
+    // qui n'est ni une nappe blanche ni un PNG ; une bande permet d'en changer.
+    let start = photos.indexOf(state.editCutoutSource);
+    if (start < 0) start = photos.findIndex(p => !isNappe(p) && !/\.png(\?|$)/i.test(p));
+    if (start < 0) start = 0;
+    const session = state._editSession;
+    const urls = photos.map(p => new URL(photoUrl(p), location.href).href);
+    window.openLasso(urls, start, async (png, { nappe, sourceIndex }) => {
+      const source = photos[sourceIndex];
+      const file = new File([png], `cutout_lasso_${Date.now()}.png`, { type: 'image/png' });
+      const { filenames } = await api.uploadPhotos([file]);
+      const ref = filenames?.[0];
+      if (!ref) throw new Error('Envoi du PNG impossible');
+      if (session !== state._editSession) return;   // fiche fermée entre-temps
+      const old = state.editCutout;
+      state.editCutout = ref;
+      state.editCutoutSource = source;
+      state.editCutoutEngine = 'lasso';
+      state._cutoutError = '';
+      if (old && old !== ref) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+      if (nappe && typeof window._nappeSimple === 'function') {
+        const n = await window._nappeSimple(ref);
+        if (n) {
+          if (isNappe(state.editPhotos[0])) state.editPhotos.splice(0, 1, n);
+          else state.editPhotos.unshift(n);
+        }
+      }
+      renderPhotos();
+    });
   });
   card.querySelector('.cutout-refine')?.addEventListener('click', e => {
     e.stopPropagation();
@@ -10252,7 +10321,7 @@ async function saveSettingsModal() {
   const d = state.settingsDraft;
   if (!d.verbes) d.verbes = [];
   const titleInput = document.querySelector('#settingsModalBody .sm-sitetitle-input');
-  if (titleInput) d.siteTitle = titleInput.value.trim() || 'Charchives . obj';
+  if (titleInput) d.siteTitle = titleInput.value.trim() || 'chacharlatan';
   // Lecture directe des labels Trios depuis le DOM (plus fiable que l'événement input)
   document.querySelectorAll('#settingsModalBody .sm-trios-input').forEach(inp => {
     if (!d.triosTabLabels) d.triosTabLabels = {};
@@ -10272,7 +10341,7 @@ async function saveSettingsModal() {
     syncAttrLabels();
     const custom = state.settings.customColorHexes || {};
     Object.entries(custom).forEach(([name, hex]) => { COLOR_MAP[name] = hex; });
-    document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'Charchives . obj';
+    document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'chacharlatan';
     buildCategoryFilterBar();
     populateCategoryDropdown();
     populateLocationDropdown();
@@ -10547,7 +10616,7 @@ function renderSettingsModal() {
   body.innerHTML = `<div class="sm-body">
     <div class="sm-site-title-field">
       <label>Titre du site</label>
-      <input type="text" class="sm-sitetitle-input" value="${esc(draft.siteTitle || '')}" placeholder="Charchives . obj">
+      <input type="text" class="sm-sitetitle-input" value="${esc(draft.siteTitle || '')}" placeholder="chacharlatan">
     </div>
     ${smAccordion('verbes', smGetCurrentLabel(draft, 'verbes'), smVerbesHTML(draft), true, false)}
     ${smAccordion('matieres', smGetCurrentLabel(draft, 'matieres'), smGroupedListHTML(opts.matieres || MATIERES_GROUPS_DEFAULT, 'matieres'), false, true)}
@@ -10998,7 +11067,7 @@ function openSettings() {
   state.settingsDraft = JSON.parse(JSON.stringify(state.settings));
   renderSettingsPanel();
   const titleEl = document.getElementById('settingsSiteTitle');
-  if (titleEl) titleEl.value = state.settings.siteTitle || 'Charchives . obj';
+  if (titleEl) titleEl.value = state.settings.siteTitle || 'chacharlatan';
   switchModalTab('settings');
 }
 function closeSettings() {
@@ -11375,7 +11444,7 @@ function _isHexDark(hex) {
 async function saveSettings() {
   const d = state.settingsDraft;
   const titleEl = document.getElementById('settingsSiteTitle');
-  d.siteTitle = titleEl ? (titleEl.value.trim() || 'Charchives . obj') : 'ARCHIVE';
+  d.siteTitle = titleEl ? (titleEl.value.trim() || 'chacharlatan') : 'chacharlatan';
   state.settings = await api.put('/api/settings', d);
   ATTRIBUTES_DEF.couleurs.options = state.settings.colors || [];
   ATTRIBUTES_DEF.motifs.options = state.settings.motifs || [];
@@ -11384,7 +11453,7 @@ async function saveSettings() {
   // Merge custom color hexes into COLOR_MAP
   const custom = state.settings.customColorHexes || {};
   Object.entries(custom).forEach(([name, hex]) => { COLOR_MAP[name] = hex; });
-  document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'Charchives . obj';
+  document.getElementById('siteTitle').textContent = state.settings.siteTitle || 'chacharlatan';
   buildCategoryFilterBar();
   // Refresh form fields now that settings changed
   populateCategoryDropdown();
@@ -11871,7 +11940,7 @@ function bindEvents() {
   document.getElementById('hdSettingsBtn')?.addEventListener('click', () => { closeDrawer(); openSettingsModal(); });
   document.getElementById('hdBatchDetourBtn')?.addEventListener('click', () => { closeDrawer(); openBatchDetourPanel(); });
   document.getElementById('hdDarkBtn')?.addEventListener('click', () => { closeDrawer(); toggleDarkMode(); });
-  document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); /* A propos : à implémenter */ alert('Charchives · Archive d\'objets brocante'); });
+  document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); /* A propos : à implémenter */ alert('chacharlatan · brocante d\'auteur'); });
 
   // ── Note Modal — Intercalaires narratifs (création réservée au Journal) ──
   document.getElementById('noteModalClose').addEventListener('click', closeNoteModal);
@@ -11923,7 +11992,18 @@ function bindEvents() {
   document.getElementById('settingsModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSettingsModal(); });
 
   // Export buttons — bottom-nav uniquement (footer dupliqué supprimé)
-  document.getElementById('exportJsonBtn').addEventListener('click', ()=>{ window.location.href='/api/export'; });
+  // Export JSON : téléchargé avec le mot de passe de l'atelier, pour inclure
+  // la partie privée des fiches.
+  document.getElementById('exportJsonBtn').addEventListener('click', async ()=>{
+    try {
+      const tok = getAdminToken();
+      const r = await fetch('/api/export', { headers: tok ? { 'X-Admin-Password': tok } : {} });
+      const blob = await r.blob();
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `chacharlatan-${Date.now()}.json` });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { window.location.href = '/api/export'; }
+  });
   document.getElementById('exportShopifyBtn').addEventListener('click', ()=>{ window.location.href='/api/export/shopify'; });
 
   // Sort & size
@@ -12384,7 +12464,7 @@ function bindEvents() {
     state.settingsDraft = JSON.parse(JSON.stringify(state.settings));
     renderSettingsPanel();
     const titleEl = document.getElementById('settingsSiteTitle');
-    if (titleEl) titleEl.value = state.settings.siteTitle || 'Charchives . obj';
+    if (titleEl) titleEl.value = state.settings.siteTitle || 'chacharlatan';
   });
 
   // Settings add buttons

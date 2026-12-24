@@ -102,6 +102,21 @@ function requireAuth(req, res, next) {
 }
 app.use('/api', requireAuth);
 
+// La partie « private » des fiches (prix et lieu d'achat, notes, photos
+// privées) n'est envoyée qu'à l'atelier déverrouillé. Les visiteurs de la
+// vitrine reçoivent les fiches sans elle.
+function _isAdminReq(req) {
+  if (!AUTH_ENABLED) return true;
+  const provided = req.get('X-Admin-Password')
+                || (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  return !!provided && _safeEqual(provided, ADMIN_PASSWORD);
+}
+function _publicView(c) {
+  if (!c || typeof c !== 'object' || !('private' in c)) return c;
+  const { private: _hidden, ...rest } = c;
+  return rest;
+}
+
 // ── Health check (Render le fait au boot, pas de garde-fou dbReady) ───────────
 // Expose le statut des deux dépendances critiques (MongoDB + Cloudinary) pour
 // pouvoir vérifier en un coup d'œil sur /api/health que la persistance est OK.
@@ -261,8 +276,11 @@ const upload = multer({
 });
 
 // ── Collections ───────────────────────────────────────────────────────────────
-app.get('/api/collections', requireDb, async (_, res) => {
-  try { res.json(await readCollections()); }
+app.get('/api/collections', requireDb, async (req, res) => {
+  try {
+    const all = await readCollections();
+    res.json(_isAdminReq(req) ? all : all.map(_publicView));
+  }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -559,6 +577,70 @@ app.post('/api/stylize-photo', async (req, res) => {
 });
 
 // ── Trios sauvegardés ─────────────────────────────────────────────────────────
+// ── Retouche « nappe blanche » (Gemini image) ─────────────────────────────────
+// Reprend la consigne que Charlotte utilisait à la main dans Gemini : objet
+// isolé, nettoyé, sur nappe blanche avec ombre légère, lumière naturelle,
+// effet shooting sobre. L'objet lui-même ne doit pas être modifié.
+// Modèles : env RETOUCH_MODELS (liste séparée par des virgules) sinon défauts.
+const RETOUCH_PROMPT_DEFAULT = [
+  "Supprime les éléments autres que l'objet au centre.",
+  "Nettoie l'image : c'est pour une plateforme de vente.",
+  "Ne modifie pas les propriétés de l'objet (forme, couleurs, matière, motifs, usure) mais améliore l'éclairage et les reflets si besoin.",
+  "Remplace le fond par une nappe blanche avec une ombre légère.",
+  "Améliore l'éclairage de l'image : naturel.",
+  "Que ça donne un effet shooting d'objets, sans l'exagérer : pas de flou en arrière-plan, pas de ligne en arrière-plan.",
+  "Garde l'objet entier, centré, avec de la marge autour."
+].join('\n');
+const RETOUCH_MODELS = (process.env.RETOUCH_MODELS || 'gemini-2.5-flash-image,gemini-3.1-flash-image')
+  .split(',').map(s => s.trim()).filter(Boolean);
+
+app.post('/api/retouch-photo', async (req, res) => {
+  try {
+    const { filename, prompt } = req.body;
+    if (!filename) return res.status(400).json({ error: 'filename requis' });
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) return res.status(503).json({ error: 'Clé Gemini absente : retouche indisponible' });
+
+    const { buffer, mimeType } = await loadImageData(filename);
+    const text = (typeof prompt === 'string' && prompt.trim()) ? prompt.trim() : RETOUCH_PROMPT_DEFAULT;
+
+    let lastErr = null;
+    for (const model of RETOUCH_MODELS) {
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text },
+              { inlineData: { mimeType, data: buffer.toString('base64') } }
+            ] }],
+            generationConfig: { responseModalities: ['IMAGE'] }
+          })
+        });
+        if (!resp.ok) throw new Error(`${model} : HTTP ${resp.status} ${(await resp.text()).slice(0, 300)}`);
+        const json  = await resp.json();
+        const parts = json.candidates?.[0]?.content?.parts || [];
+        const img   = parts.find(p => p.inlineData?.data || p.inline_data?.data);
+        const data  = img?.inlineData?.data || img?.inline_data?.data;
+        if (!data) throw new Error(`${model} : pas d'image renvoyée`);
+        const outMime = img.inlineData?.mimeType || img.inline_data?.mime_type || 'image/png';
+        const outExt  = outMime.includes('jpeg') ? '.jpg' : '.png';
+        const base    = filename.startsWith('http') ? `nappe-${uuidv4()}` : path.basename(filename, path.extname(filename));
+        const saved   = await saveGeneratedImage(Buffer.from(data, 'base64'), base, 'nappe', `x${outExt}`);
+        return res.json({ retouchedFilename: saved, model });
+      } catch (e) {
+        lastErr = e;
+        console.warn('[retouch]', e.message);
+      }
+    }
+    throw lastErr || new Error('Retouche impossible');
+  } catch (err) {
+    console.error('Retouch error:', err.message);
+    res.status(502).json({ error: err.message });
+  }
+});
+
 app.get('/api/trios', requireDb, async (_, res) => {
   try {
     if (db) {
@@ -667,8 +749,9 @@ app.put('/api/settings', requireDb, async (req, res) => {
 });
 
 // ── Export JSON ───────────────────────────────────────────────────────────────
-app.get('/api/export', requireDb, async (_, res) => {
-  const collections = await readCollections();
+app.get('/api/export', requireDb, async (req, res) => {
+  const all = await readCollections();
+  const collections = _isAdminReq(req) ? all : all.map(_publicView);
   const keywords    = await readKeywords();
   res.setHeader('Content-Disposition', `attachment; filename="brocante-archive-${Date.now()}.json"`);
   res.setHeader('Content-Type', 'application/json');
