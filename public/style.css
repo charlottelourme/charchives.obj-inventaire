@@ -308,6 +308,55 @@ body::after {
 }
 body.dark-mode::after { mix-blend-mode: overlay; opacity: 0.28; }
 
+/* ══ V21 — VIGNETTE BLANCHE « SIGNATURE CHACHARLATAN » ═════════════════════
+      Reprise du traitement photo chacharlatan_ (Instagram) : les coins de
+      l'écran fondent en blanc doux, le centre reste net. Appliqué sur le
+      viewport entier en fixed, derrière le grain mais au-dessus du contenu
+      (mix-blend normal + transparent au centre → on ne touche que les coins).
+      Dark mode : vignette noire inversée pour préserver l'effet. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(
+    ellipse 110% 90% at center,
+    transparent 38%,
+    transparent 58%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+}
+body.dark-mode::before {
+  background: radial-gradient(
+    ellipse 110% 90% at center,
+    transparent 38%,
+    transparent 58%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+/* Mobile : vignette un peu plus douce (sinon trop marquée sur petit écran). */
+@media (max-width: 520px) {
+  body::before {
+    background: radial-gradient(
+      ellipse 115% 95% at center,
+      transparent 44%,
+      transparent 64%,
+      rgba(255, 255, 255, 0.32) 100%
+    );
+  }
+  body.dark-mode::before {
+    background: radial-gradient(
+      ellipse 115% 95% at center,
+      transparent 44%,
+      transparent 64%,
+      rgba(0, 0, 0, 0.42) 100%
+    );
+  }
+}
+
 /* ══ Atténuation du grain sur mobile ═══════════════════════════════════════
    5ᵉ pass : on attaque le PROBLÈME RACINE de l'effet "pixel". À 24px de tuile
    sur écran Retina, le SVG d'origine (baseFrequency 1.4, numOctaves 3) a tant
