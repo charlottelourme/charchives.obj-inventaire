@@ -5643,11 +5643,41 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
   font-size: 15px;
 }
 
-/* ── Card price (legacy placeholder — now defined above) ── */
+/* ── Modal tabs (Fiche publique / Privé / Paramètres) ─────────────────────────
+   V24 — Charte éditoriale : plus de cases, plus de bordures. Juste du texte
+   dans la même famille que la nav principale, états couleur seulement. */
+.modal-tabs {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  padding: 2px 4px 12px;
+  border: 0;
+  background: transparent;
+}
+.modal-tab {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0;
+  font-family: 'Compagnon', monospace;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--text-3);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: color .18s ease;
+  box-shadow: none !important;
+  outline: none;
+}
+.modal-tab:hover { color: var(--text-2); }
+.modal-tab.active { color: var(--text); }
 .modal-tab-settings {
   margin-left: auto;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 13px;
 }
 .modal-tab-settings.active { color: var(--text); }
 .tab-pane { display: block; }
@@ -5823,12 +5853,22 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
   background: transparent;
   color: var(--text);
 }
+/* V24 — État sélectionné = étiquette (fond sombre, texte clair), cohérent avec
+   le menu page d'accueil (« Catalogue »). Fini le changement de poids seul
+   qui pouvait synthétiser un faux italique selon la font. */
 .attr-chip.selected {
-  background: transparent;
+  background: var(--text) !important;
   border: none;
-  color: var(--text);
-  font-weight: 600;
+  color: var(--bg) !important;
+  font-weight: 400;
+  font-style: normal !important;
   text-decoration: none;
+  padding: 4px 10px;
+  text-shadow: none !important;   /* on tue le halo global, inutile sur fond plein */
+}
+body.dark-mode .attr-chip.selected {
+  background: var(--text) !important;
+  color: var(--bg) !important;
 }
 
 /* Univers chips */

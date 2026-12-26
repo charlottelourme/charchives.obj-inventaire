@@ -8744,13 +8744,18 @@ async function _analyzeAndFillForm(filename) {
         motifs: 'motifs'
       };
       Object.entries(attrMap).forEach(([aiKey, stateKey]) => {
-        const vals = data.attributes[aiKey];
-        if (!vals || !vals.length) return;
+        let vals = data.attributes[aiKey];
+        // V24 — L'IA renvoie parfois une string ("céramique") au lieu d'un
+        // array (["céramique"]). On normalise : string → [string], valeur
+        // tombante → []. Évite TypeError « vals.map is not a function ».
+        if (typeof vals === 'string') vals = vals.trim() ? [vals.trim()] : [];
+        if (!Array.isArray(vals) || !vals.length) return;
         const def = ATTRIBUTES_DEF[stateKey];
         if (!def) return;
         const available = def.options || [];
         // Match fuzzy sur les options disponibles
         const matched = vals
+          .filter(v => typeof v === 'string' && v.trim())
           .map(v => available.find(opt =>
             opt.toLowerCase() === v.toLowerCase() ||
             opt.toLowerCase().includes(v.toLowerCase()) ||
@@ -9613,6 +9618,7 @@ function _cutoutCardHTML() {
   } else if (cutout) {
     thumb = `<img src="${photoUrl(cutout)}" alt="PNG détouré" draggable="false">`;
     actions = `
+      <button class="photo-btn cutout-crop" title="Recadrer le PNG détouré"><span class="photo-btn-label">Recadrer</span></button>
       <button class="photo-btn cutout-refine" title="Corriger le détourage à la gomme / restaurer"><span class="photo-btn-label">Retoucher</span></button>
       <button class="photo-btn cutout-redo" title="Relancer le détourage IA depuis la photo principale"><span class="photo-btn-label">Re-détourer</span></button>
       <button class="photo-btn cutout-lasso" title="Entourer l'objet au doigt ou à la souris"><span class="photo-btn-label">Lasso</span></button>
@@ -9639,6 +9645,32 @@ function _bindCutoutCard(root) {
     e.stopPropagation();
     const first = state.editPhotos[0];
     if (first) _runAutoDetourInBackground({ filename: first });
+  });
+  // V24 — Recadrer le PNG détouré (même cropper que la photo de base, isPng
+  // conservé pour préserver la transparence).
+  card.querySelector('.cutout-crop')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const current = state.editCutout;
+    if (!current) return;
+    const session = state._editSession;
+    openCropper(photoUrl(current), async (croppedBlob) => {
+      const file = new File([croppedBlob], `cutout_crop_${Date.now()}.png`, { type: 'image/png' });
+      try {
+        const { filenames } = await api.uploadPhotos([file]);
+        const ref = filenames?.[0];
+        if (!ref) return;
+        if (session !== state._editSession) {
+          api.post('/api/remove-photo', { ref }).catch(() => {});
+          return;
+        }
+        const old = state.editCutout;
+        state.editCutout = ref;
+        if (old && old !== ref) api.post('/api/remove-photo', { ref: old }).catch(() => {});
+        renderPhotos();
+      } catch (err) {
+        console.warn('[cutout-crop] upload failed:', err?.message || err);
+      }
+    });
   });
   card.querySelector('.cutout-clear')?.addEventListener('click', e => {
     e.stopPropagation();
