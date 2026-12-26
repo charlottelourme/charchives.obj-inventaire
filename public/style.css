@@ -690,7 +690,7 @@ body.verbe-active .search-bar {
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .24em;
   color: var(--text-3); /* monochrome */
   opacity: .75;
@@ -715,7 +715,7 @@ body.verbe-active .search-bar {
   font-family: 'Compagnon', monospace;
   font-size: 10.5px;
   font-weight: 400;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .08em;
   color: var(--text-3);
   cursor: pointer;
@@ -761,8 +761,9 @@ header.global-header {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: transparent !important;
-  background-color: transparent !important;
+  /* V26 — socle opaque. Fini la transparence qui laissait passer les objets. */
+  background: var(--bg) !important;
+  background-color: var(--bg) !important;
   border-bottom: none !important;
   box-shadow: none !important;
   width: 100% !important;
@@ -1951,7 +1952,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .09em;
   color: var(--text-3);
   white-space: nowrap;
@@ -2024,7 +2025,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   box-shadow: none;
   font-size: 10px;
   font-family: 'Compagnon', monospace;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .05em;
   color: var(--text-2);
   background: transparent;
@@ -2341,7 +2342,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .22em;
   opacity: .5;
   text-align: center;
@@ -2354,7 +2355,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .24em;
   opacity: .4;
 }
@@ -2395,7 +2396,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .22em;
   opacity: .4;
   flex-shrink: 0;
@@ -2429,7 +2430,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .10em;
   color: var(--text-3);
   width: var(--label-w);
@@ -2520,7 +2521,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-size: 9px;
   font-weight: 600;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   background: none;
   border: none;
@@ -2546,7 +2547,7 @@ body.dark-mode .card:hover .card-thumb-area--cutout .card-thumb { filter: none !
   font-size: 11px;
   font-weight: 400;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   background: none;
   border: none;
@@ -2594,7 +2595,7 @@ body.dark-mode .typo-filter-bar { border-bottom-color: var(--border); }
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .08em;
   color: var(--text-3);
   background: transparent;
@@ -2618,7 +2619,7 @@ body.dark-mode .typo-filter-bar { border-bottom-color: var(--border); }
   padding: 5px 14px;
   font-size: 10px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .08em;
   background: transparent;
   color: var(--text-3);
@@ -2659,7 +2660,7 @@ body.dark-mode .typo-filter-bar { border-bottom-color: var(--border); }
 .sfb-pill-sm {
   font-size: 9.5px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .08em;
   padding: 4px 10px;
   border: none;
@@ -2902,7 +2903,7 @@ body.dark-mode .sfb-pill-selection.active .ast-icon.sel-ast .ast-s { stroke: var
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .07em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 2px 8px;
   border-radius: 0;
   line-height: 1.6;
@@ -3315,7 +3316,7 @@ body.dark-mode .form-intent-band {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 3px 7px;
   border-radius: 2px;
   z-index: 2;
@@ -3394,7 +3395,7 @@ body.dark-mode .form-intent-band {
   font-family: 'Compagnon', monospace;
   font-size: 8.5px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .07em;
   color: var(--text-2);
   line-height: 1;
@@ -3598,7 +3599,7 @@ body.dark-mode .form-intent-band {
 .section-label {
   font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .06em;
   color: var(--text-3);
   margin-bottom: 12px;
@@ -3624,7 +3625,7 @@ body.dark-mode .form-intent-band {
   font-size: 10px;
   font-weight: 400;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   margin-right: 8px;
 }
@@ -3653,7 +3654,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 .cal-h-toolbar-title {
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .16em;
   color: var(--text-3);
 }
@@ -3743,7 +3744,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
   font-size: 10px;
   font-weight: 500;
   color: var(--text-3);
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .06em;
   transition: background .1s, border-color .1s, color .1s;
   text-align: center;
@@ -3831,7 +3832,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
   padding: 0 2px;
   font-size: 7.5px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
   text-align: center;
@@ -4171,7 +4172,7 @@ body.con-fullscreen #gridView.inv-constellation-mode .inv-con-toolbar button {
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   opacity: 0;
   transition: opacity 0.15s, color 0.2s;
@@ -5428,7 +5429,7 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
 .stats-section-label {
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .18em;
   color: var(--text-3);
   border-bottom: 1px solid var(--border-light);
@@ -5467,7 +5468,7 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
   font-size: 9px;
   color: var(--text-3);
   margin-top: 10px;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   font-weight: 500;
 }
@@ -5503,7 +5504,7 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
 .stats-bubble-name {
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .1em;
   opacity: .7;
 }
@@ -5525,7 +5526,7 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .09em;
   pointer-events: none;
   user-select: none;
@@ -5551,7 +5552,7 @@ body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
   font-size: 11px;
   font-weight: 500;
   color: var(--text-2);
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .07em;
 }
 .stats-grad-bar-count {
@@ -5921,7 +5922,7 @@ body.dark-mode .attr-chip.selected {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: rgba(var(--noir-rgb),.5);
   text-align: center;
   line-height: 1.3;
@@ -5958,7 +5959,7 @@ body.dark-mode .attr-chip.selected {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .1em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-2);
   text-align: center;
   padding: 5px 0 4px;
@@ -6065,7 +6066,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text);
 }
 .canvas-editor-close {
@@ -6188,7 +6189,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 8px 24px;
   cursor: pointer;
   transition: opacity .15s;
@@ -6382,7 +6383,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   margin-bottom: 8px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .05em;
   color: var(--text-2);
 }
@@ -6501,7 +6502,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .05em;
   color: var(--text-2);
   user-select: none;
@@ -6666,7 +6667,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
 .sm-site-title-field label {
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .1em;
   color: var(--text-3);
   white-space: nowrap;
@@ -6696,7 +6697,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .1em;
   color: var(--text-2);
   user-select: none;
@@ -6712,7 +6713,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .1em;
   color: var(--text-2);
   padding: 0 2px;
@@ -6741,7 +6742,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   font-size: 11px;
   font-weight: 600;
   color: var(--text-2);
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .06em;
   white-space: nowrap;
   min-width: 54px;
@@ -6862,7 +6863,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
 }
 .sm-color-label {
   font-size: 9px;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .06em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -6907,8 +6908,10 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   left: 0;
   right: 0;
   z-index: 98;
-  background: transparent !important;
-  background-color: transparent !important;
+  /* V26 — socle opaque (comme prévu dans CLAUDE.md §5). Les cartes ne passent
+     plus en transparence sous le footer. */
+  background: var(--bg) !important;
+  background-color: var(--bg) !important;
   border-top: none;
   box-shadow: none;
   /* Grille Absolue : alignement latéral commun avec header et main */
@@ -6922,7 +6925,7 @@ body.dark-mode .canvas-editor-overlay { background: var(--bg); }
   box-sizing: border-box;
 }
 body.dark-mode .global-footer {
-  background: transparent !important;
+  background: var(--bg) !important;
   border-top: none;
 }
 
@@ -6973,7 +6976,7 @@ body.dark-mode .global-footer {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   padding-right: 12px;
   white-space: nowrap;
@@ -6990,7 +6993,7 @@ body.dark-mode .global-footer {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .10em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   cursor: pointer;
   text-decoration: none;
@@ -7015,7 +7018,7 @@ body.dark-mode .global-footer {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 4px 12px;
   color: var(--text-3);
   border-bottom: none;
@@ -7287,7 +7290,7 @@ body { padding-bottom: 64px; }
     width: 100%;
     font-size: 10px !important;
     letter-spacing: .16em !important;
-    text-transform: uppercase;
+    text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
     color: var(--text-3);
     margin-bottom: 0;
     padding: 8px 0 !important;
@@ -7931,7 +7934,7 @@ main { padding-bottom: 44px; }
   width: 100%;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
   padding: 2px 0;
@@ -7974,7 +7977,7 @@ main { padding-bottom: 44px; }
   font-family: 'Compagnon', monospace;
   font-size: 9.5px;     /* aligné sur .sfb-pill-sm et .mf-btn */
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .08em;
   color: var(--text-3);
   text-decoration: underline;
@@ -7995,7 +7998,7 @@ main { padding-bottom: 44px; }
   font-size: 9.5px;    /* aligné sur .sfb-pill-sm */
   font-weight: 500;    /* idem */
   letter-spacing: .08em; /* idem */
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 4px 10px;   /* idem */
   border: none;
   border-radius: 9999px;
@@ -8407,7 +8410,7 @@ body.dark-mode .subcat-chip.selected { color: var(--noir); }
 .attr-group-header span {
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
   white-space: nowrap;
@@ -8415,7 +8418,7 @@ body.dark-mode .subcat-chip.selected { color: var(--noir); }
 .form-group-label {
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
   padding: 6px 0 4px;
@@ -8443,7 +8446,7 @@ body.dark-mode .subcat-chip.selected { color: var(--noir); }
   background: transparent;
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
   padding: 2px 4px;
@@ -9008,7 +9011,7 @@ body.dark-mode .portrait-info-col:hover::-webkit-scrollbar-thumb { background: r
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .18em;
   color: var(--text-3);
   margin-bottom: 12px;
@@ -9035,7 +9038,7 @@ body.dark-mode .portrait-info-col:hover::-webkit-scrollbar-thumb { background: r
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .1em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 12px 32px;
   border: 1px solid var(--border);
   background: transparent;
@@ -9625,7 +9628,7 @@ body.dark-mode .trios-slot-wrap.auto.locked > .card {
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .1em;
   color: var(--text-3);
   padding: 9px 20px;
@@ -9728,7 +9731,7 @@ body.dark-mode .trios-slot-wrap.auto.locked > .card {
   font-size: 11px;
   font-weight: 500;
   letter-spacing: .04em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   background: var(--tag-bg);
   border-bottom: 1px solid var(--border);
   transition: background .3s;
@@ -9890,7 +9893,7 @@ body.dark-mode .trios-slot-wrap.auto.locked > .card {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: .05em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   cursor: pointer;
   color: var(--text-2);
   border-radius: 2px;
@@ -10149,7 +10152,7 @@ body.dark-mode .card-bookmark-btn.bookmarked .ast-icon .ast-s { stroke: var(--no
 .trios-saved-label {
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .18em;
   color: var(--text-3);
 }
@@ -10247,7 +10250,7 @@ body.dark-mode .card-bookmark-btn.bookmarked .ast-icon .ast-s { stroke: var(--no
 .con-panier-title {
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .16em;
   color: var(--text-3);
 }
@@ -10465,7 +10468,7 @@ body {
 .bc-sep {
   font-size: 9px;
   letter-spacing: .18em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
 }
 
 /* Pills UI — Cutive Mono à taille lisible */
@@ -10571,7 +10574,7 @@ body.dark-mode .portrait-title { color: var(--text); }
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   color: var(--text-3);
 }
@@ -10579,7 +10582,7 @@ body.dark-mode .portrait-title { color: var(--text); }
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 3px 8px;
   border: 1px solid var(--border);
   background: transparent;
@@ -10777,7 +10780,7 @@ body.dark-mode .fs-panel {
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   letter-spacing: .16em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   margin-bottom: 10px;
 }
@@ -10866,7 +10869,7 @@ body.dark-mode .hd-panel {
   font-family: 'Compagnon', monospace;
   font-size: 12px;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text);
   cursor: pointer;
   border-bottom: 1px solid var(--border-light);
@@ -11002,7 +11005,7 @@ body.dark-mode .mfn-row-tools { border-top-color: var(--border, #27272A); }
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 6px 10px;
   color: var(--text-3);
   background: none;
@@ -11134,7 +11137,7 @@ body.dark-mode .trios-tabs-nav { border-bottom-color: var(--border); }
   font-family: 'Compagnon', monospace;
   font-size: 11px;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
 }
 @media (max-width: 520px) {
   /* Toolbar : ligne unique compacte avec les 2 selects "Trier" + "Statut" ── */
@@ -11223,7 +11226,7 @@ body.dark-mode .section-header {
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .14em;
   color: var(--text-3);
 }
@@ -11237,7 +11240,7 @@ body.dark-mode .section-header {
   font-size: 10px;
   font-weight: 500;
   letter-spacing: .06em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 5px 14px;
   border: 1px solid var(--border);
   border-radius: 0;
@@ -11400,7 +11403,7 @@ body[data-view="diorama"] header {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   cursor: pointer;
   margin-left: 6px;
   transition: background .12s, color .12s;
@@ -11475,7 +11478,7 @@ body[data-view="diorama"] header {
   font-family: 'Compagnon', monospace;
   font-size: 9px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .14em;
   color: var(--text-3);
 }
@@ -12522,7 +12525,7 @@ body.dark-mode .inv-dd-panel::after {
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   width: auto !important;
   min-width: 0 !important;
@@ -12580,7 +12583,7 @@ body.dark-mode .inv-dd-panel::after {
   font-family: 'Compagnon', monospace;
   font-size: 10px;
   letter-spacing: 0.07em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   background: transparent;
   border: none;
   color: var(--text-3);
@@ -13350,7 +13353,7 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   gap: 8px;
 }
 .bug-history-count {
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-style: normal;
   font-size: 11px;
   letter-spacing: .14em;
@@ -13373,10 +13376,10 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
 .bug-field { display: block; margin-bottom: 16px; }
 .bug-field-label {
   display: block;
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 10px;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
   margin-bottom: 8px;
 }
@@ -13387,7 +13390,7 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 13px;
   line-height: 1.5;
   resize: vertical;
@@ -13409,12 +13412,12 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 11px;
 }
 .bug-ctx-key {
   color: var(--text-3);
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   letter-spacing: .12em;
   min-width: 90px;
 }
@@ -13433,10 +13436,10 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   background: transparent;
   border: 1px solid var(--border);
   padding: 5px 10px;
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 10px;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-2);
   cursor: pointer;
   border-radius: 0;
@@ -13494,17 +13497,17 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   color: var(--text);
 }
 .bug-item-date {
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 10px;
   letter-spacing: .12em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3);
 }
 .bug-badge {
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 9px;
   letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   padding: 2px 6px;
   border: 1px solid var(--border);
 }
@@ -13512,7 +13515,7 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
 .bug-badge-resolved { color: #556B58; border-color: #556B58; }
 .bug-item-desc {
   margin: 0;
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-2);
@@ -13550,7 +13553,7 @@ body.dark-mode .bug-fab:hover { color: var(--text); }
   background: var(--text);
   color: var(--bg);
   padding: 10px 14px;
-  font-family: 'Cutive Mono', monospace;
+  font-family: 'Compagnon', monospace;  /* V26 — Cutive Mono purgée, Compagnon partout */
   font-size: 11px;
   letter-spacing: .08em;
   max-width: 320px;
@@ -13721,7 +13724,7 @@ body.dark-mode .oracle-tab.active { color: var(--text, #F4F4F5); }
   font-weight: 400;
   font-size: 10px;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3, #A1A1AA);
   opacity: 0.55;
   user-select: none;
@@ -13769,7 +13772,7 @@ body.dark-mode .oracle-tab.active { color: var(--text, #F4F4F5); }
   font-weight: 400;
   font-size: 10px;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3, #A1A1AA);
   margin-bottom: 14px;
   opacity: 0.75;
@@ -13944,7 +13947,7 @@ body.dark-mode .oracle-wordbox-word:focus-visible {
   font-weight: 400;
   font-size: 11px;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3, #A1A1AA);
   padding: 8px 4px;
   transition: color .2s ease;
@@ -14011,7 +14014,7 @@ body.dark-mode .oracle-action-archive { color: var(--text, #F4F4F5); }
   font-weight: 400;
   font-size: 11px;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3, #A1A1AA);
   opacity: 0.7;
 }
@@ -14085,7 +14088,7 @@ body.dark-mode .reminiscence-row:focus-visible {
   font-weight: 400;
   font-size: 10px;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;    /* V26 — règle CLAUDE.md §4, casse normale partout */
   color: var(--text-3, #A1A1AA);
   white-space: nowrap;
   opacity: 0.75;

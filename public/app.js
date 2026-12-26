@@ -1612,14 +1612,20 @@ function setView(v, _silent = false) {
   // Reflet de l'état de vue dans le DOM — utilisé par CSS (ex: bouton flottant Inventaire only)
   document.body.dataset.view = v;
 
+  // V26 — Archives partage le conteneur gridWrapper avec la pluie du Catalogue :
+  // le filtre `state.view === 'archives'` dans getFiltered() ne garde que les
+  // itemStatus === 'Vendu'. On déduplique les ids pour que gridWrapper ne soit
+  // pas caché par une boucle qui le viserait deux fois.
   const views = {
     grid: 'gridWrapper', derive: 'deriveView',
     trios: 'triosView',  diorama: 'dioramaView',
-    calendar: 'calendarView', catalogue: 'catalogueView', stats: 'statsView'
+    calendar: 'calendarView', catalogue: 'catalogueView', stats: 'statsView',
+    archives: 'gridWrapper'
   };
-  Object.entries(views).forEach(([k, id]) => {
+  const visibleId = views[v];
+  new Set(Object.values(views)).forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.style.display = k === v ? '' : 'none';
+    if (el) el.style.display = id === visibleId ? '' : 'none';
   });
 
   // .fan-tag inclus : sinon chaque étiquette visitée restait noire (une seule active à la fois).

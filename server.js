@@ -111,9 +111,12 @@ function _isAdminReq(req) {
                 || (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   return !!provided && _safeEqual(provided, ADMIN_PASSWORD);
 }
+// V26 — _publicView retire aussi depotVente et depotVenteName (le prénom
+// d'une déposante était exposé au niveau racine). Le cadenas déverrouillé
+// (requête admin) les reçoit comme avant.
 function _publicView(c) {
-  if (!c || typeof c !== 'object' || !('private' in c)) return c;
-  const { private: _hidden, ...rest } = c;
+  if (!c || typeof c !== 'object') return c;
+  const { private: _hidden, depotVente: _dv, depotVenteName: _dvn, ...rest } = c;
   return rest;
 }
 
