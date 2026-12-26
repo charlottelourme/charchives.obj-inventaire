@@ -9126,7 +9126,8 @@ async function _cropValidate() {
 function openCropper(source, onCrop) {
   if (!_crop.overlay) _cropInit();
   _crop._onCrop = onCrop;
-  _crop.ratio   = 'free';
+  // V25 — Ratio 4:5 (Instagram) par défaut. Cf. §16 CLAUDE.md.
+  _crop.ratio   = 0.8;
   _crop.selW = 0; _crop.selH = 0;
   // ── SWITCH DE MODALE ────────────────────────────────────────────────────
   // On masque la modale parente (#editModal — fiche objet) pendant que le
@@ -9143,7 +9144,10 @@ function openCropper(source, onCrop) {
   _crop.isPng = typeof source === 'string'
     ? /\.png(\?|#|$)/i.test(source)
     : (source instanceof File && source.type === 'image/png');
-  document.querySelectorAll('[data-ratio]').forEach(b => b.classList.toggle('active', b.dataset.ratio === 'free'));
+  // V25 — bouton 4:5 par défaut actif (fallback : premier bouton si absent).
+  const ratioBtns = Array.from(document.querySelectorAll('[data-ratio]'));
+  ratioBtns.forEach(b => b.classList.remove('active'));
+  (ratioBtns.find(b => b.dataset.ratio === '0.8') || ratioBtns[0])?.classList.add('active');
 
   const img  = new Image();
   img.onload = () => {
@@ -9159,10 +9163,19 @@ function openCropper(source, onCrop) {
     _crop.canvas.height = cH;
     // Image centrée (letterbox)
     _crop.imgX = 0; _crop.imgY = 0; _crop.imgW = cW; _crop.imgH = cH;
-    // Sélection initiale = 80% de l'image
-    const margin = Math.min(cW, cH) * .1;
-    _crop.selX = margin; _crop.selY = margin;
-    _crop.selW = cW - margin*2; _crop.selH = cH - margin*2;
+    // V25 — Sélection initiale = plus grand rectangle 4:5 centré dans l'image.
+    const r = typeof _crop.ratio === 'number' ? _crop.ratio : 0.8;
+    let selW, selH;
+    if (cW / cH > r) {
+      selH = cH * 0.9;
+      selW = selH * r;
+    } else {
+      selW = cW * 0.9;
+      selH = selW / r;
+    }
+    _crop.selW = selW; _crop.selH = selH;
+    _crop.selX = (cW - selW) / 2;
+    _crop.selY = (cH - selH) / 2;
     _cropDraw();
     _crop.overlay.style.display = 'flex';
   };
