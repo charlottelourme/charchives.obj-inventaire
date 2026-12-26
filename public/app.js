@@ -79,7 +79,7 @@ const PAGE_DESCRIPTIONS_DEFAULTS = {
   triptyque:     'Sélection et composition de trois objets en regard.',
   diorama:       'Mise en scène d\'objets dans des intérieurs d\'archives.',
   oracle:        'Confiez une pensée. Trois objets entrent en résonance.',
-  parametres:    'Gérez vos catégories, typologies et duotones.',
+  parametres:    'Les coulisses : verbes, familles, couleurs.',
 };
 // Proxy rétrocompat : PAGE_DESCRIPTIONS.xxx retourne l'override utilisateur si défini
 const PAGE_DESCRIPTIONS = new Proxy({}, {
@@ -644,6 +644,71 @@ function photoUrl(ref) {
   return `/uploads/${ref}`;
 }
 
+// ── Toast & demande : remplace alert() et confirm() avec le ton du site ───────
+// V28 — bandeau maison en bas d'écran, charte Compagnon, cassant la rupture de
+// ton des boîtes système. _toast('mot') pour un flash info. _ask('question', { ok, cancel })
+// renvoie une Promise<boolean>. Appuyer sur Entrée = OK, Échap = annuler.
+function _toast(msg, { kind = 'info', ms = 3400 } = '') {
+  let el = document.getElementById('_toastHost');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = '_toastHost';
+    document.body.appendChild(el);
+  }
+  const card = document.createElement('div');
+  card.className = `_toast _toast-${kind}`;
+  card.setAttribute('role', 'status');
+  card.setAttribute('aria-live', 'polite');
+  card.textContent = msg;
+  el.appendChild(card);
+  requestAnimationFrame(() => card.classList.add('_toast-in'));
+  const close = () => {
+    card.classList.remove('_toast-in');
+    setTimeout(() => card.remove(), 220);
+  };
+  card.addEventListener('click', close);
+  setTimeout(close, ms);
+}
+
+function _ask(question, { ok = 'Oui', cancel = 'Non' } = {}) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = '_ask-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="_ask-card">
+        <p class="_ask-q">${esc(question)}</p>
+        <div class="_ask-actions">
+          <button type="button" class="_ask-btn _ask-cancel">${esc(cancel)}</button>
+          <button type="button" class="_ask-btn _ask-ok">${esc(ok)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const okBtn = overlay.querySelector('._ask-ok');
+    const cancelBtn = overlay.querySelector('._ask-cancel');
+    const prevFocus = document.activeElement;
+    const done = (val) => {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (_) {}
+      resolve(val);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); done(false); }
+      if (e.key === 'Enter' && document.activeElement !== cancelBtn) { e.preventDefault(); done(true); }
+    };
+    document.addEventListener('keydown', onKey);
+    okBtn.addEventListener('click', () => done(true));
+    cancelBtn.addEventListener('click', () => done(false));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) done(false); });
+    requestAnimationFrame(() => {
+      overlay.classList.add('_ask-in');
+      okBtn.focus();
+    });
+  });
+}
+
 // ── Verbes & Typologies helpers ────────────────────────────────────────────────
 // Lit 'verbes' en priorité, 'categories' comme fallback rétrocompat
 function getVerbes() { return state.settings.verbes || state.settings.categories || []; }
@@ -717,14 +782,14 @@ function showStartingBanner(isRetry = false, attempt = 0) {
     const remaining = Math.max(0, 12 - attempt);
     el.innerHTML = `
       <div class="starting-icon">◎</div>
-      <div class="starting-title">Serveur en cours de démarrage${dots}</div>
-      <div class="starting-sub">Le serveur se réveille, merci de patienter. (${attempt}/12)</div>
+      <div class="starting-title">On réveille le grenier${dots}</div>
+      <div class="starting-sub">Patiente, ça arrive. (${attempt}/12)</div>
       <div class="starting-bar"><div class="starting-progress" style="width:${Math.min(100,(attempt/12)*100)}%"></div></div>`;
   } else {
     el.innerHTML = `
       <div class="starting-icon">◎</div>
-      <div class="starting-title">Chargement${dots}</div>
-      <div class="starting-sub">Connexion à la base de données…</div>`;
+      <div class="starting-title">Patiente${dots}</div>
+      <div class="starting-sub">On ouvre les tiroirs…</div>`;
   }
   el.style.display = 'flex';
 }
@@ -738,9 +803,9 @@ function showFatalBanner(msg) {
   const el = _getOrCreateStartBanner();
   el.innerHTML = `
     <div class="starting-icon" style="color:#D13F13">✕</div>
-    <div class="starting-title" style="color:#D13F13">Connexion impossible</div>
+    <div class="starting-title" style="color:#D13F13">Le serveur fait la sieste</div>
     <div class="starting-sub">${msg}</div>
-    <button class="starting-retry-btn" onclick="location.reload()">Réessayer</button>`;
+    <button class="starting-retry-btn" onclick="location.reload()">Recharger</button>`;
   el.style.display = 'flex';
 }
 
@@ -2526,7 +2591,7 @@ function renderInventoryRain(items) {
         </div>
       </div>
       <input type="search" class="rain-search-input" id="rainSearchInput"
-        placeholder="Rechercher" value="${esc(currentSearch)}" autocomplete="off">
+        placeholder="Chiner…" value="${esc(currentSearch)}" autocomplete="off">
     </div>`;
 
   // Message vide (plus de "pluie vide")
@@ -3280,19 +3345,19 @@ async function saveNote() {
     closeNoteModal();
     render();
   } catch(err) {
-    alert('Erreur lors de l\'enregistrement\u00a0: ' + err.message);
+    _toast('Ça a glissé. On réessaie ? — ' + err.message, { kind: 'warn' });
   }
 }
 
 async function deleteNote(id) {
-  if (!confirm('Supprimer cette note définitivement\u00a0?')) return;
+  if (!await _ask('Rayer cette note pour toujours\u00a0?', { ok: 'Oui, rayer', cancel: 'Non' })) return;
   try {
     await api.del(`/api/collections/${id}`);
     state.collections = state.collections.filter(c => c.id !== id);
     closeNoteModal();
     render();
   } catch(err) {
-    alert('Erreur\u00a0: ' + err.message);
+    _toast('Ça a glissé. On réessaie ? — ' + err.message, { kind: 'warn' });
   }
 }
 
@@ -4198,7 +4263,7 @@ function renderJournal(filtered) {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = btn.dataset.id;
-      if (!confirm('Retirer cette photo du Journal ?')) return;
+      if (!await _ask('Retirer cette photo du Journal\u00a0?', { ok: 'Oui, retirer', cancel: 'Non' })) return;
       try {
         await api.del(`/api/collections/${id}`);
         state.collections = state.collections.filter(c => c.id !== id);
@@ -5106,14 +5171,14 @@ function _dioRestoreComposition(id) {
   _dioToast(`Composition "${save.name}" restaurée`);
 }
 
-function _dioDeleteComposition(id) {
+async function _dioDeleteComposition(id) {
   const save = (state.diorama.savedCompositions || []).find(s => s.id === id);
   if (!save) return;
-  if (!confirm(`Supprimer la composition "${save.name}" ?`)) return;
+  if (!await _ask(`Oublier la composition « ${save.name} »\u00a0?`, { ok: 'Oui, oublier', cancel: 'Non' })) return;
   state.diorama.savedCompositions = (state.diorama.savedCompositions || []).filter(s => s.id !== id);
   _dioSave();
   _dioRenderGallery();
-  _dioToast('Composition supprimée');
+  _dioToast('Composition oubliée');
 }
 
 // Crée un élément `.diorama-lib-item` cliquable + draggable pour la sidebar.
@@ -5395,7 +5460,7 @@ async function _dioRenderDecorBar(decBar, backdrop /*, _unused */) {
       // Supprime le slot (pour remplacer un fond : supprimer + ré-ajouter via le +).
       cell.querySelector('.dio-slot-del').addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!confirm(`Supprimer le fond du slot ${i + 1} ?`)) return;
+        if (!await _ask(`Vider le slot ${i + 1}\u00a0?`, { ok: 'Oui, vider', cancel: 'Non' })) return;
         await _dioSlotDelete(id);
         if (_dioSlotURLs.has(id)) { URL.revokeObjectURL(_dioSlotURLs.get(id)); _dioSlotURLs.delete(id); }
         _dioToast(`Slot ${i + 1} vidé`);
@@ -5417,7 +5482,7 @@ async function _dioRenderDecorBar(decBar, backdrop /*, _unused */) {
           _dioRenderDecorBar(decBar, backdrop);
         } catch (err) {
           console.warn('IDB save failed:', err);
-          alert('Impossible de sauvegarder : ' + err.message);
+          _toast('Ça a glissé. On réessaie ? — ' + err.message, { kind: 'warn' });
         }
       });
     }
@@ -6018,7 +6083,7 @@ function catalogueSelectAll(checked) {
 
 function cataloguePrint() {
   const selected=new Set([...document.querySelectorAll('.cat-row-check:checked')].map(c=>c.dataset.id));
-  if (!selected.size) { alert('Sélectionnez au moins un objet.'); return; }
+  if (!selected.size) { _toast('Il en faut au moins un.', { kind: 'warn' }); return; }
   const items=state.collections.filter(c=>selected.has(c.id));
   const groups=new Map();
   getCategoryOrder().forEach(c=>groups.set(c,[]));
@@ -6356,7 +6421,7 @@ function openDetail(id) {
         <div class="portrait-attr-pills">${(c.univers||[]).map(u=>`<span class="portrait-attr-pill portrait-pill-univers">${esc(u)}</span>`).join('')}</div>
        </div>` : '';
   const kwHTML = (c.keywords||[]).length
-    ? `<div class="portrait-attr-row"><span class="portrait-attr-label">Tags</span>
+    ? `<div class="portrait-attr-row"><span class="portrait-attr-label">Mots-clés</span>
         <div class="portrait-attr-pills">${(c.keywords||[]).map(k=>`<span class="portrait-attr-pill">${esc(k)}</span>`).join('')}</div>
        </div>` : '';
 
@@ -8665,7 +8730,7 @@ async function saveCollection(asDraft = false) {
     // Détourage encore en cours → on l'attend (max 2 min) pour ne pas perdre le PNG
     if (state._detouringCutout && state._cutoutPromise) {
       const label = saveBtn?.textContent;
-      if (saveBtn) saveBtn.textContent = 'Détourage en cours…';
+      if (saveBtn) saveBtn.textContent = 'Coup de ciseaux…';
       await Promise.race([
         state._cutoutPromise.catch(() => {}),
         new Promise(r => setTimeout(r, 120000))
@@ -8737,7 +8802,7 @@ async function saveCollection(asDraft = false) {
 
   } catch (err) {
     console.error('Erreur sauvegarde:', err);
-    alert(`Impossible d'enregistrer : ${err.message}`);
+    _toast(`Ça a glissé. On réessaie ? — ${err.message}`, { kind: 'warn' });
   } finally {
     if (saveBtn)  saveBtn.disabled  = false;
     if (draftBtn) draftBtn.disabled = false;
@@ -8746,7 +8811,7 @@ async function saveCollection(asDraft = false) {
 
 async function deleteCollection() {
   if (!state.editId) return;
-  if (!confirm('Supprimer cet objet définitivement ?')) return;
+  if (!await _ask('Le faire disparaître pour de bon\u00a0?', { ok: 'Oui, adieu', cancel: 'Non, je le garde' })) return;
   await api.del(`/api/collections/${state.editId}`);
   state.collections = state.collections.filter(c=>c.id!==state.editId);
   closeEdit(); render();
@@ -9781,7 +9846,7 @@ function _bindCutoutCard(root) {
     if (typeof window.openLasso !== 'function') return;
     const isNappe = ref => /nappe/i.test(String(ref || ''));
     const photos = state.editPhotos.slice();
-    if (!photos.length) { alert('Ajoutez d\'abord une photo.'); return; }
+    if (!photos.length) { _toast('Ajoute d\'abord une photo.', { kind: 'warn' }); return; }
     // photo proposée d'abord : celle du dernier détourage, sinon la première
     // qui n'est ni une nappe blanche ni un PNG ; une bande permet d'en changer.
     let start = photos.indexOf(state.editCutoutSource);
@@ -10708,7 +10773,7 @@ function _applyMatieresBrutesPalette() {
   if (!state.settingsDraft) return;
   const verbes = state.settingsDraft.verbes || [];
   if (verbes.length === 0) {
-    alert('Aucune intention définie. Créez d\'abord des intentions.');
+    _toast('Pas encore de verbe. Invente le premier.', { kind: 'warn' });
     return;
   }
   const n = Math.min(verbes.length, PALETTE_MATIERES_BRUTES.length);
@@ -10725,7 +10790,7 @@ function _applyMatieresBrutesPalette() {
     // Ré-attacher les listeners du panneau
     if (typeof bindSmVerbes === 'function') bindSmVerbes();
   }
-  alert(`Palette "Matières Brutes" appliquée sur ${n} intention${n > 1 ? 's' : ''}. Cliquez sur "Enregistrer" pour persister.`);
+  _toast(`Matières Brutes posées sur ${n} verbe${n > 1 ? 's' : ''}. Garde-les en enregistrant.`);
 }
 
 function smVerbesHTML(draft) {
@@ -11124,8 +11189,8 @@ function bindSmModal() {
     renderSettingsModal();
   });
   // ── Bouton "Appliquer palette Matières Brutes" ──
-  body.querySelector('#sm-apply-matieres-brutes')?.addEventListener('click', () => {
-    if (!confirm('Appliquer la palette « Matières Brutes » sur les 7 premières intentions ?\n\nLes couleurs actuelles seront écrasées (vous pourrez encore les modifier avant d\'enregistrer).')) return;
+  body.querySelector('#sm-apply-matieres-brutes')?.addEventListener('click', async () => {
+    if (!await _ask('Poser « Matières Brutes » sur les 7 premiers verbes\u00a0? Les couleurs actuelles seront écrasées (encore modifiables avant d\'enregistrer).', { ok: 'Oui, poser', cancel: 'Non' })) return;
     const verbes = draft.verbes || [];
     const n = Math.min(verbes.length, PALETTE_MATIERES_BRUTES.length);
     for (let i = 0; i < n; i++) {
@@ -12140,7 +12205,7 @@ function bindEvents() {
   document.getElementById('hdSettingsBtn')?.addEventListener('click', () => { closeDrawer(); openSettingsModal(); });
   document.getElementById('hdBatchDetourBtn')?.addEventListener('click', () => { closeDrawer(); openBatchDetourPanel(); });
   document.getElementById('hdDarkBtn')?.addEventListener('click', () => { closeDrawer(); toggleDarkMode(); });
-  document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); /* A propos : à implémenter */ alert('chacharlatan · brocante d\'auteur'); });
+  document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); _toast('chacharlatan · brocante d\'auteur'); });
 
   // ── Note Modal — Intercalaires narratifs (création réservée au Journal) ──
   document.getElementById('noteModalClose').addEventListener('click', closeNoteModal);
@@ -12489,8 +12554,8 @@ function bindEvents() {
     if (btn) {
       btn.disabled = true;
       btn.textContent = files.length > 1
-        ? `Upload en cours… (${files.length} photos)`
-        : 'Upload en cours…';
+        ? `${files.length} photos montent au grenier…`
+        : 'Une photo monte au grenier…';
     }
     try {
       // Upload via l'API existante (le serveur renvoie { filenames })
@@ -12513,7 +12578,7 @@ function bindEvents() {
       render();                             // re-render Journal
     } catch (err) {
       console.error('Upload journal photo failed:', err);
-      alert('Échec de l\'upload. Réessaie.');
+      _toast('Les photos ont glissé. On réessaie ?', { kind: 'warn' });
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -13447,8 +13512,8 @@ function _bindBugReport() {
     const allSelected = all.length > 0 && all.every(b => b.selected);
     _bugSelectAll(!allSelected);
   });
-  document.getElementById('bugHistoryClear')?.addEventListener('click', () => {
-    if (!confirm('Supprimer tout l\'historique des bugs ? Cette action est irréversible.')) return;
+  document.getElementById('bugHistoryClear')?.addEventListener('click', async () => {
+    if (!await _ask('Chasser toutes les bestioles\u00a0? Cette action est sans retour.', { ok: 'Oui, chasser', cancel: 'Non' })) return;
     _bugSave([]);
     _renderBugHistory();
   });

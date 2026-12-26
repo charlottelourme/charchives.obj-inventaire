@@ -16353,3 +16353,129 @@ body.dark-mode .rain-item .rain-grain {
   .hd-item { min-height: 44px; }
   .hd-close { min-width: 44px; min-height: 44px; }
 }
+
+/* ══ V28 — Toast et modale _ask (remplacent alert() / confirm()) ═══════════════
+   Charte Compagnon, pas de fond coloré criard. Le toast glisse par le bas,
+   la modale _ask est un petit carré brutaliste centré avec deux boutons
+   étiquette noir/transparent. */
+#_toastHost {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0) + 72px);
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+._toast {
+  pointer-events: auto;
+  font-family: 'Compagnon', monospace;
+  font-size: 14px;
+  color: var(--bg);
+  background: var(--text);
+  padding: 10px 16px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+._toast-in { opacity: 1; transform: translateY(0); }
+._toast-warn { background: #B05B3F; color: #FFF5EE; }
+._toast-error { background: #7A2E1E; color: #FFF5EE; }
+
+._ask-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+._ask-in { opacity: 1; }
+._ask-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 24px 28px 20px;
+  max-width: 420px;
+  width: 100%;
+  font-family: 'Compagnon', monospace;
+}
+._ask-q {
+  margin: 0 0 20px 0;
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.4;
+}
+._ask-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+._ask-btn {
+  font-family: 'Compagnon', monospace;
+  font-size: 14px;
+  padding: 8px 16px;
+  min-height: 44px;
+  min-width: 80px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  transition: color .16s ease;
+}
+._ask-btn:hover { color: var(--text-2); }
+._ask-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+._ask-ok {
+  background: var(--text);
+  color: var(--bg);
+}
+._ask-ok:hover { color: var(--bg); opacity: .85; }
+
+/* ══ V28 — Cibles tactiles mobiles à 44×44 min (WCAG 2.5.5) ═══════════════════
+   Ajout d'un padding invisible plutôt que d'agrandir le visible, pour tenir
+   la densité éditoriale. */
+@media (max-width: 768px) {
+  .rain-intention-link,
+  .rain-intention-item,
+  .mab-filter-btn,
+  .sfb-pill-selection,
+  .mab-cols-toggle,
+  .mfn-tool-btn,
+  .fs-pill,
+  .view-tab {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Petits boutons carrés (↑↓ Paramètres, flèches fiche, croix) */
+  .sm-arrow-btn,
+  .sm-color-del,
+  .portrait-nav-arrow,
+  .photo-nav-arrow,
+  .carousel-arrow {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* Croix de fermeture de modale → 44×44 avec le × centré. */
+  .modal-close,
+  .bug-modal-close,
+  ._ask-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

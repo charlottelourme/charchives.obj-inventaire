@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- V28 — zoom libre (WCAG 1.4.4). Le 16 px anti-zoom iOS reste en CSS. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3C3C3F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,7 +53,7 @@
         <button class="btn btn-ghost btn-icon-only" id="settingsBtn" title="Paramètres">⚙</button>
         <button class="btn btn-ghost btn-icon-only" id="darkModeBtn" title="Mode sombre">◑</button>
         <!-- Bug report : à droite du Dark Mode -->
-        <button class="btn btn-ghost btn-icon-only" id="bugReportBtn" type="button" title="Signaler un bug" aria-label="Signaler un bug">
+        <button class="btn btn-ghost btn-icon-only" id="bugReportBtn" type="button" title="Une bestiole ?" aria-label="Une bestiole ?">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="8" y="6" width="8" height="14" rx="4"/>
             <path d="M19 7l-3 2"/>
@@ -75,7 +76,7 @@
             <line x1="4" y1="18" x2="4.01" y2="18"/>
           </svg>
         </button>
-        <button class="btn btn-primary" id="newBtn">+ objet</button>
+        <button class="btn btn-primary" id="newBtn">+ trouvaille</button>
         <!-- V27 — Ouvre le tiroir de l'atelier sur téléphone (Paramètres, cadenas, + lot) -->
         <button class="btn btn-ghost btn-icon-only hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menu de l'atelier" aria-haspopup="dialog" aria-expanded="false" aria-controls="hamburgerDrawer">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -117,7 +118,7 @@
         <button class="mab-cols-toggle" id="mabColsToggle" type="button" aria-label="Basculer 1 ou 2 colonnes" title="1 / 2 colonnes">
           <span class="mab-cols-label">1 | 2</span>
         </button>
-        <button class="mab-filter-btn" id="mabFilterBtn">+ Filtres</button>
+        <button class="mab-filter-btn" id="mabFilterBtn">Fouiller</button>
       </div>
     </div>
     <!-- ══ BANDEAU 3 strates :
@@ -1076,7 +1077,7 @@
 <div id="bugReportModal" class="modal-overlay bug-modal-overlay" hidden>
   <div class="modal bug-modal">
     <div class="modal-header bug-modal-header">
-      <h2 class="bug-modal-title">Signaler un bug</h2>
+      <h2 class="bug-modal-title">Une bestiole ?</h2>
       <button class="modal-close" id="bugReportClose" aria-label="Fermer">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
       </button>
