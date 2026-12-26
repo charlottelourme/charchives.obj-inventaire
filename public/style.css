@@ -14356,10 +14356,11 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   background: transparent;
   min-height: 60vh;
 }
-/* V9 — Grille masonry resserrée + décalage pour casser le rectiligne */
+/* V9 — Grille masonry resserrée + décalage pour casser le rectiligne
+   V30 — Gaps augmentés pour éliminer les superpositions entre cutouts larges. */
 .rain-world {
   column-count: var(--rain-cols, 5);
-  column-gap: 8px;
+  column-gap: 24px;
   padding: 6px 14px 60px;
   background: transparent;
 }
@@ -14368,7 +14369,7 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   align-items: center;
   justify-content: center;
   break-inside: avoid;
-  margin-bottom: 6px;
+  margin-bottom: 24px;
   cursor: pointer;
   position: relative;
   transition: filter .3s ease;

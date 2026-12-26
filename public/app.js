@@ -2520,6 +2520,10 @@ function renderInventoryRain(items) {
     : 'par taille';
   const activeTypoLabel = state.typoFilter || 'par typologie';
   const activeIntLabel  = state.categoryFilter || 'par intention';
+  // V30 — nouveau filtre couleur (state.attrFilters.couleurs — on l'utilise en
+  // mode mono pour le bandeau : un clic remplace, un deuxième vide).
+  const activeColor = (state.attrFilters.couleurs || [])[0] || '';
+  const activeColorLabel = activeColor || 'par couleur';
 
   // Menu éventail Taille
   const sizeFanItems = SIZE_CATEGORIES.map((s, i) => {
@@ -2561,6 +2565,20 @@ function renderInventoryRain(items) {
      </button>`;
   }).join('');
 
+  // V30 — Menu Couleurs : liste des couleurs du dictionnaire settings, chacune
+  // avec sa pastille (si le dictionnaire la nomme). Mono-select pour le bandeau.
+  const colorsDef = state.settings?.colors || [];
+  const colorsList = colorsDef.map(c => (typeof c === 'string' ? { name: c } : c))
+    .filter(c => c && c.name);
+  const colorFanItems = colorsList.map(c => {
+    const isActive = activeColor === c.name;
+    const dot = c.hex || c.color || c.bgColor || 'currentColor';
+    return `<button type="button" class="rain-fan-item${isActive ? ' active' : ''}"
+       data-color="${esc(c.name)}">
+       <span class="rain-fan-dot" style="background:${esc(dot)}"></span>${esc(c.name)}
+     </button>`;
+  }).join('');
+
   const barHTML = `
     <div class="rain-size-bar rain-size-bar--unified">
       <div class="rain-count" aria-label="Nombre d'objets affichés">
@@ -2593,6 +2611,15 @@ function renderInventoryRain(items) {
         <div class="rain-fan-menu rain-fan-menu-int" id="rainFanIntMenu" hidden>
           <button type="button" class="rain-fan-item${!state.categoryFilter ? ' active' : ''}" data-intention="">toutes les intentions</button>
           ${intFanItems}
+        </div>
+      </div>
+      <div class="rain-fan" data-kind="color">
+        <button type="button" class="rain-fan-toggle${activeColor ? ' active' : ''}" id="rainFanColor">
+          ${esc(activeColorLabel)} ▾
+        </button>
+        <div class="rain-fan-menu rain-fan-menu-color" id="rainFanColorMenu" hidden>
+          <button type="button" class="rain-fan-item${!activeColor ? ' active' : ''}" data-color="">toutes les couleurs</button>
+          ${colorFanItems}
         </div>
       </div>
       <input type="search" class="rain-search-input" id="rainSearchInput"
@@ -2634,9 +2661,11 @@ function renderInventoryRain(items) {
     const px = _itemSizePx(p.item, zoom);
     const dur = 6 + (i % 5) * 1.3;
     const delay = -((i * 0.47) % dur);
-    // Décalages aléatoires stables (seed = index) pour casser l'alignement rectiligne
-    const offY = Math.round(((i * 97) % 60) - 30);   // ±30 px vertical
-    const offX = Math.round(((i * 53) % 24) - 12);   // ±12 px horizontal
+    // V30 — Décalages réduits (±15 v / ±6 h au lieu de ±30 / ±12) : les images
+    // ne se chevauchent plus avec les voisines. Le column-gap a été augmenté
+    // à 24 px pour laisser respirer les cutouts aux silhouettes larges.
+    const offY = Math.round(((i * 97) % 30) - 15);
+    const offX = Math.round(((i * 53) % 12) - 6);
     const noCutClass = p.isCutout ? '' : ' rain-item--raw';
     return `
       <div class="rain-item${noCutClass}" data-i="${i}" data-id="${esc(p.item.id)}"
@@ -2730,6 +2759,12 @@ function _bindRainBar(items) {
     state.categoryFilter = it.dataset.intention || '';
     // Intention et typologie restent mutuellement exclusives.
     if (state.categoryFilter) state.typoFilter = '';
+  });
+  // V30 — Dropdown Couleur : mono-select. On remplit state.attrFilters.couleurs
+  // avec 0 ou 1 élément (le filtre getFiltered gère déjà les multi-valeurs).
+  setupFan('rainFanColor', 'rainFanColorMenu', (it) => {
+    const c = it.dataset.color || '';
+    state.attrFilters.couleurs = c ? [c] : [];
   });
 
   // V23 — Bandeau Intentions : clic sur un verbe filtre, clic sur le verbe
@@ -4159,8 +4194,11 @@ function renderJournal(filtered) {
         : (c.photos?.[0] ? photoUrl(c.photos[0]) : null);
       if (!src) return;
       item.classList.add(isContext ? 'journal-photo-ctx' : 'journal-photo-obj');
-      // Admin seul peut retirer un objet/photo du canvas
-      const removeBtn = (isContext && IS_ADMIN)
+      // V30 — Admin peut retirer n'importe quel élément du Journal :
+      // - une photo de contexte → supprimée côté collection
+      // - un objet d'inventaire → passe c.inJournal à false ET nettoie c.journalCanvas,
+      //   l'objet reste dans le Catalogue, il quitte juste le Journal.
+      const removeBtn = IS_ADMIN
         ? `<button class="journal-remove-btn" data-id="${c.id}" title="Retirer du Journal" aria-label="Retirer">×</button>`
         : '';
       item.innerHTML = `
@@ -4277,12 +4315,29 @@ function renderJournal(filtered) {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = btn.dataset.id;
-      if (!await _ask('Retirer cette photo du Journal\u00a0?', { ok: 'Oui, retirer', cancel: 'Non' })) return;
+      const target = state.collections.find(c => c.id === id);
+      if (!target) return;
+      const isContext = target.type === 'journal-photo';
+      const msg = isContext
+        ? 'Retirer cette photo du Journal\u00a0?'
+        : 'Retirer cet objet du Journal\u00a0? Il reste dans le Catalogue.';
+      if (!await _ask(msg, { ok: 'Oui, retirer', cancel: 'Non' })) return;
       try {
-        await api.del(`/api/collections/${id}`);
-        state.collections = state.collections.filter(c => c.id !== id);
+        if (isContext) {
+          // Photo de contexte : supprimée côté collections (plus d'autre usage).
+          await api.del(`/api/collections/${id}`);
+          state.collections = state.collections.filter(c => c.id !== id);
+        } else {
+          // V30 — Objet d'inventaire : on le retire juste du Journal, pas du Catalogue.
+          await api.put(`/api/collections/${id}`, { inJournal: false, journalCanvas: null });
+          target.inJournal = false;
+          target.journalCanvas = null;
+        }
         render();
-      } catch (err) { console.error('Delete journal-photo failed:', err); }
+      } catch (err) {
+        console.error('Retirer du Journal failed:', err);
+        _toast('\u00c7a a glissé. On réessaie\u2009? — ' + (err?.message || ''), { kind: 'warn' });
+      }
     });
   });
 }
