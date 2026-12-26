@@ -76,6 +76,10 @@
           </svg>
         </button>
         <button class="btn btn-primary" id="newBtn">+ objet</button>
+        <!-- V27 — Ouvre le tiroir de l'atelier sur téléphone (Paramètres, cadenas, + lot) -->
+        <button class="btn btn-ghost btn-icon-only hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menu de l'atelier" aria-haspopup="dialog" aria-expanded="false" aria-controls="hamburgerDrawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -83,21 +87,21 @@
   <!-- ══ LIGNE 2 — Menu éventail haut-gauche (3 étiquettes) ══ -->
   <nav class="fan-menu" aria-label="Navigation principale">
     <div class="fan-item fan-item-inv">
-      <a class="fan-tag fan-tag-1 active" id="viewInventaire" tabindex="0" role="button">Catalogue</a>
+      <button type="button" class="fan-tag fan-tag-1 active" id="viewInventaire" aria-current="page">Catalogue</button>
       <!-- Survol : aperçu de l'index des typologies (rempli par JS, _buildFanIndex) -->
       <div class="fan-flyout fan-flyout-index" id="fanIndexFlyout"></div>
     </div>
     <div class="fan-item fan-item-trios">
-      <a class="fan-tag fan-tag-2" id="viewAtelier" tabindex="0" role="button">Composition</a>
+      <button type="button" class="fan-tag fan-tag-2" id="viewAtelier">Composition</button>
       <!-- Survol : sous-étiquettes des onglets Composition -->
       <!-- V14 — flyout supprimé : les 3 options ne s'affichent qu'une fois dans Composition -->
 
     </div>
     <div class="fan-item fan-item-journal">
-      <a class="fan-tag fan-tag-3" id="viewDerive" tabindex="0" role="button">Journal</a>
+      <button type="button" class="fan-tag fan-tag-3" id="viewDerive">Journal</button>
     </div>
     <div class="fan-item fan-item-archives">
-      <a class="fan-tag fan-tag-4" id="viewArchives" tabindex="0" role="button">Archives</a>
+      <button type="button" class="fan-tag fan-tag-4" id="viewArchives">Archives</button>
     </div>
   </nav>
 </header>
@@ -354,9 +358,9 @@
     <!-- V12 : Les 3 modes en étiquettes éventail (style fan-menu), avec description au clic -->
     <div class="trios-tabs-fan">
       <div class="trios-fan-row">
-        <a class="trios-fan-tag active" data-tab="hasard"  tabindex="0" role="button">Collisions</a>
-        <a class="trios-fan-tag"        data-tab="manuel"  tabindex="0" role="button">Assemblage</a>
-        <a class="trios-fan-tag"        data-tab="oracle"  tabindex="0" role="button">Oracle</a>
+        <button type="button" class="trios-fan-tag active" data-tab="hasard" aria-current="true">Collisions</button>
+        <button type="button" class="trios-fan-tag"        data-tab="manuel">Assemblage</button>
+        <button type="button" class="trios-fan-tag"        data-tab="oracle">Oracle</button>
       </div>
       <div class="trios-fan-desc" id="triosFanDesc"></div>
     </div>
@@ -838,7 +842,7 @@
 
 <!-- ── Detail Modal ── -->
 <div class="modal-overlay" id="detailModal" style="display:none">
-  <div class="modal modal-lg">
+  <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailHeading" tabindex="-1">
     <div class="modal-header">
       <div class="detail-nav">
         <button class="detail-nav-btn" id="detailPrev" aria-label="Précédent"><svg class="ui-icon ui-icon-chevron" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
@@ -1028,12 +1032,13 @@
 <!-- ── Mobile Hamburger Drawer : menu des actions secondaires ── -->
 <div id="hamburgerDrawer" class="hamburger-drawer" hidden>
   <div class="hd-overlay" id="hdOverlay"></div>
-  <div class="hd-panel">
+  <div class="hd-panel" role="dialog" aria-modal="true" aria-label="Menu de l'atelier">
     <button class="hd-close" id="hdClose" aria-label="Fermer le menu">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
     </button>
     <button class="hd-item" id="hdAddBtn">+ Ajouter un objet</button>
     <button class="hd-item" id="hdSettingsBtn">Paramètres</button>
+    <button class="hd-item" id="hdLockBtn" type="button">Déverrouiller l'édition</button>
     <button class="hd-item" id="hdBatchDetourBtn">Détourer la biblio</button>
     <button class="hd-item" id="hdDarkBtn">Mode sombre</button>
     <button class="hd-item" id="hdAboutBtn">À propos</button>

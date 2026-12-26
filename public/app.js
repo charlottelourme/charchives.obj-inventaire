@@ -59,6 +59,10 @@ function _syncAdminLockUI() {
   btn.title = unlocked
     ? 'Édition déverrouillée — cliquer pour verrouiller'
     : 'Déverrouiller l’édition (mot de passe)';
+  btn.setAttribute('aria-label', unlocked ? 'Verrouiller l’édition' : 'Déverrouiller l’édition');
+  // V27 — miroir dans le tiroir mobile de l'atelier
+  const hd = document.getElementById('hdLockBtn');
+  if (hd) hd.textContent = unlocked ? 'Verrouiller l’édition' : 'Déverrouiller l’édition';
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1629,7 +1633,10 @@ function setView(v, _silent = false) {
   });
 
   // .fan-tag inclus : sinon chaque étiquette visitée restait noire (une seule active à la fois).
-  document.querySelectorAll('.view-tab, .nav-link, .fan-tag').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.view-tab, .nav-link, .fan-tag').forEach(btn => {
+    btn.classList.remove('active');
+    btn.removeAttribute('aria-current');
+  });
   // Une vue peut avoir plusieurs boutons miroirs (header desktop + footer mobile).
   // Tous reçoivent .active simultanément.
   const tabs = {
@@ -1644,7 +1651,7 @@ function setView(v, _silent = false) {
   };
   (tabs[v] || []).forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.classList.add('active');
+    if (el) { el.classList.add('active'); el.setAttribute('aria-current', 'page'); }
   });
 
   // Si on entre dans Diorama → reset les suggestions pour qu'elles soient
@@ -2563,8 +2570,9 @@ function renderInventoryRain(items) {
     const noCutClass = p.isCutout ? '' : ' rain-item--raw';
     return `
       <div class="rain-item${noCutClass}" data-i="${i}" data-id="${esc(p.item.id)}"
+           role="button" tabindex="0" aria-label="${esc(p.item.name || 'Sans titre')}"
            style="--item-px:${px}px; --float-dur:${dur}s; --float-delay:${delay}s; --off-x:${offX}px; --off-y:${offY}px">
-        <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
+        <img src="${photoUrl(p.cutoutRef)}" alt="" draggable="false" loading="lazy">
       </div>`;
   }).join('');
 
@@ -2592,6 +2600,14 @@ function renderInventoryRain(items) {
     } else {
       _closeRainLabel();
     }
+  });
+  // V27 — clavier : Entrée / Espace sur un objet focalisé ouvre sa fiche
+  world?.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const item = e.target.closest('.rain-item');
+    if (!item) return;
+    e.preventDefault();
+    _openRainLabel(item, _rainPlacements[+item.dataset.i]);
   });
 
   // Ferme étiquette au scroll
@@ -6219,8 +6235,37 @@ function initTimelineZoom() {
 }
 
 // ── Detail Modal — Vue Portrait éditoriale ────────────────────────────────────
+// ── V27 — Accessibilité clavier : helpers partagés ─────────────────────────
+// Onglet actif : classe .active + aria-current (annoncé par les lecteurs d'écran).
+function _setTabActive(el, isActive) {
+  el.classList.toggle('active', !!isActive);
+  if (isActive) el.setAttribute('aria-current', 'true');
+  else el.removeAttribute('aria-current');
+}
+// Éléments atteignables au Tab dans un conteneur (visibles uniquement).
+function _focusables(root) {
+  if (!root) return [];
+  return [...root.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+}
+// Piège Tab / Maj+Tab dans `root` (modales).
+function _trapTab(e, root) {
+  const els = _focusables(root);
+  if (!els.length) { e.preventDefault(); root?.focus(); return; }
+  const first = els[0], last = els[els.length - 1];
+  const inside = root.contains(document.activeElement);
+  if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+}
+// Élément à re-focaliser à la fermeture de la fiche objet.
+let _detailReturnFocus = null;
+
 function openDetail(id) {
   const c = state.collections.find(x => x.id === id); if (!c) return;
+  const _dm = document.getElementById('detailModal');
+  const _wasOpen = _dm && _dm.style.display !== 'none';
+  if (!_wasOpen) _detailReturnFocus = document.activeElement;
   state.detailCurrentId = id;
   const list = state.detailList.length ? state.detailList : state.collections;
   const pos  = list.findIndex(x => x.id === id);
@@ -6258,11 +6303,12 @@ function openDetail(id) {
        <div class="portrait-sheet-glow" aria-hidden="true" style="--cg-color:${haloColor}"></div>`
     : '';
   const mainPhotoHTML = photoSequence.length > 0
-    ? `<img src="${photoUrl(photoSequence[0])}" alt="" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
+    ? `<img src="${photoUrl(photoSequence[0])}" alt="${esc(c.name || 'Sans titre')}" data-idx="0" class="portrait-main-img" style="cursor:zoom-in">`
     : `<div class="portrait-no-photo">◻</div>`;
+  // V27 — vignettes atteignables au clavier (Entrée / Espace), nom = vue n
   const thumbsHTML = photoSequence.length > 1
     ? `<div class="portrait-thumbs">${photoSequence.map((p,i) =>
-        `<img src="${photoUrl(p)}" alt="" data-idx="${i}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
+        `<img src="${photoUrl(p)}" alt="${esc((c.name || 'Sans titre').replace(/[.\s]+$/, ''))}, vue ${i+1}" data-idx="${i}" role="button" tabindex="0" aria-pressed="${i===0}" class="portrait-thumb${i===0?' active':''}">`).join('')}</div>`
     : '';
 
   // ── Attributes — V19 : affichage réduit à Matière · Style · Taille.
@@ -6349,7 +6395,7 @@ function openDetail(id) {
         </div>
         <div class="portrait-info-col">
           ${(verbePill||typoPill) ? `<div class="portrait-pills-row">${verbePill}${typoPill}</div>` : ''}
-          <h2 class="portrait-title">${esc(c.name||'Fragment')}</h2>
+          <h2 class="portrait-title" id="detailHeading">${esc(c.name||'Fragment')}</h2>
           ${metaHTML ? `<div class="portrait-meta">${metaHTML}</div>` : ''}
           ${expoChipsHTML}
         </div>
@@ -6364,7 +6410,7 @@ function openDetail(id) {
         </div>
         <div class="portrait-info-col">
           ${(verbePill||typoPill) ? `<div class="portrait-pills-row">${verbePill}${typoPill}</div>` : ''}
-          <h2 class="portrait-title">${esc(c.name)}</h2>
+          <h2 class="portrait-title" id="detailHeading">${esc(c.name)}</h2>
           ${metaHTML ? `<div class="portrait-meta">${metaHTML}</div>` : ''}
           <div class="portrait-sep"></div>
           ${c.description ? `<p class="portrait-desc">${esc(c.description).replace(/\n/g,'<br>')}</p><div class="portrait-sep"></div>` : ''}
@@ -6391,7 +6437,14 @@ function openDetail(id) {
       const idx = parseInt(thumb.dataset.idx)||0;
       const main = body.querySelector('.portrait-main-img');
       if (main) { main.src = photoUrl(photoSequence[idx]); main.dataset.idx = idx; }
-      body.querySelectorAll('.portrait-thumb').forEach(t => t.classList.toggle('active', parseInt(t.dataset.idx)===idx));
+      body.querySelectorAll('.portrait-thumb').forEach(t => {
+        const on = parseInt(t.dataset.idx)===idx;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-pressed', on);
+      });
+    });
+    thumb.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); thumb.click(); }
     });
   });
 
@@ -6401,7 +6454,8 @@ function openDetail(id) {
   });
   renderBreadcrumbBar();
 
-  document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(id); };
+  // « Modifier » n'existe que dans l'atelier (retiré de la vitrine en V26).
+  if (IS_ADMIN) document.getElementById('detailEditBtn').onclick = () => { closeDetail(); openEdit(id); };
   // V4 : on retire le mode silhouette (plus d'aplat géant), le halo original fait le job
   document.getElementById('detailModal').classList.remove('silhouette-mode');
   // Injecte (une seule fois) le filter SVG d'outline utilisé par .portrait-cutout-outline
@@ -6421,6 +6475,8 @@ function openDetail(id) {
     document.body.appendChild(svg);
   }
   document.getElementById('detailModal').style.display = 'flex';
+  // V27 — le focus entre dans la fiche (le lecteur d'écran annonce le titre)
+  if (!_wasOpen) _dm.querySelector('.modal[role="dialog"]')?.focus({ preventScroll: true });
 }
 
 function detailNav(dir) {
@@ -6428,7 +6484,26 @@ function detailNav(dir) {
   const pos=list.findIndex(x=>x.id===state.detailCurrentId); if(pos===-1) return;
   openDetail(list[(pos+dir+list.length)%list.length].id);
 }
-function closeDetail() { document.getElementById('detailModal').style.display='none'; }
+function closeDetail() {
+  const dm = document.getElementById('detailModal');
+  if (dm.style.display === 'none') return;
+  dm.style.display = 'none';
+  // V27 — retour du focus : l'objet affiché en dernier s'il est à l'écran
+  // (après ‹ ›), sinon l'élément qui avait ouvert la fiche.
+  const id = state.detailCurrentId;
+  const sel = id != null ? `[data-id="${String(id).replace(/["\\]/g, '\\$&')}"]` : null;
+  const opener = _detailReturnFocus && document.contains(_detailReturnFocus) ? _detailReturnFocus : null;
+  const candidates = sel ? [...document.querySelectorAll(sel)].filter(el => el.tabIndex >= 0 && el.getClientRects().length) : [];
+  // Ordre : l'ouvreur s'il montre encore cet objet, puis l'objet dans la page
+  // (pluie, grille), puis ailleurs (vignettes épinglées), sinon l'ouvreur.
+  const main = document.getElementById('mainArea');
+  const back = (opener && candidates.includes(opener) && opener)
+    || candidates.find(el => main?.contains(el))
+    || candidates[0]
+    || opener;
+  _detailReturnFocus = null;
+  back?.focus({ preventScroll: true });
+}
 
 // ── Trios Generator ────────────────────────────────────────────────────────────
 function _fingerprint(c) {
@@ -7104,7 +7179,7 @@ function renderTrios() {
     const firstVisible = ['hasard', 'oracle'].find((t, i) => !isTriosTabHidden(i));
     if (firstVisible) {
       _triosActiveTab = firstVisible;
-      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b.dataset.tab === firstVisible));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => _setTabActive(b, b.dataset.tab === firstVisible));
       document.getElementById('triosPanelHashard').style.display = firstVisible === 'hasard' ? '' : 'none';
       document.getElementById('triosPanelOracle')?.style.setProperty('display', firstVisible === 'oracle' ? '' : 'none');
     }
@@ -7876,7 +7951,7 @@ function _renderSavedTrios() {
       const objects = trio.objectIds.map(id => state.collections.find(c => c.id === id)).filter(Boolean);
       _triosManualSlots = [objects[0]||null, objects[1]||null, objects[2]||null];
       _triosActiveTab = 'manuel';
-      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b.dataset.tab === 'manuel'));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => _setTabActive(b, b.dataset.tab === 'manuel'));
       document.querySelectorAll('.trios-tab-panel').forEach(p => p.style.display = p.id === 'triosPanelManuel' ? '' : 'none');
       _renderTriosManualState();
     });
@@ -12033,12 +12108,33 @@ function bindEvents() {
   }
 
   // ── Hamburger Drawer (mobile) ──────────────────────────────────────────
+  // V27 — accessible au clavier : focus sur la 1re entrée à l'ouverture, Tab
+  // piégé dans le panneau, Échap ferme, le focus revient au bouton ☰.
   const drawer = document.getElementById('hamburgerDrawer');
-  const openDrawer = () => { if (drawer) drawer.hidden = false; };
-  const closeDrawer = () => { if (drawer) drawer.hidden = true; };
-  document.getElementById('hamburgerBtn')?.addEventListener('click', openDrawer);
+  const burger = document.getElementById('hamburgerBtn');
+  const openDrawer = () => {
+    if (!drawer) return;
+    drawer.hidden = false;
+    burger?.setAttribute('aria-expanded', 'true');
+    drawer.querySelector('.hd-item')?.focus();
+  };
+  const closeDrawer = () => {
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    burger?.setAttribute('aria-expanded', 'false');
+    if (burger && burger.offsetParent !== null) burger.focus();
+  };
+  burger?.addEventListener('click', openDrawer);
   document.getElementById('hdClose')?.addEventListener('click', closeDrawer);
   document.getElementById('hdOverlay')?.addEventListener('click', closeDrawer);
+  drawer?.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); }
+    else if (e.key === 'Tab') _trapTab(e, drawer.querySelector('.hd-panel'));
+  });
+  document.getElementById('hdLockBtn')?.addEventListener('click', () => {
+    closeDrawer();
+    if (getAdminToken()) setAdminToken(''); else promptAdminUnlock();
+  });
   // Délégation : chaque action du drawer redirige vers sa fonction + ferme le drawer
   document.getElementById('hdAddBtn')?.addEventListener('click', () => { closeDrawer(); openNew(); });
   document.getElementById('hdSettingsBtn')?.addEventListener('click', () => { closeDrawer(); openSettingsModal(); });
@@ -12333,7 +12429,7 @@ function bindEvents() {
       _triosActiveTab = btn.dataset.tab;
       _currentTrio = null;
       _resetTriosLocks();
-      document.querySelectorAll('.trios-fan-tag').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.trios-fan-tag').forEach(b => _setTabActive(b, b === btn));
       // V16 — indication visuelle sur les pins quand Collisions actif
       document.body.classList.toggle('trios-collisions-active', _triosActiveTab === 'hasard');
       // V12 — description sous les étiquettes au clic
@@ -12652,7 +12748,7 @@ function bindEvents() {
     const lb=document.getElementById('lightbox');
     const dm=document.getElementById('detailModal');
     if(lb.style.display!=='none'){ if(e.key==='ArrowLeft')lbNav(-1); if(e.key==='ArrowRight')lbNav(1); if(e.key==='Escape')lb.style.display='none'; }
-    else if(dm.style.display!=='none'){ if(e.key==='ArrowLeft')detailNav(-1); if(e.key==='ArrowRight')detailNav(1); if(e.key==='Escape')closeDetail(); }
+    else if(dm.style.display!=='none'){ if(e.key==='ArrowLeft')detailNav(-1); if(e.key==='ArrowRight')detailNav(1); if(e.key==='Escape')closeDetail(); if(e.key==='Tab')_trapTab(e, dm.querySelector('.modal')); }
   });
 
   // Date picker (achat)

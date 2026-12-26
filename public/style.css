@@ -16300,3 +16300,56 @@ body.dark-mode .rain-item .rain-grain {
   .lasso-stage { grid-column: 1; grid-row: 2; }
   .lasso-tools { grid-column: 2; grid-row: 2; overflow-y: auto; border-top: none; border-left: 1px solid var(--border-light, #E8E4DE); }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   V27 — ACCESSIBILITÉ CLAVIER (audit 26/12, Phase B : points 3, 4, 6)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Étiquettes devenues de vrais <button> : on efface le style natif du
+   navigateur sans rien imposer (:where = spécificité nulle, .fan-tag gagne). */
+:where(button.fan-tag, button.trios-fan-tag) {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  line-height: inherit;
+  text-align: inherit;
+}
+
+/* Focus clavier : un trait fin à distance, de la couleur du texte.
+   N'apparaît qu'au clavier (:focus-visible), jamais au clic. */
+.fan-tag:focus-visible,
+.trios-fan-tag:focus-visible,
+.rain-item:focus-visible,
+.portrait-thumb:focus-visible,
+.hamburger-btn:focus-visible,
+.hd-item:focus-visible,
+.hd-close:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+}
+.rain-item:focus { outline: none; }
+.rain-item:focus-visible { outline-offset: 6px; }
+
+/* Fiche objet : le cadre reçoit le focus à l'ouverture (annonce du titre),
+   sans contour — le focus visible commence au premier Tab. */
+#detailModal .modal[role="dialog"]:focus { outline: none; }
+
+/* Bouton ☰ de l'atelier : uniquement sur téléphone, uniquement côté admin. */
+#hamburgerBtn { display: none; }
+@media (max-width: 520px) {
+  body[data-app-role="admin"] .global-header #hamburgerBtn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    background: none;
+    border: none;
+    color: var(--text-3);
+  }
+  body[data-app-role="admin"] .global-header #hamburgerBtn:hover { color: var(--text-2); }
+  body[data-app-role="admin"] .global-header #hamburgerBtn[aria-expanded="true"] { color: var(--text); }
+  .hd-item { min-height: 44px; }
+  .hd-close { min-width: 44px; min-height: 44px; }
+}

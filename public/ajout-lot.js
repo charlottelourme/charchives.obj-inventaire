@@ -347,7 +347,7 @@
       b.className = 'hd-item'; b.id = 'hdLotBtn'; b.type = 'button';
       b.textContent = '+ Ajouter en lot';
       hdAdd.insertAdjacentElement('afterend', b);
-      b.addEventListener('click', () => { const d = document.getElementById('hamburgerDrawer'); if (d) d.hidden = true; open(); });
+      b.addEventListener('click', () => { const x = document.getElementById('hdClose'); if (x) x.click(); open(); });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

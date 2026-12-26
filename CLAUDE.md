@@ -316,6 +316,10 @@ parallèles**, chacune dédiée à un sujet :
 - **Détourage** : Cloudinary `background_removal` d'abord (`/api/enhance-photo`, PNG ré-uploadé en asset propre), @imgly navigateur en secours. Aperçu dans `.cutout-card` à côté de la photo principale (Retoucher / Re-détourer / Retirer). Éclat (`_boostEclat`) sur chaque nouvelle photo : balance des blancs auto (pixels clairs les moins colorés = référence du blanc) + éclat doux (+2 % lum, +4 % contraste, +3 % sat). Ne pas remonter la saturation : ça jaunit.
 - **Grain sur les PNG de la pluie** : `.rain-grain` masqué à la silhouette (`mask-image` = le cutout).
 - **Mode Note retiré du header** (note uniquement dans Journal). Mode Ambiance retiré de la fiche objet.
+- **Clavier (V27)** : étiquettes de navigation et de Composition = vrais `<button>` + `aria-current` ;
+  objets de la pluie focalisables (Entrée/Espace ouvre la fiche) ; fiche objet `role="dialog"`,
+  focus piégé, retour du focus sur l'objet, `alt` = titre. Helpers `_trapTab`, `_focusables`,
+  `_setTabActive`. Atelier mobile : bouton ☰ `#hamburgerBtn` → tiroir (Paramètres, cadenas, + lot).
 
 ### 🔧 À raffiner (sujets des futures conversations)
 - **Constellation** : optimiser la distribution full-width des clusters (padX réduit, faire respirer)
@@ -447,6 +451,19 @@ doit les mobiliser automatiquement aux moments suivants :
 
 Claude peut les lancer de lui-même ; Charlotte peut les invoquer par
 `/design-critique`, `/accessibility-review`, `/design-council`, etc.
+
+---
+
+## 16bis. Synchro locale ↔ prod (règle sacrée)
+
+- **Avant tout travail** : snapshot prod frais via
+  `curl -s https://charchives-obj-inventaire.onrender.com/api/collections > data/collections.json`.
+- **Après publication** : refaire le snapshot pour voir l'état publié.
+- **Ne JAMAIS** `cp data/collections.local-backup.json data/collections.json`.
+  Le fichier `local-backup.json` est un filet de sécurité, pas une source
+  de vérité. La vérité est toujours sur Render.
+- Si le local a moins d'objets que la prod → c'est que le local est périmé.
+  Resync immédiate.
 
 ---
 
