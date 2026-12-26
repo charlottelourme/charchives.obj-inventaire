@@ -999,11 +999,11 @@ app.post('/api/analyze-photo', async (req, res) => {
 
     const { buffer, mimeType } = await loadImageData(filename);
 
-    const prompt = `Tu es un expert en antiquités, brocante et objets vintage. Analyse cette image et retourne UNIQUEMENT un objet JSON valide (sans markdown, sans backticks, sans explication) avec exactement cette structure :
+    const prompt = `Tu écris pour un carnet de bord de brocante au ton éditorial, laconique, poétique. Analyse cette image et retourne UNIQUEMENT un objet JSON valide (sans markdown, sans backticks, sans explication) avec exactement cette structure :
 
 {
-  "name": "nom précis et descriptif de l'objet en français",
-  "description": "description détaillée en français (2-3 phrases) couvrant la matière, la période supposée, l'état, les éléments décoratifs notables",
+  "name": "nom bref et évocateur en français. Peut être une accroche poétique suivie d'un point puis d'une précision laconique (ex: 'Lézard rond. Vase à décor naïf.' / 'Pleine forêt. Théière trompe-l'œil.' / 'Boule cloutée. Pétanque lyonnaise.'). Jamais de majuscules inutiles.",
+  "description": "1 à 2 phrases très courtes, en français. Ton : évocateur, sensoriel, affirmé — pas descriptif technique. Dis la matière, la forme, la couleur en effleurant. Fragments nominaux autorisés ('Col évasé, trois tubes latéraux.' / 'Glaçure brune sur fond crème.'). INTERDIT : les mots 'semble', 'paraît', 'supposé', 'incertaine', 'probablement' — affirme ou tais-toi. INTERDIT aussi : mentionner la période, la datation, l'état de conservation, la rareté, l'origine supposée. Ne liste pas les attributs : ils sont ailleurs. Vise 15 à 30 mots maximum.",
   "category": "une valeur parmi : S'entourer|Partager|S'étonner|Cacher|Raconter|Éclairer|Porter",
   "subcategory": "type précis de l'objet en français (ex: Vase, Lampe, Tableau, Miroir, Boîte, etc.)",
   "attributes": {

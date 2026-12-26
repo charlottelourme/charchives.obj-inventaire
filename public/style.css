@@ -5332,10 +5332,13 @@ body.dark-mode #deriveView .gallery-scroll { background: transparent; }
 
 /* 1. Backdrop : voile minimal — inventaire reste visible */
 #detailModal.modal-overlay {
-  background: rgba(250, 250, 248, 0.42);
+  /* V22 — Overlay opaque : plus de transparence qui laisse voir le header
+     et le breadcrumb en fond. Même couleur que la page, flat. */
+  background: var(--bg);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+body.dark-mode #detailModal.modal-overlay { background: var(--bg); }
 
 /* 2. Conteneur modal — transparent, bords fondus via ::before Soft Block */
 #detailModal .modal {
@@ -8512,7 +8515,12 @@ h1, h2, h3, .modal-title, .card-name, .card-verbe-badge,
   min-height: 540px;
   position: relative;
   isolation: isolate; /* contient le halo ::before */
+  /* V22 — empêche tout overflow horizontal interne (pills ou mots longs qui
+     débordent et provoquent une scrollbar horizontale en bas de la fiche). */
+  overflow-x: hidden;
+  min-width: 0;
 }
+.portrait-split > * { min-width: 0; }
 
 /* ── Halo Rectangulaire ─────────────────────────────────────────────────────
    Nuage coloré massif derrière toute la fiche.
@@ -8775,7 +8783,17 @@ body.modal-open .fab { display: none !important; }
   padding: 32px 36px 40px;
   overflow-y: auto;
   max-height: calc(92vh - 52px - 56px);
+  /* V22 — Scrollbar discrète : on cache le track, on garde un thumb très léger
+     qui n'apparaît qu'au survol. Évite la barre grise visible de la V21. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
+.portrait-info-col:hover { scrollbar-color: rgba(0,0,0,0.12) transparent; }
+body.dark-mode .portrait-info-col:hover { scrollbar-color: rgba(255,255,255,0.15) transparent; }
+.portrait-info-col::-webkit-scrollbar { width: 6px; background: transparent; }
+.portrait-info-col::-webkit-scrollbar-thumb { background: transparent; border-radius: 0; }
+.portrait-info-col:hover::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); }
+body.dark-mode .portrait-info-col:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
 /* Ligne Intention + Typologie — alignement baseline, même logique que les cartes */
 .portrait-pills-row {
   display: flex;
@@ -14331,6 +14349,20 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
   75%  { transform: translate(-3px, 5px); }
   100% { transform: translate(0, 0); }
 }
+/* V22 — Items sans détourage : photo brute en vignette rectangulaire, intégrée
+   proprement dans la pluie. Fond très doux, légère ombre pour suggérer un tirage
+   papier. Reste discret pour ne pas voler l'attention aux cutouts. */
+.rain-item--raw img {
+  background: color-mix(in srgb, var(--bg) 80%, #fff 20%);
+  padding: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  object-fit: cover;
+  max-width: calc(var(--item-px, 170px) * 0.9);
+}
+body.dark-mode .rain-item--raw img {
+  background: color-mix(in srgb, var(--bg) 70%, #18181b 30%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
 /* Pause le flottement quand une étiquette est ouverte sur cet item */
 .rain-item.rain-item-active img { animation-play-state: paused; }
 /* Respecte les préférences d'accessibilité */
@@ -14400,6 +14432,72 @@ body.dark-mode .reminiscence-delete:hover { color: var(--text, #F4F4F5); }
 }
 
 /* V10 — Barre de filtres collée au header (pas d'espace vide) */
+/* V23 — Bandeau Intentions : les 7 verbes au-dessus de la pluie, Compagnon
+   italique 22px, séparés par des points. Casse normale, pas de bordures.
+   Charte états sacrée : seule la couleur change entre idle/hover/actif. */
+.rain-intentions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 20px;
+  /* padding-left plus marqué pour éviter les onglets Catalogue/Composition/
+     Journal/Archives qui sont positionnés en haut à gauche en absolu. */
+  padding: 8px 32px 6px 200px;
+  background: transparent;
+  position: relative;
+  z-index: 51;
+}
+.rain-intention-link {
+  font-family: 'Compagnon', monospace;
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 400;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  margin: 0;
+  color: var(--text-3);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: color .18s ease;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.rain-intention-link:hover { color: var(--text-2); }
+.rain-intention-link.active { color: var(--text); }
+/* Grand desktop : plus grand pour l'effet éditorial */
+@media (min-width: 1280px) {
+  .rain-intention-link { font-size: 22px; }
+}
+/* Tablette : compact mais lisible */
+@media (max-width: 1024px) {
+  .rain-intentions-bar { padding-left: 32px; padding-right: 32px; gap: 3px 14px; }
+  .rain-intention-link { font-size: 16px; }
+}
+/* Mobile : plus compact, tout de même visible */
+@media (max-width: 640px) {
+  .rain-intentions-bar { gap: 2px 12px; padding: 6px 10px 4px; }
+  .rain-intention-link { font-size: 15px; padding: 3px 1px; }
+}
+
+/* V23 — Compteur « N objets » : discret, à gauche du bandeau de filtres */
+.rain-count {
+  font-family: 'Compagnon', monospace;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-3);
+  letter-spacing: 0;
+  margin-right: auto;      /* pousse les autres éléments vers le centre/droite */
+  padding-left: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .rain-count { font-size: 12px; margin-right: 0; width: 100%; text-align: center; padding: 0; }
+}
+
 .rain-size-bar {
   display: flex;
   flex-wrap: wrap;

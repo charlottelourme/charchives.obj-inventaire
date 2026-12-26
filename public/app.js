@@ -1781,13 +1781,12 @@ function getFiltered() {
   const filtered = state.collections.filter(c => {
     // Les notes et photos de Journal n'appartiennent pas au Catalogue
     if (c.type === 'note' || c.type === 'journal-photo') return false;
-    // ── V20 — Catalogue vs Archives : partition par statut ─────────────────
+    // ── V22 — Catalogue = TOUT, Archives = vue dédiée aux vendus ──────────
     //   state.view === 'archives' : uniquement les pièces vendues
-    //   state.view === 'grid'     : tout SAUF les pièces vendues (vivant)
+    //   state.view === 'grid'     : tous les objets (dispos, vendus, pas à vendre)
+    //   Le tri par statut se fait via le filtre statusFilter.
     if (state.view === 'archives') {
       if (c.itemStatus !== 'Vendu') return false;
-    } else if (state.view === 'grid') {
-      if (c.itemStatus === 'Vendu') return false;
     }
     // ── Filtre primaire : Typologie sélectionnée dans la barre Typologies ──
     if (state.typoFilter) {
@@ -2320,10 +2319,11 @@ function _openRainLabel(itemEl, placement) {
   const c = placement.item;
   const cutout = placement.cutoutRef;
 
-  // V20 — Mobile : plus d'étape intermédiaire. Un tap sur un objet ouvre
-  //       directement la fiche produit (openDetail). L'étiquette-miroir reste
-  //       sur desktop pour l'effet poétique de survol.
-  if (window.innerWidth <= 520 && typeof openDetail === 'function') {
+  // V22 — Ordi + mobile : plus d'étape intermédiaire. Un clic sur un objet
+  //       ouvre directement la fiche produit (openDetail). L'étiquette-miroir
+  //       n'est plus utilisée au clic ; la carte survol reste disponible si
+  //       jamais une version hover est réintroduite plus tard.
+  if (typeof openDetail === 'function') {
     openDetail(c.id);
     return;
   }
@@ -2414,10 +2414,14 @@ function renderInventoryRain(items) {
     });
   });
 
-  // Filtre : items avec cutout + filtres taille + typologie
+  // V22 — Catalogue exhaustif : on affiche TOUS les objets qui ont une photo,
+  //       pas seulement les détourés. Les non-détourés tombent en fallback sur
+  //       c.photos[0] (rectangle « photo brute ») — moins poétique, mais rien
+  //       n'est caché en silence : Charlotte doit voir chaque objet.
   const rainItems = items.filter(c => {
     if (!c || c.type === 'note' || c.type === 'journal-photo') return false;
-    if (!(c.cutout || _dioPhotoFor(c))) return false;
+    const anyPhoto = c.cutout || _dioPhotoFor(c) || (Array.isArray(c.photos) && c.photos[0]);
+    if (!anyPhoto) return false;
     if (state.sizeFilter && _sizeCategoryKey(c) !== state.sizeFilter) return false;
     if (state.typoFilter) {
       const sub = c.subcategory || c.subcategoryCustom || '';
@@ -2434,7 +2438,9 @@ function renderInventoryRain(items) {
   const activeSizeLabel = state.sizeFilter
     ? (SIZE_CATEGORY_BY_KEY[state.sizeFilter]?.label || 'Toutes')
     : 'Toutes tailles';
-  const activeTypoLabel = state.typoFilter || 'Toutes catégories';
+  // V23 — « Toutes catégories » → « Typologies » (les intentions vivent maintenant
+  // dans leur propre bandeau au-dessus, moins de confusion).
+  const activeTypoLabel = state.typoFilter || 'Typologies';
 
   // Menu éventail Taille
   const sizeFanItems = SIZE_CATEGORIES.map((s, i) => {
@@ -2459,8 +2465,34 @@ function renderInventoryRain(items) {
     : '';
 
   const currentSearch = (document.getElementById('searchInput')?.value || '').trim();
+
+  // V23 — Compteur total : nb d'objets réellement rendus (tient compte des
+  // filtres Catalogue/Archives, taille, typologie, etc.). Les notes et photos
+  // Journal sont déjà exclues en amont.
+  const countN = items.filter(c => c && c.type !== 'note' && c.type !== 'journal-photo').length;
+  const countLabel = countN > 1 ? 'objets' : 'objet';
+
+  // V23 — Bandeau Intentions : les 7 verbes en Compagnon italique. Cliquables,
+  // le verbe actif se démarque. Clic sur le verbe actif = retour à « tous ».
+  const verbes = typeof getVerbes === 'function' ? getVerbes() : [];
+  const intentionsHTML = verbes.length ? `
+    <nav class="rain-intentions-bar" aria-label="Filtrer par intention">
+      ${verbes.map(v => {
+        const isActive = state.categoryFilter === v.name;
+        return `<button type="button" class="rain-intention-link${isActive ? ' active' : ''}"
+          data-intention="${esc(v.name)}"
+          style="--v-accent:${v.textColor || 'currentColor'}">
+          ${esc(v.name)}
+        </button>`;
+      }).join('')}
+    </nav>` : '';
+
   const barHTML = `
+    ${intentionsHTML}
     <div class="rain-size-bar">
+      <div class="rain-count" aria-label="Nombre d'objets affichés">
+        ${countN} ${countLabel}
+      </div>
       ${backBtnHTML}
       <div class="rain-fan" data-kind="size">
         <button type="button" class="rain-fan-toggle${state.sizeFilter ? ' active' : ''}" id="rainFanSize">
@@ -2476,7 +2508,7 @@ function renderInventoryRain(items) {
           ${esc(activeTypoLabel)} ▾
         </button>
         <div class="rain-fan-menu rain-fan-menu-typo" id="rainFanTypoMenu" hidden>
-          <button type="button" class="lfan-all rain-fan-pick${!state.typoFilter ? ' active' : ''}" data-typo="">toutes les catégories</button>
+          <button type="button" class="lfan-all rain-fan-pick${!state.typoFilter ? ' active' : ''}" data-typo="">toutes les typologies</button>
           ${typoFanItems}
         </div>
       </div>
@@ -2505,7 +2537,12 @@ function renderInventoryRain(items) {
   const sorted = rainItems.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
 
   // Mémorise les placements pour _openRainLabel (index → item + cutout)
-  _rainPlacements = sorted.map(c => ({ item: c, cutoutRef: c.cutout || _dioPhotoFor(c) }));
+  //   V22 : fallback sur photos[0] si pas de détourage disponible.
+  _rainPlacements = sorted.map(c => ({
+    item: c,
+    cutoutRef: c.cutout || _dioPhotoFor(c) || (Array.isArray(c.photos) ? c.photos[0] : null),
+    isCutout: !!(c.cutout || _dioPhotoFor(c))
+  }));
 
   // V9 — taille dérivée des DIMENSIONS RÉELLES (c.attributes.tailleReelle, en cm)
   // avec mapping log pour que l'écart miniature↔grand reste lisible. Fallback
@@ -2517,8 +2554,9 @@ function renderInventoryRain(items) {
     // Décalages aléatoires stables (seed = index) pour casser l'alignement rectiligne
     const offY = Math.round(((i * 97) % 60) - 30);   // ±30 px vertical
     const offX = Math.round(((i * 53) % 24) - 12);   // ±12 px horizontal
+    const noCutClass = p.isCutout ? '' : ' rain-item--raw';
     return `
-      <div class="rain-item" data-i="${i}" data-id="${esc(p.item.id)}"
+      <div class="rain-item${noCutClass}" data-i="${i}" data-id="${esc(p.item.id)}"
            style="--item-px:${px}px; --float-dur:${dur}s; --float-delay:${delay}s; --off-x:${offX}px; --off-y:${offY}px">
         <img src="${photoUrl(p.cutoutRef)}" alt="${esc(p.item.name || '')}" draggable="false" loading="lazy">
       </div>`;
@@ -2594,6 +2632,21 @@ function _bindRainBar(items) {
   };
   setupFan('rainFanSize', 'rainFanSizeMenu', (it) => { state.sizeFilter = it.dataset.size || ''; });
   setupFan('rainFanTypo', 'rainFanTypoMenu', (it) => { state.typoFilter = it.dataset.typo || ''; });
+
+  // V23 — Bandeau Intentions : clic sur un verbe filtre, clic sur le verbe
+  // actif remet à zéro (pas besoin d'un bouton « tout »).
+  document.querySelectorAll('.rain-intention-link').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const intention = btn.dataset.intention || '';
+      state.categoryFilter = (state.categoryFilter === intention) ? '' : intention;
+      // Les intentions et les typologies sont mutuellement exclusives (comme
+      // dans la logique historique) — reset le filtre typologie si on change
+      // d'intention.
+      if (state.categoryFilter) state.typoFilter = '';
+      render();
+    });
+  });
 
   // V10 — Recherche inline : debounce 300ms + restauration focus/caret après render
   // pour qu'on puisse taper un mot entier sans perdre le focus à chaque lettre.
