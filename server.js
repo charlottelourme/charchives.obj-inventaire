@@ -100,6 +100,19 @@ function requireAuth(req, res, next) {
   if (provided && _safeEqual(provided, ADMIN_PASSWORD)) return next();
   return res.status(401).json({ error: 'unauthorized', message: 'Mot de passe administrateur requis.' });
 }
+
+// V30 — Exports (JSON brut, CSV Shopify, ZIP photos) : contiennent la partie
+// privée des fiches (prix d'achat, dépôt-vente, notes internes). Protégés par
+// le mot de passe admin, même pour les GET. En dev sans ADMIN_PASSWORD on
+// laisse passer (confort local) avec l'avertissement déjà loggué au boot.
+function requireAuthExports(req, res, next) {
+  if (!AUTH_ENABLED) return next();
+  const provided = req.get('X-Admin-Password')
+                || (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (provided && _safeEqual(provided, ADMIN_PASSWORD)) return next();
+  return res.status(401).json({ error: 'unauthorized', message: 'Export réservé à l\'atelier.' });
+}
+app.use('/api/export', requireAuthExports);
 app.use('/api', requireAuth);
 
 // La partie « private » des fiches (prix et lieu d'achat, notes, photos

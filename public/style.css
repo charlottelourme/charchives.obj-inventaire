@@ -441,22 +441,20 @@ body.verbe-active::before {
   inset: -80px;                       /* déborde pour que le blur ne révèle pas de bord */
   pointer-events: none;
   z-index: -1;
-  /* Deux bandes colorées (gauche + droite), centre transparent.
-     Light mode : version CLAIRE pastel du duotone (--page-verbe-light)
-                  — bandes douces sur fond crème, jamais agressif.
-     Dark mode  : version FONCÉE saturée (--page-verbe-dark) — voir override en dessous.
-     Le filter: blur(80px) transforme les transitions hard en halo organique. */
+  /* V29 — Bandes colorées bien plus discrètes : passent sous les boutons et
+     la barre « Chiner : » sans gêner la lisibilité (corrige le reproche de
+     mauvais contrastes sur les pages Intention). */
   background: linear-gradient(
     to right,
     var(--page-verbe-light, transparent) 0%,
-    var(--page-verbe-light, transparent) 7%,
-    transparent 22%,
-    transparent 78%,
-    var(--page-verbe-light, transparent) 93%,
+    var(--page-verbe-light, transparent) 4%,
+    transparent 14%,
+    transparent 86%,
+    var(--page-verbe-light, transparent) 96%,
     var(--page-verbe-light, transparent) 100%
   );
   filter: blur(80px);
-  opacity: 0.85;
+  opacity: 0.45;
   transition: opacity 0.5s ease;
 }
 /* Dark mode : couleur foncée saturée — visible sur zinc-950 */
@@ -13793,14 +13791,18 @@ body.dark-mode .oracle-wordbox-label { color: var(--text-3, #A1A1AA); }
   border: 1px solid var(--border-light, #E8E4DE);
   cursor: pointer;
   color: var(--text-2, #52525B);
-  padding: 8px;
+  padding: 6px 14px 7px 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  gap: 8px;
   height: 36px;
+  font-family: 'Compagnon', monospace;
+  font-size: 13px;
+  font-style: italic;
   transition: color .15s, border-color .15s, background .15s;
 }
+.oracle-wordbox-shuffle-label { line-height: 1; }
 .oracle-wordbox-shuffle:hover {
   color: var(--surface, #ffffff);
   background: var(--text, var(--noir));
@@ -13909,6 +13911,9 @@ body.dark-mode .oracle-wordbox-word:focus-visible {
 .oracle-triptyque .card-journal-row,
 .oracle-triptyque .card-bookmark-btn,
 .oracle-triptyque .card-footer-row { display: none !important; }
+/* V29 — halos colorés abandonnés sur Oracle : on neutralise le blob
+   `.card::before` qui déborde en dégradé coloré par verbe. */
+.oracle-triptyque .card::before { display: none !important; }
 .oracle-triptyque .card-body {
   padding-top: 8px;
   padding-bottom: 8px;
@@ -14538,7 +14543,9 @@ body.dark-mode .rain-item--raw img {
   white-space: nowrap;
 }
 @media (max-width: 640px) {
-  .rain-count { font-size: 12px; margin-right: 0; width: 100%; text-align: center; padding: 0; }
+  /* V30 — Mobile : le compteur est déjà dans .mobile-action-bar (mabCount).
+     On cache celui du bandeau Chiner pour éviter le doublon « 31 objets ». */
+  .rain-count { display: none; }
 }
 
 .rain-size-bar {
@@ -14558,6 +14565,44 @@ body.dark-mode .rain-item--raw img {
 /* V10 — Supprime le padding-top du wrapper qui pousse la barre vers le bas */
 #gridView.inv-rain-mode { padding-top: 0; margin-top: 0; }
 #gridWrapper:has(.inv-rain-mode) { padding-top: 0; margin-top: 0; }
+
+/* ══ V29 — Dédoublement des barres de filtres : désormais une seule, la mienne
+       (« Chiner : par taille / par typologie / par intention »). Les anciens
+       bandeaux d'Inventaire (desktop) sont cachés quand la pluie est active. */
+@media (min-width: 521px) {
+  #gridWrapper:has(.inv-rain-mode) #invToolbar,
+  #gridWrapper:has(.inv-rain-mode) #invPillars,
+  #gridWrapper:has(.inv-rain-mode) .inv-views-row,
+  #gridWrapper:has(.inv-rain-mode) #invDropdownObjet,
+  #gridWrapper:has(.inv-rain-mode) #invDropdownIntention,
+  #gridWrapper:has(.inv-rain-mode) #statusFilterBar {
+    display: none !important;
+  }
+}
+
+/* V29 — Bandeau unifié « Chiner : par taille / typologie / intention ».
+   Une seule ligne pour la logique et le vocabulaire. */
+.rain-chiner-label {
+  font-family: 'Compagnon', monospace;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--text-3);
+  margin-right: 2px;
+  letter-spacing: 0;
+}
+.rain-size-bar--unified {
+  gap: 10px 14px;
+}
+.rain-size-bar--unified .rain-fan-toggle {
+  font-family: 'Compagnon', monospace;
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+}
+.rain-size-bar--unified .rain-fan-toggle.active {
+  color: var(--text);
+}
+.rain-fan-menu-int { max-height: 440px; overflow-y: auto; }
 
 /* Sélection à DROITE du header, sur la ligne des icônes (dark mode / bug) ;
    les vignettes des objets épinglés passent en dessous (grille 5 × 2).
@@ -15210,6 +15255,30 @@ body.dark-mode .fan-tag.active {
   color: var(--surface, #18181B);
 }
 
+/* V30 — Mobile : la nav Dymo s'étale à l'horizontale, sous le logo, en bande
+   compacte. Finie la colonne verticale qui mangeait toute la hauteur. */
+@media (max-width: 520px) {
+  .fan-menu {
+    position: static;                 /* sort du fixed, se pose en flux */
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 6px 10px 2px;
+    margin: 4px 0 0;
+    align-items: center;
+    justify-content: flex-start;
+    pointer-events: auto;
+    top: auto; left: auto;
+  }
+  .fan-item:not(:last-child) { margin-bottom: 0; }
+  .fan-tag { font-size: 14px; padding: 4px 11px 5px; }
+  /* Rotation plus douce en mobile — sinon elles débordent les unes sur les autres */
+  .fan-tag-1 { transform: rotate(-2deg); }
+  .fan-tag-2 { transform: rotate( 1deg); }
+  .fan-tag-3 { transform: rotate(-1deg); }
+  .fan-tag-4 { transform: rotate( 2deg); }
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    V12 — Composition : les 3 modes en étiquettes éventail (même esthétique
    que le menu principal), avec une ligne de description qui apparaît sous
@@ -15472,22 +15541,25 @@ body.trios-collisions-active .header-pins::after {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* V12 — Bouton Re-piocher en icône */
+/* V30 — Bouton Re-piocher : icône + label visible (fin du mystère « ⇄ »). */
 .trios-repick-icon {
   background: transparent !important;
   border: 1px solid var(--text, var(--noir)) !important;
   color: var(--text, var(--noir)) !important;
-  padding: 8px !important;
+  padding: 6px 14px 7px 10px !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  gap: 8px;
   height: 40px;
   cursor: pointer;
   transition: background .15s, color .15s;
   text-transform: none !important;
-  font-size: 0 !important;
+  font-family: 'Compagnon', monospace;
+  font-size: 13px !important;
+  font-style: italic;
 }
+.trios-repick-label { line-height: 1; }
 .trios-repick-icon:hover:not(:disabled) {
   background: var(--text, var(--noir)) !important;
   color: var(--surface, #ffffff) !important;
@@ -15792,17 +15864,30 @@ body.dark-mode .header-sel-btn.active {
   color: var(--text, #F4F4F5);
 }
 
-/* ── Vignettes PNG des objets épinglés : elles « s'ajoutent » à la file ── */
-.header-pins {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  /* fondu à droite quand il y en a plus que la place */
-  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-          mask-image: linear-gradient(to right, #000 85%, transparent);
+/* ── V29 — Sélection en colonne latérale droite (desktop uniquement), fond gris
+       comme nos étiquettes. Verticale, visible seulement quand au moins une
+       épingle est posée. Mini animation à l'ajout (pin-just-added). Mobile :
+       la bande horizontale historique est préservée (règles @media max-width:520). */
+@media (min-width: 521px) {
+  .header-pins {
+    display: none;
+    position: fixed;
+    top: 140px;
+    right: 10px;
+    z-index: 60;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 8px;
+    background: #E5E5E7;             /* gris étiquette Dymo */
+    border: 1px solid #C9C9CC;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .header-pins::-webkit-scrollbar { width: 0; height: 0; }
+  .header-pins:not(:empty) { display: flex; }
 }
-.header-pins:empty { display: none; }
 .header-pin-thumb {
   flex: 0 0 auto;
   width: 46px;
@@ -15824,6 +15909,14 @@ body.dark-mode .header-sel-btn.active {
 .header-pin-thumb:nth-child(even) { transform: rotate(3deg) translateY(1px); }
 @media (hover: hover) {
   .header-pin-thumb:hover { transform: translateY(-3px) scale(1.15); position: relative; z-index: 2; }
+}
+@keyframes pinJustAdded {
+  0%   { transform: scale(.4) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(1.18) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1)    rotate(0);     opacity: 1; }
+}
+.header-pin-thumb.pin-just-added {
+  animation: pinJustAdded .55s cubic-bezier(.2,.9,.3,1.2) both;
 }
 /* Le titre sort du flux → les outils restent calés à droite */
 .global-header .header-outils { margin-left: auto !important; }
@@ -16444,6 +16537,70 @@ body.dark-mode .rain-item .rain-grain {
   color: var(--bg);
 }
 ._ask-ok:hover { color: var(--bg); opacity: .85; }
+
+/* ══ V30 — Case « Afficher dans le Journal » dans la fiche d'édition ══════════ */
+.field-checkbox { margin: 6px 0 2px; }
+.label-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Compagnon', monospace;
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.label-checkbox input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--text);
+  cursor: pointer;
+  margin: 0;
+}
+
+/* ══ V29 — Fiche objet : scrollbar discrète et bouton Modifier latéral ═════════ */
+#detailModal .modal,
+#detailModal .modal-body,
+#detailModal .portrait-info-col,
+#detailModal .portrait-split {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#detailModal .modal::-webkit-scrollbar,
+#detailModal .modal-body::-webkit-scrollbar,
+#detailModal .portrait-info-col::-webkit-scrollbar,
+#detailModal .portrait-split::-webkit-scrollbar { width: 0; height: 0; }
+
+.detail-edit-link {
+  font-family: 'Compagnon', monospace;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  padding: 4px 10px;
+  margin-right: 12px;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.detail-edit-link:hover { color: var(--text-2); }
+.detail-edit-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ══ V29 — Archives sur fond gris foncé (reprend la palette ex-dark mode) ══════
+   Le body garde data-view="archives" quand setView passe sur archives. */
+body[data-view="archives"] {
+  background: #E5E5E7;
+}
+body[data-view="archives"] #bgLayers .bg-base { background: #E5E5E7; }
+body[data-view="archives"] header,
+body[data-view="archives"] header.global-header,
+body[data-view="archives"] .global-footer {
+  background: #E5E5E7 !important;
+  background-color: #E5E5E7 !important;
+}
 
 /* ══ V28 — Cibles tactiles mobiles à 44×44 min (WCAG 2.5.5) ═══════════════════
    Ajout d'un padding invisible plutôt que d'agrandir le visible, pour tenir

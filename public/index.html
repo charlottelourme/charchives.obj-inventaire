@@ -44,7 +44,8 @@
     <div class="header-outils">
       <input type="hidden" id="searchInput" value="">
       <div class="header-actions">
-        <button class="btn btn-ghost btn-icon-only" id="darkModeBtn" title="Mode sombre">◑</button>
+        <!-- V29 — Mode sombre retiré -->
+
         <!-- V26 — bouton bug réservé à l'atelier (index.html = vitrine publique) -->
 
       </div>
@@ -514,6 +515,13 @@
       <a class="btn-export" href="/api/export/photos-zip" download title="Télécharger toutes les photos en ZIP">↓ Photos ZIP</a>
     </div>
   </nav>
+  <!-- V30 — Lien discret « À propos » sur la vitrine publique.
+       Un visiteur doit pouvoir savoir qui parle. -->
+  <nav class="bottom-nav global-footer-public public-only">
+    <div class="bottom-nav-views">
+      <button class="view-tab" id="publicAboutBtn" type="button">À propos</button>
+    </div>
+  </nav>
 </footer>
 
 <!-- ── Edit / Create Modal ── -->
@@ -820,10 +828,8 @@
       <button class="modal-close" id="detailModalClose" aria-label="Fermer"><svg class="ui-icon ui-icon-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
     </div>
     <div class="modal-body" id="detailBody"></div>
-    <div class="modal-footer">
-      <!-- V26 — « Modifier » réservé à l'atelier. La vitrine ne garde que la sortie. -->
-      <button class="btn btn-ghost" id="detailCloseBtn">Fermer</button>
-    </div>
+    <!-- V29 — plus de pied de fiche : la croix en haut + Esc suffisent -->
+
   </div>
 </div>
 
@@ -1002,7 +1008,8 @@
     </button>
     <button class="hd-item" id="hdAddBtn">+ Ajouter un objet</button>
     <button class="hd-item" id="hdSettingsBtn">Paramètres</button>
-    <button class="hd-item" id="hdDarkBtn">Mode sombre</button>
+    <!-- V29 — Mode sombre retiré -->
+
     <button class="hd-item" id="hdAboutBtn">À propos</button>
   </div>
 </div>
@@ -1021,7 +1028,8 @@
     <button class="mfn-tool-btn view-tab" id="mfnViewCalendar">Calendrier</button>
     <button class="mfn-tool-btn view-tab" id="mfnViewCatalogue">Catalogue</button>
     <button class="mfn-tool-btn view-tab" id="mfnViewStats">Stats</button>
-    <button class="mfn-darkmode" id="mfnDarkBtn" aria-label="Mode sombre" title="Mode sombre">◑</button>
+    <!-- V29 — Mode sombre retiré -->
+
   </div>
 </nav>
 

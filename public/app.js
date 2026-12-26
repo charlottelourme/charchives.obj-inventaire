@@ -853,15 +853,11 @@ async function init(attempt = 0) {
     // Load Diorama state from localStorage
     _dioLoad();
 
-    // Apply dark mode from localStorage
-    if (localStorage.getItem('darkMode') === 'true') {
-      state.darkMode = true;
-      document.body.classList.add('dark-mode');
-      const _dmBtn  = document.getElementById('darkModeBtn');
-      const _dmMbtn = document.getElementById('mfnDarkBtn');
-      if (_dmBtn)  _dmBtn.textContent  = '◐';
-      if (_dmMbtn) _dmMbtn.textContent = '◐';
-    }
+    // V29 — Dark mode retiré. On force le retrait au boot au cas où le
+    // localStorage d'un ancien visiteur gardait « darkMode: true ».
+    state.darkMode = false;
+    document.body.classList.remove('dark-mode');
+    localStorage.removeItem('darkMode');
 
     // Calendar years
     const colYears  = state.collections.filter(c=>c.createdAt).map(c=>parseInt(c.createdAt)).filter(y=>!isNaN(y));
@@ -1661,7 +1657,7 @@ document.addEventListener('click', e => {
 // ── View switching ─────────────────────────────────────────────────────────────
 const VIEW_LABELS = {
   grid: 'Catalogue', archives: 'Archives', derive: 'Journal',
-  trios: 'Triptyque',  diorama: 'Diorama',
+  trios: 'Composition',  diorama: 'Diorama',
   calendar: 'Calendrier', catalogue: 'Catalogue', stats: 'Stats'
 };
 
@@ -2247,8 +2243,13 @@ function _realSizeInCm(item) {
 // Dérive des cm réels si dispo, sinon fallback sur la catégorie de taille.
 // Mapping logarithmique : 1cm → 90px, 10cm → 240px, 100cm → 480px (au zoom 1).
 // Multiplié par le zoom et un facteur global (×2 vs V8 pour taille généreuse).
+// V29 — boost taille quand peu d'objets (vue intention filtrée) pour que la
+// pluie respire au lieu de laisser des miniatures perdues en haut de page.
 function _itemSizePx(item, zoom) {
-  const SCALE = 2.0;  // facteur global d'agrandissement (V9)
+  let SCALE = 2.0;
+  const n = (state.detailList && state.detailList.length) || (state.collections || []).length;
+  if (n > 0 && n <= 8)       SCALE = 3.0;
+  else if (n > 0 && n <= 16) SCALE = 2.5;
   const cm = _realSizeInCm(item);
   let basePx;
   if (cm) {
@@ -2513,12 +2514,12 @@ function renderInventoryRain(items) {
   const nCols = Math.max(4, Math.min(6, Math.round(3.5 / zoom)));
 
   // Labels pour les boutons éventail
+  // V29 — bandeau unique « Chiner : par taille / par typologie / par intention ».
   const activeSizeLabel = state.sizeFilter
-    ? (SIZE_CATEGORY_BY_KEY[state.sizeFilter]?.label || 'Toutes')
-    : 'Toutes tailles';
-  // V23 — « Toutes catégories » → « Typologies » (les intentions vivent maintenant
-  // dans leur propre bandeau au-dessus, moins de confusion).
-  const activeTypoLabel = state.typoFilter || 'Typologies';
+    ? (SIZE_CATEGORY_BY_KEY[state.sizeFilter]?.label || 'par taille')
+    : 'par taille';
+  const activeTypoLabel = state.typoFilter || 'par typologie';
+  const activeIntLabel  = state.categoryFilter || 'par intention';
 
   // Menu éventail Taille
   const sizeFanItems = SIZE_CATEGORIES.map((s, i) => {
@@ -2550,34 +2551,29 @@ function renderInventoryRain(items) {
   const countN = items.filter(c => c && c.type !== 'note' && c.type !== 'journal-photo').length;
   const countLabel = countN > 1 ? 'objets' : 'objet';
 
-  // V23 — Bandeau Intentions : les 7 verbes en Compagnon italique. Cliquables,
-  // le verbe actif se démarque. Clic sur le verbe actif = retour à « tous ».
+  // V29 — Menu éventail Intention : 7 verbes (ex-bandeau devenu dropdown).
   const verbes = typeof getVerbes === 'function' ? getVerbes() : [];
-  const intentionsHTML = verbes.length ? `
-    <nav class="rain-intentions-bar" aria-label="Filtrer par intention">
-      ${verbes.map(v => {
-        const isActive = state.categoryFilter === v.name;
-        return `<button type="button" class="rain-intention-link${isActive ? ' active' : ''}"
-          data-intention="${esc(v.name)}"
-          style="--v-accent:${v.textColor || 'currentColor'}">
-          ${esc(v.name)}
-        </button>`;
-      }).join('')}
-    </nav>` : '';
+  const intFanItems = verbes.map(v => {
+    const isActive = state.categoryFilter === v.name;
+    return `<button type="button" class="rain-fan-item${isActive ? ' active' : ''}"
+       data-intention="${esc(v.name)}" style="--fan-color:${v.textColor || 'currentColor'}">
+       <span class="rain-fan-dot" style="background:${v.textColor || v.bgColor || 'currentColor'}"></span>${esc(v.name)}
+     </button>`;
+  }).join('');
 
   const barHTML = `
-    ${intentionsHTML}
-    <div class="rain-size-bar">
+    <div class="rain-size-bar rain-size-bar--unified">
       <div class="rain-count" aria-label="Nombre d'objets affichés">
         ${countN} ${countLabel}
       </div>
+      <span class="rain-chiner-label">Chiner :</span>
       ${backBtnHTML}
       <div class="rain-fan" data-kind="size">
         <button type="button" class="rain-fan-toggle${state.sizeFilter ? ' active' : ''}" id="rainFanSize">
           ${esc(activeSizeLabel)} ▾
         </button>
         <div class="rain-fan-menu" id="rainFanSizeMenu" hidden>
-          <button type="button" class="rain-fan-item${!state.sizeFilter ? ' active' : ''}" data-size="">Toutes tailles</button>
+          <button type="button" class="rain-fan-item${!state.sizeFilter ? ' active' : ''}" data-size="">toutes les tailles</button>
           ${sizeFanItems}
         </div>
       </div>
@@ -2588,6 +2584,15 @@ function renderInventoryRain(items) {
         <div class="rain-fan-menu rain-fan-menu-typo" id="rainFanTypoMenu" hidden>
           <button type="button" class="lfan-all rain-fan-pick${!state.typoFilter ? ' active' : ''}" data-typo="">toutes les typologies</button>
           ${typoFanItems}
+        </div>
+      </div>
+      <div class="rain-fan" data-kind="intention">
+        <button type="button" class="rain-fan-toggle${state.categoryFilter ? ' active' : ''}" id="rainFanInt">
+          ${esc(activeIntLabel)} ▾
+        </button>
+        <div class="rain-fan-menu rain-fan-menu-int" id="rainFanIntMenu" hidden>
+          <button type="button" class="rain-fan-item${!state.categoryFilter ? ' active' : ''}" data-intention="">toutes les intentions</button>
+          ${intFanItems}
         </div>
       </div>
       <input type="search" class="rain-search-input" id="rainSearchInput"
@@ -2719,6 +2724,13 @@ function _bindRainBar(items) {
   };
   setupFan('rainFanSize', 'rainFanSizeMenu', (it) => { state.sizeFilter = it.dataset.size || ''; });
   setupFan('rainFanTypo', 'rainFanTypoMenu', (it) => { state.typoFilter = it.dataset.typo || ''; });
+  // V29 — Nouveau dropdown Intention (ex-bandeau 7 verbes). Les trois filtres
+  // sont désormais sur la même ligne « Chiner : par taille / typologie / intention ».
+  setupFan('rainFanInt', 'rainFanIntMenu', (it) => {
+    state.categoryFilter = it.dataset.intention || '';
+    // Intention et typologie restent mutuellement exclusives.
+    if (state.categoryFilter) state.typoFilter = '';
+  });
 
   // V23 — Bandeau Intentions : clic sur un verbe filtre, clic sur le verbe
   // actif remet à zéro (pas besoin d'un bouton « tout »).
@@ -4041,15 +4053,17 @@ function renderJournal(filtered) {
   _galleryItems = [];
   if (_galleryRafId) { cancelAnimationFrame(_galleryRafId); _galleryRafId = null; }
 
-  // Source du Journal (Phase 4 — sous-Diorama dépouillé) :
+  // Source du Journal (V30 — Charlotte veut re-ouvrir Inventaire → Journal) :
   //  - TOUTES les notes (type 'note')
   //  - TOUTES les photos de contexte (type 'journal-photo')
   //  - Objets d'inventaire QUI ONT été posés sur le canvas (c.journalCanvas défini)
-  //    → admin les dépose via drag-and-drop, public les voit figés
+  //  - Objets d'inventaire DONT la case « dans le Journal » est cochée (c.inJournal === true)
+  //    → admin coche depuis la fiche objet, public voit le résultat
   const items = state.collections.filter(c =>
     c.type === 'note' ||
     c.type === 'journal-photo' ||
-    (c.type !== 'note' && c.type !== 'journal-photo' && c.journalCanvas && typeof c.journalCanvas.x === 'number')
+    (c.type !== 'note' && c.type !== 'journal-photo' && c.journalCanvas && typeof c.journalCanvas.x === 'number') ||
+    (c.type !== 'note' && c.type !== 'journal-photo' && c.inJournal === true)
   );
 
   // Tri : items déjà placés sur le canvas viennent d'abord (plus stables),
@@ -6787,7 +6801,8 @@ function _renderTriosActions() {
       ? 'Tout est fixé'
       : (lockedCount > 0 ? `Re-piocher ${3 - lockedCount} objet${3 - lockedCount > 1 ? 's' : ''}` : 'Mélanger'));
     repick.setAttribute('title', repick.getAttribute('aria-label'));
-    repick.innerHTML = SHUFFLE_ICON_SVG;
+    // V30 — icône + label texte visible pour sortir du mystère « ⇄ ».
+    repick.innerHTML = SHUFFLE_ICON_SVG + '<span class="trios-repick-label">Mélanger</span>';
   }
   // Sauvegarder (toujours visible avec un trio courant)
   if (save) {
@@ -7009,7 +7024,7 @@ function _renderTriosManualState() {
       </div>
       <div class="trios-empty-selection" id="triosEmptySelection" style="display:none">
         <p>Aucun objet dans votre sélection.</p>
-        <p class="trios-empty-hint">Épinglez des objets depuis l'Inventaire (★).</p>
+        <p class="trios-empty-hint">Épinglez des objets depuis le Catalogue (★).</p>
       </div>
     `;
     _bindTriosAssembly();
@@ -7675,7 +7690,7 @@ function _renderOracleWordBox() {
   box.innerHTML = `
     <div class="oracle-wordbox-words">${wordsHTML}</div>
     <div class="oracle-wordbox-actions">
-      <button class="oracle-wordbox-shuffle" id="oracleWordBoxShuffle" type="button" title="Mélanger les mots" aria-label="Mélanger les mots">${SHUFFLE_ICON_SVG}</button>
+      <button class="oracle-wordbox-shuffle" id="oracleWordBoxShuffle" type="button" title="Mélanger les mots" aria-label="Mélanger les mots">${SHUFFLE_ICON_SVG}<span class="oracle-wordbox-shuffle-label">Mélanger</span></button>
     </div>
   `;
   // Clic mot → append à l'input
@@ -8603,6 +8618,8 @@ function openNew() {
   document.getElementById('fDesc').value = '';
   document.getElementById('fPrice').value = '';
   document.getElementById('fItemStatus').value = 'Disponible';
+  const fInJournal = document.getElementById('fInJournal');
+  if (fInJournal) fInJournal.checked = false;
   document.getElementById('fPrixAchat').value = '';
   document.getElementById('fDateAchat').value = '';
   document.getElementById('fLieuAchat').value = '';
@@ -8668,6 +8685,8 @@ function openEdit(id) {
   document.getElementById('fDesc').value = c.description||'';
   document.getElementById('fPrice').value = c.price!=null?c.price:'';
   document.getElementById('fItemStatus').value = c.itemStatus||'Disponible';
+  const _fInJournal = document.getElementById('fInJournal');
+  if (_fInJournal) _fInJournal.checked = !!c.inJournal;
   document.getElementById('fDepotVente').checked = !!c.depotVente;
   document.getElementById('fArtiste').checked = !!c.artiste;
   document.getElementById('fDepotVenteName').value = c.depotVenteName||'';
@@ -8746,12 +8765,14 @@ async function saveCollection(asDraft = false) {
     }
 
     const status = asDraft ? 'Brouillon' : document.getElementById('fItemStatus').value;
+    const inJournal = !!(document.getElementById('fInJournal')?.checked);
 
     const body = {
       type:            'item',
       textContent:     '',
       backgroundColor: '',
       expositions:     [...(state.editExpositions||[])],
+      inJournal,
       name:           document.getElementById('fName').value.trim()||'Sans titre',
       category:       document.getElementById('fCategory').value,
       subcategories:  [...state.editSubcategories],
@@ -10215,19 +10236,10 @@ function setupKeywordInput() {
   input.addEventListener('blur',()=>setTimeout(()=>sugEl.classList.remove('open'),150));
 }
 
-// ── Dark Mode ──────────────────────────────────────────────────────────────────
-function toggleDarkMode() {
-  state.darkMode = !state.darkMode;
-  document.body.classList.toggle('dark-mode', state.darkMode);
-  // Sync les deux boutons (desktop header + footer mobile)
-  const symbol = state.darkMode ? '◐' : '◑';
-  const btn  = document.getElementById('darkModeBtn');
-  const mbtn = document.getElementById('mfnDarkBtn');
-  if (btn)  btn.textContent  = symbol;
-  if (mbtn) mbtn.textContent = symbol;
-  localStorage.setItem('darkMode', state.darkMode);
-  applyVerbePageTheme();
-}
+// ── Dark Mode retiré en V29 (demande Charlotte) ────────────────────────────────
+// La fonction reste pour la rétrocompat des callers mais ne bascule plus rien.
+// Les règles CSS `body.dark-mode .xxx` demeurent inoffensives — jamais activées.
+function toggleDarkMode() { /* V29 — retiré */ }
 
 // ── Stats ──────────────────────────────────────────────────────────────────────
 function showKwPreview(kw,mouseEvent) {
@@ -10478,7 +10490,7 @@ const SM_SECTION_DEFAULTS = {
   usage:       'Fonctions & Usages',
   univers:     'Atmosphères',
   locations:   'Emplacements',
-  trios:       'Triptyques'
+  trios:       'Compositions'
 };
 
 // Labels par défaut des onglets Trios
@@ -10643,7 +10655,7 @@ function smTriosTabsHTML(draft) {
   const labels = draft.triosTabLabels || {};
   const hidden = draft.triosTabHidden || {};
   return `<div class="sm-trios-tabs">
-    <p class="sm-trios-hint">Renomme, masque ou supprime les 4 onglets de la vue Triptyque.</p>
+    <p class="sm-trios-hint">Renomme, masque ou supprime les 4 onglets de la vue Composition.</p>
     ${TRIOS_TAB_KEYS.map((key, i) => `
       <div class="sm-field-row sm-trios-row">
         <label class="sm-trios-tab-label">Onglet ${i+1}</label>
@@ -10871,7 +10883,7 @@ function renderSettingsModal() {
     ${smAccordion('usage', smGetCurrentLabel(draft, 'usage'), smListHTML(opts.usage || [...ATTRIBUTES_DEF.usage.options], 'usage'), false, true)}
     ${smAccordion('univers', smGetCurrentLabel(draft, 'univers'), smListHTML(draft.univers || [], 'univers'), false, true)}
     ${smAccordion('locations', smGetCurrentLabel(draft, 'locations'), smListHTML(draft.locations || [], 'locations'), false, true)}
-    ${smAccordion('trios', 'Onglets Triptyque', smTriosTabsHTML(draft), false, false)}
+    ${smAccordion('trios', 'Onglets Composition', smTriosTabsHTML(draft), false, false)}
     ${smAccordion('pagedescs', 'Textes de l\'interface', smPageDescsHTML(), false, false)}
     ${smAccordion('thesaurus', 'Dictionnaire de recherche', smThesaurusHTML(), false, false)}
   </div>`;
@@ -10883,10 +10895,10 @@ function renderSettingsModal() {
 function smPageDescsHTML() {
   const overrides = _loadPageDescOverrides();
   const fields = [
-    { key: 'inventaire',    label: 'Inventaire' },
+    { key: 'inventaire',    label: 'Catalogue' },
     { key: 'nuee',          label: 'Dérive — Nuée' },
     { key: 'constellation', label: 'Dérive — Constellation' },
-    { key: 'triptyque',     label: 'Triptyque' },
+    { key: 'triptyque',     label: 'Composition' },
     { key: 'diorama',       label: 'Diorama' },
   ];
   return `<div class="sm-pagedescs">
@@ -12206,6 +12218,10 @@ function bindEvents() {
   document.getElementById('hdBatchDetourBtn')?.addEventListener('click', () => { closeDrawer(); openBatchDetourPanel(); });
   document.getElementById('hdDarkBtn')?.addEventListener('click', () => { closeDrawer(); toggleDarkMode(); });
   document.getElementById('hdAboutBtn')?.addEventListener('click', () => { closeDrawer(); _toast('chacharlatan · brocante d\'auteur'); });
+  // V30 — Lien « À propos » du footer vitrine : même message, ouvert en toast.
+  document.getElementById('publicAboutBtn')?.addEventListener('click', () => {
+    _toast('chacharlatan · brocante d\'auteur · objets trouvés, choisis, racontés.');
+  });
 
   // ── Note Modal — Intercalaires narratifs (création réservée au Journal) ──
   document.getElementById('noteModalClose').addEventListener('click', closeNoteModal);
@@ -12714,12 +12730,12 @@ function bindEvents() {
 
   // Univers/Atmosphère header binding is handled inside renderAllAttributes()
 
-  // Detail modal
-  document.getElementById('detailModalClose').addEventListener('click', closeDetail);
-  document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
-  document.getElementById('detailPrev').addEventListener('click', ()=>detailNav(-1));
-  document.getElementById('detailNext').addEventListener('click', ()=>detailNav(1));
-  document.getElementById('detailModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeDetail(); });
+  // Detail modal — V29 : « Fermer » retiré, croix + Esc suffisent.
+  document.getElementById('detailModalClose')?.addEventListener('click', closeDetail);
+  document.getElementById('detailCloseBtn')?.addEventListener('click', closeDetail);
+  document.getElementById('detailPrev')?.addEventListener('click', ()=>detailNav(-1));
+  document.getElementById('detailNext')?.addEventListener('click', ()=>detailNav(1));
+  document.getElementById('detailModal')?.addEventListener('click', e=>{ if(e.target===e.currentTarget) closeDetail(); });
 
   // Settings (onglet dans le modal d'édition)
   document.getElementById('settingsCancelBtn').addEventListener('click', closeSettings);
@@ -13100,7 +13116,7 @@ function renderMobileFooterNav() {
   if (!bc) return;
   const crumbs = state.breadcrumb || [];
   if (crumbs.length === 0) {
-    bc.innerHTML = '<span class="mfn-item mfn-current">Inventaire</span>';
+    bc.innerHTML = '<span class="mfn-item mfn-current">Catalogue</span>';
     return;
   }
   // Affiche TOUS les items — le scroll horizontal natif permet de remonter le fil.
@@ -13220,7 +13236,7 @@ function _bugSave(list) {
 function _bugDetectContext() {
   const v = state.view || 'grid';
   const labels = {
-    grid: 'Catalogue', archives: 'Archives', derive: 'Journal', trios: 'Triptyque',
+    grid: 'Catalogue', archives: 'Archives', derive: 'Journal', trios: 'Composition',
     diorama: 'Diorama', calendar: 'Calendrier', catalogue: 'Catalogue', stats: 'Stats'
   };
   let pageLabel = labels[v] || v;
@@ -13543,6 +13559,7 @@ function _bindBugReport() {
 // Les vignettes « s'ajoutent » à côté du bouton à chaque objet épinglé ;
 // clic sur une vignette = fiche objet, clic sur Sélection = filtre Inventaire.
 let _headerPinsKey = '';
+let _headerPinsPrevIds = new Set(); // V29 — pour détecter les ajouts → animation
 function _renderHeaderSelection() {
   const pinned = state.collections.filter(c => c && c.bookmarked && c.type !== 'note' && c.type !== 'journal-photo');
   const btn = document.getElementById('headerSelBtn');
@@ -13559,17 +13576,21 @@ function _renderHeaderSelection() {
       _dioCheckTransparent(p).then(() => _renderHeaderSelection());
     }
   }));
-  // V20 — desktop : 2 lignes × 5 = 10 (inchangé). Mobile : bande scrollable,
-  //       on en montre jusqu'à 30 (le scroll horizontal gère le reste).
+  // V29 — colonne latérale droite : jusqu'à 30 vignettes empilées verticalement.
   const _mobile = window.innerWidth <= 520;
-  const shown = pinned.map(c => ({ c, ref: _dioPhotoFor(c) })).filter(x => x.ref).slice(0, _mobile ? 30 : 10);
+  const shown = pinned.map(c => ({ c, ref: _dioPhotoFor(c) })).filter(x => x.ref).slice(0, _mobile ? 30 : 30);
   const key = shown.map(x => x.c.id + ':' + x.ref).join('|');
   if (key === _headerPinsKey) return;          // pas de re-rendu inutile à chaque render()
+  const prevIds = _headerPinsPrevIds;
+  const newIds  = new Set(shown.map(x => x.c.id));
   _headerPinsKey = key;
-  box.innerHTML = shown.map(({ c, ref }) =>
-    `<button type="button" class="header-pin-thumb" data-id="${esc(c.id)}" title="${esc(c.name || 'Sans titre')}">
+  _headerPinsPrevIds = newIds;
+  box.innerHTML = shown.map(({ c, ref }) => {
+    const justAdded = !prevIds.has(c.id) && prevIds.size > 0; // pas au boot
+    return `<button type="button" class="header-pin-thumb${justAdded ? ' pin-just-added' : ''}" data-id="${esc(c.id)}" title="${esc(c.name || 'Sans titre')}">
       <img src="${esc(photoUrl(ref))}" alt="${esc(c.name || '')}" loading="lazy" draggable="false">
-    </button>`).join('');
+    </button>`;
+  }).join('');
 }
 function _bindHeaderPin() {
   const btn = document.getElementById('headerSelBtn');

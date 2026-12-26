@@ -51,7 +51,8 @@
           </svg>
         </button>
         <button class="btn btn-ghost btn-icon-only" id="settingsBtn" title="Paramètres">⚙</button>
-        <button class="btn btn-ghost btn-icon-only" id="darkModeBtn" title="Mode sombre">◑</button>
+        <!-- V29 — Mode sombre retiré -->
+
         <!-- Bug report : à droite du Dark Mode -->
         <button class="btn btn-ghost btn-icon-only" id="bugReportBtn" type="button" title="Une bestiole ?" aria-label="Une bestiole ?">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -631,6 +632,16 @@
           </div>
         </div>
 
+        <!-- V30 — Case « Afficher dans le Journal » (demande Charlotte §13 CLAUDE.md).
+             Case à cocher simple, étanche pour le reste : l'objet continue à vivre
+             dans Catalogue indépendamment, et apparaît en plus dans Journal si coché. -->
+        <div class="field field-checkbox">
+          <label class="label-checkbox">
+            <input type="checkbox" id="fInJournal">
+            <span>Afficher dans le Journal</span>
+          </label>
+        </div>
+
         <!-- 5. Description -->
         <div class="field">
           <label>Description</label>
@@ -851,13 +862,14 @@
         <button class="detail-nav-btn" id="detailNext" aria-label="Suivant"><svg class="ui-icon ui-icon-chevron" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
       <span class="modal-title" id="detailTitle"></span>
+      <!-- V29 — « Modifier » déplacé ici, à côté de la croix, discret, admin-only -->
+      <button class="detail-edit-link admin-only" id="detailEditBtn" type="button">Modifier</button>
       <button class="modal-close" id="detailModalClose" aria-label="Fermer"><svg class="ui-icon ui-icon-close" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
     </div>
     <div class="modal-body" id="detailBody"></div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" id="detailEditBtn">Modifier</button>
-      <button class="btn btn-ghost" id="detailCloseBtn">Fermer</button>
-    </div>
+    <!-- V29 — plus de pied de fiche : la croix en haut suffit.
+         « Modifier » déplacé dans le corps de la fiche (admin seulement). -->
+
   </div>
 </div>
 
@@ -1041,7 +1053,8 @@
     <button class="hd-item" id="hdSettingsBtn">Paramètres</button>
     <button class="hd-item" id="hdLockBtn" type="button">Déverrouiller l'édition</button>
     <button class="hd-item" id="hdBatchDetourBtn">Détourer la biblio</button>
-    <button class="hd-item" id="hdDarkBtn">Mode sombre</button>
+    <!-- V29 — Mode sombre retiré -->
+
     <button class="hd-item" id="hdAboutBtn">À propos</button>
   </div>
 </div>
@@ -1060,7 +1073,8 @@
     <button class="mfn-tool-btn view-tab" id="mfnViewCalendar">Calendrier</button>
     <button class="mfn-tool-btn view-tab" id="mfnViewCatalogue">Catalogue</button>
     <button class="mfn-tool-btn view-tab" id="mfnViewStats">Stats</button>
-    <button class="mfn-darkmode" id="mfnDarkBtn" aria-label="Mode sombre" title="Mode sombre">◑</button>
+    <!-- V29 — Mode sombre retiré -->
+
   </div>
 </nav>
 
